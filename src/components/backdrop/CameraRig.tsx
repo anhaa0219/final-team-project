@@ -1,0 +1,35 @@
+'use client';
+import { useFrame } from '@react-three/fiber';
+import { useMemo, type RefObject } from 'react';
+import { Vector3, type PerspectiveCamera } from 'three';
+import { MAX_SPEED, type BackdropControls } from './controls';
+
+const IDLE_ORBIT = 0.55;
+const IDLE_AFTER_MS = 4000;
+
+/** Chase camera orbiting the car. Drag sets the angle; after a few idle seconds it drifts back. */
+export function CameraRig({ controlsRef }: { controlsRef: RefObject<BackdropControls> }) {
+  const goal = useMemo(() => new Vector3(), []);
+  const focus = useMemo(() => new Vector3(), []);
+
+  useFrame(({ camera, pointer }, delta) => {
+    const c = controlsRef.current;
+    if (!c.isDragging && performance.now() - c.lastInteraction > IDLE_AFTER_MS) {
+      controlsRef.current.orbit += (IDLE_ORBIT - c.orbit) * Math.min(1, delta * 0.6);
+      controlsRef.current.lift -= c.lift * Math.min(1, delta * 0.6);
+    }
+    const distance = 10.5 + (c.speed / MAX_SPEED) * 2.5;
+    const height = 3.1 + c.lift + pointer.y * 0.6;
+    goal.set(Math.sin(c.orbit) * distance, height, Math.cos(c.orbit) * distance);
+    camera.position.lerp(goal, Math.min(1, delta * 3));
+    camera.lookAt(focus.set(0, 0.9, -1.5));
+    const perspective = camera as PerspectiveCamera;
+    const fov = 42 + (c.speed / MAX_SPEED) * 14;
+    if (Math.abs(perspective.fov - fov) > 0.05) {
+      perspective.fov += (fov - perspective.fov) * Math.min(1, delta * 2);
+      perspective.updateProjectionMatrix();
+    }
+  });
+
+  return null;
+}

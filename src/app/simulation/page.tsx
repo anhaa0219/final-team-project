@@ -1,0 +1,25 @@
+import { UserButton } from '@clerk/nextjs';
+import { Suspense } from 'react';
+import { GameFrame } from '@/components/game/GameFrame';
+import { GameNav } from '@/components/game/GameNav';
+import { GRADIENT_TEXT } from '@/lib/ui';
+import { LevelMapFeature } from './_features/LevelMapFeature';
+
+export default function SimulationPage() {
+  return (
+    <GameFrame>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(182,242,46,0.12),transparent_60%)]" />
+      <div className="relative h-full overflow-y-auto">
+        <GameNav active="simulation" right={<UserButton />} />
+        <div className="space-y-8 px-6 pb-12 md:px-16">
+          <h1 className="font-display text-5xl font-black md:text-6xl">
+            Хичээлээ <span className={GRADIENT_TEXT}>сонго</span>
+          </h1>
+          <Suspense fallback={<p className="text-white/40">Ачаалж байна…</p>}>
+            <LevelMapFeature />
+          </Suspense>
+        </div>
+      </div>
+    </GameFrame>
+  );
+}

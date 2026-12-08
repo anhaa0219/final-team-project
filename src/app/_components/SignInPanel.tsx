@@ -1,0 +1,58 @@
+import { SignIn } from '@clerk/nextjs';
+
+const OUTLINE = '1px solid rgba(182,242,46,0.45)';
+const ACCENT = 'linear-gradient(120deg, #b6f22e, #ffc62b)';
+
+/** Clerk sign-in as a black card with a volt → sun gradient border (inline so Clerk's CSS can't drop it). */
+export function SignInPanel() {
+  return (
+    <SignIn
+      routing="hash"
+      forceRedirectUrl="/menu"
+      appearance={{
+        variables: {
+          colorPrimary: '#b6f22e',
+          colorPrimaryForeground: '#0a0a0a',
+          colorBackground: 'transparent',
+          colorForeground: '#ffffff',
+          colorMutedForeground: 'rgba(255,255,255,0.7)',
+          colorInput: 'rgba(255,255,255,0.06)',
+          colorInputForeground: '#ffffff',
+          colorBorder: 'rgba(255,255,255,0.28)',
+          colorShadow: 'transparent',
+          borderRadius: '0.9rem',
+          fontSize: '15px',
+        },
+        elements: {
+          rootBox: { width: '100%' },
+          cardBox: {
+            width: '100%',
+            border: '2px solid transparent',
+            borderRadius: '1.75rem',
+            background: `linear-gradient(#050505, #050505) padding-box, ${ACCENT} border-box`,
+            boxShadow: '0 0 36px rgba(182,242,46,0.2)',
+          },
+          card: { background: 'transparent', boxShadow: 'none', border: 'none' },
+          footer: { background: 'transparent', borderTop: '1px solid rgba(255,255,255,0.12)' },
+          headerTitle: { fontSize: '1.7rem', fontWeight: 900, fontFamily: 'var(--font-display)' },
+          formButtonPrimary: {
+            background: ACCENT,
+            color: '#050505',
+            borderRadius: '999px',
+            boxShadow: 'none',
+          },
+          footerActionLink: { color: '#b6f22e' },
+          socialButtonsBlockButton: {
+            border: OUTLINE,
+            background: 'transparent',
+            color: '#ffffff',
+          },
+          socialButtonsBlockButtonText: { color: '#ffffff' },
+          formFieldInput: { border: OUTLINE },
+          dividerLine: { background: 'rgba(255,255,255,0.2)' },
+          logoBox: { display: 'none' },
+        },
+      }}
+    />
+  );
+}
