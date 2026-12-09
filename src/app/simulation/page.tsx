@@ -8,7 +8,7 @@ import { LevelMapFeature } from './_features/LevelMapFeature';
 export default function SimulationPage() {
   return (
     <GameFrame>
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(182,242,46,0.12),transparent_60%)]" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,196,0,0.12),transparent_60%)]" />
       <div className="relative h-full overflow-y-auto">
         <GameNav active="simulation" right={<UserButton />} />
         <div className="space-y-8 px-6 pb-12 md:px-16">

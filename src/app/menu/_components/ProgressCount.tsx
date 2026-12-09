@@ -13,9 +13,9 @@ export async function ProgressCount() {
       <p className="text-sm text-white/60">
         {passed.size} / {TOTAL_LESSONS} хичээл · {percent}%
       </p>
-      <div className="h-1 w-64 overflow-hidden rounded-full bg-white/10">
+      <div className="h-1 w-full max-w-64 overflow-hidden rounded-full bg-white/10">
         <div
-          className="h-full bg-gradient-to-r from-volt to-sun"
+          className="h-full bg-gradient-to-r from-brand to-brand-hot"
           style={{ width: `${percent}%` }}
         />
       </div>

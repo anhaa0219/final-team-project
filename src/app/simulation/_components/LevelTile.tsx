@@ -24,8 +24,8 @@ export function LevelTile({ lessonNumber, position, state }: LevelTileProps) {
   }
   const look =
     state === 'passed'
-      ? 'border-volt/60 bg-volt/10 text-volt hover:border-volt'
-      : 'border-transparent bg-gradient-to-br from-volt to-sun font-display font-black text-black shadow-[0_0_22px_rgba(182,242,46,0.45)] hover:scale-110';
+      ? 'border-brand/60 bg-brand/10 text-brand hover:border-brand'
+      : 'border-transparent bg-gradient-to-br from-brand to-brand-hot font-display font-black text-black shadow-[0_0_22px_rgba(255,196,0,0.45)] hover:scale-110';
   return (
     <Link href={`/simulation/${lessonNumber}`} className={`${base} ${look}`}>
       {position}

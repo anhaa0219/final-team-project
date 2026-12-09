@@ -3,12 +3,45 @@
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-display: var(--font-nunito), var(--font-geist-sans), sans-serif;
-  --color-volt: #b6f22e;
-  --color-sun: #ffc62b;
+  /* Жолооч brand palette: ink #1E1F23, yellow #FFC400, steel #8A8F98 (+ orange for gradients) */
+  --color-brand: #ffc400;
+  --color-brand-hot: #ff8a00;
+  --color-ink: #1e1f23;
+  --color-steel: #8a8f98;
 }
 
 html,
 body {
-  background: #050505;
+  background: #0b0b0d;
   color: #ffffff;
+}
+
+/* A slow shine across the primary call-to-action buttons. */
+@keyframes brand-shine {
+  from {
+    transform: translateX(-120%) skewX(-20deg);
+  }
+  to {
+    transform: translateX(320%) skewX(-20deg);
+  }
+}
+
+.brand-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.brand-shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 35%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  animation: brand-shine 3.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brand-shine::after {
+    animation: none;
+  }
 }

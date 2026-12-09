@@ -23,7 +23,7 @@ export function LevelMap({ passedLessons }: { passedLessons: number[] }) {
                 onClick={() => setSelected(index)}
                 className={`flex w-full items-baseline gap-3 rounded-xl border px-3 py-2 text-left transition ${
                   isActive
-                    ? 'border-volt text-volt'
+                    ? 'border-brand text-brand'
                     : 'border-transparent text-white/55 hover:border-white/20 hover:text-white'
                 }`}
               >

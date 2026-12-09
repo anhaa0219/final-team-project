@@ -1,8 +1,8 @@
 /** The round arrow bubble that sits next to call-to-action pills. */
 export function ArrowCircle({ filled = true }: { filled?: boolean }) {
   const look = filled
-    ? 'bg-gradient-to-br from-volt to-sun text-black'
-    : 'border border-volt/70 text-volt';
+    ? 'bg-gradient-to-br from-brand to-brand-hot text-black'
+    : 'border border-brand/70 text-brand';
   return (
     <span
       className={`inline-flex h-11 w-11 items-center justify-center rounded-full transition group-hover:rotate-45 ${look}`}

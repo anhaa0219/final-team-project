@@ -24,7 +24,7 @@ export function ResultPanel({
     <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
       <div className={`${PANEL} flex flex-col items-center gap-6 px-14 py-12`}>
         <p
-          className={`text-6xl font-bold ${isPassed ? 'font-display text-volt' : 'font-display text-rose-400'}`}
+          className={`text-6xl font-bold ${isPassed ? 'font-display text-brand' : 'font-display text-rose-400'}`}
         >
           {isPassed ? 'Тэнцлээ' : 'Тэнцсэнгүй'}
         </p>
