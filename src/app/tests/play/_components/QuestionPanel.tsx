@@ -6,15 +6,20 @@ type QuestionPanelProps = {
   question: Question;
   canvasRef: Ref<HTMLCanvasElement>;
   phaseText: string;
+  hasScene: boolean;
   showHint: boolean;
 };
 
 // Асуулт, 3D зураг, хариултын жагсаалт
-export function QuestionPanel({ question, canvasRef, phaseText, showHint }: QuestionPanelProps) {
+export function QuestionPanel(props: QuestionPanelProps) {
+  const { question, canvasRef, phaseText, hasScene, showHint } = props;
+  // 3D хөдөлгүүр нэг л canvas ашигладаг тул текст асуултад нуух боловч DOM-д үлдээнэ
   return (
     <section className={`${PANEL} space-y-4 p-4 sm:p-5`}>
       <p className="text-lg leading-snug font-semibold sm:text-xl">{question.question}</p>
-      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/10 bg-sky-200">
+      <div
+        className={`relative aspect-[16/10] w-full ${hasScene ? '' : 'hidden'} overflow-hidden rounded-2xl border border-white/10 bg-sky-200`}
+      >
         <canvas
           ref={canvasRef}
           className="absolute inset-0 block h-full w-full touch-none"

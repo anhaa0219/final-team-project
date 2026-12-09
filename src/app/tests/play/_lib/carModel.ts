@@ -1,8 +1,5 @@
 import * as THREE from 'three';
 import { box, material } from '@/app/tests/play/_lib/box';
-import { makeMotorcycle } from '@/app/tests/play/_lib/motorcycle';
-import { makeBus, makeTruck } from '@/app/tests/play/_lib/vehicles';
-import type { CarType, Passenger } from '@/app/tests/_lib/types';
 
 export type CarView = {
   group: THREE.Group;
@@ -14,72 +11,35 @@ export type CarView = {
 };
 
 const WIDTH = 1.86;
-// Хажуугийн профиль [урт (урагш хасах), өндөр]: их бие ба бүхээг
-type BodyType = 'sedan' | 'hatch' | 'suv';
-const SHAPES: Record<
-  BodyType,
-  { body: number[][]; cabin: number[][]; wheel: number; roof: number }
-> = {
+// Хажуугийн профиль: урт (урагш хасах), өндөр хосоор дараалсан. Их бие ба бүхээг
+export type BodyType = 'sedan' | 'hatch' | 'suv';
+const SHAPES: Record<BodyType, { body: number[]; cabin: number[]; wheel: number; roof: number }> = {
   sedan: {
-    body: [
-      [-2.3, 0.32],
-      [-2.34, 0.7],
-      [-1.7, 0.93],
-      [0.2, 1.0],
-      [2.05, 0.97],
-      [2.3, 0.66],
-      [2.28, 0.32],
-    ],
-    cabin: [
-      [-1.1, 0.95],
-      [-0.3, 1.43],
-      [0.8, 1.46],
-      [1.6, 0.98],
-    ],
+    body: [-2.3, 0.32, -2.34, 0.7, -1.7, 0.93, 0.2, 1.0, 2.05, 0.97, 2.3, 0.66, 2.28, 0.32],
+    cabin: [-1.1, 0.95, -0.3, 1.43, 0.8, 1.46, 1.6, 0.98],
     wheel: 0.35,
     roof: 1.48,
   },
   hatch: {
-    body: [
-      [-2.2, 0.32],
-      [-2.27, 0.7],
-      [-1.65, 0.94],
-      [0.2, 1.02],
-      [1.95, 0.98],
-      [2.0, 0.32],
-    ],
-    cabin: [
-      [-1.05, 0.96],
-      [-0.25, 1.46],
-      [1.5, 1.48],
-      [1.9, 0.98],
-    ],
+    body: [-2.2, 0.32, -2.27, 0.7, -1.65, 0.94, 0.2, 1.02, 1.95, 0.98, 2.0, 0.32],
+    cabin: [-1.05, 0.96, -0.25, 1.46, 1.5, 1.48, 1.9, 0.98],
     wheel: 0.34,
     roof: 1.5,
   },
   suv: {
-    body: [
-      [-2.3, 0.42],
-      [-2.37, 0.9],
-      [-1.6, 1.11],
-      [0.2, 1.18],
-      [2.3, 1.1],
-      [2.34, 0.42],
-    ],
-    cabin: [
-      [-1.1, 1.12],
-      [-0.35, 1.7],
-      [1.9, 1.74],
-      [2.2, 1.14],
-    ],
+    body: [-2.3, 0.42, -2.37, 0.9, -1.6, 1.11, 0.2, 1.18, 2.3, 1.1, 2.34, 0.42],
+    cabin: [-1.1, 1.12, -0.35, 1.7, 1.9, 1.74, 2.2, 1.14],
     wheel: 0.42,
     roof: 1.76,
   },
 };
 
-function extrude(profile: number[][], width: number) {
-  const shape = new THREE.Shape();
-  profile.forEach(([z, y], i) => (i ? shape.lineTo(-z, y) : shape.moveTo(-z, y)));
+function extrude(profile: number[], width: number) {
+  const shape = new THREE.Shape(
+    Array.from({ length: profile.length / 2 }, (_, i) => {
+      return new THREE.Vector2(-profile[i * 2], profile[i * 2 + 1]);
+    }),
+  );
   const geo = new THREE.ExtrudeGeometry(shape, {
     depth: width - 0.14,
     bevelEnabled: true,
@@ -93,10 +53,8 @@ function extrude(profile: number[][], width: number) {
   return geo;
 }
 
-export function makeCar(color: string, type: CarType = 'sedan', passenger?: Passenger): CarView {
-  if (type === 'truck') return makeTruck(color);
-  if (type === 'bus') return makeBus(color);
-  if (type === 'moto') return makeMotorcycle(color, passenger);
+// Суудлын машин (sedan, hatch, suv). Бусад төрлийг vehicleKinds.ts сонгоно
+export function makeCar(color: string, type: BodyType = 'sedan'): CarView {
   const spec = SHAPES[type];
   const group = new THREE.Group();
   const paintMat = new THREE.MeshPhysicalMaterial({
@@ -116,7 +74,7 @@ export function makeCar(color: string, type: CarType = 'sedan', passenger?: Pass
   body.castShadow = cabin.castShadow = true;
   group.add(body, cabin);
   // Дээвэр (будагтай) — бүхээгийн дээд хоёр цэгийн хооронд
-  const [front, back] = [spec.cabin[1][0], spec.cabin[2][0]];
+  const [front, back] = [spec.cabin[2], spec.cabin[4]];
   group.add(
     box([WIDTH - 0.3, 0.06, back - front + 0.1], paintMat, [0, spec.roof, (front + back) / 2]),
   );
@@ -138,12 +96,8 @@ export function makeCar(color: string, type: CarType = 'sedan', passenger?: Pass
   const tire = material('#191a1c', { roughness: 0.92 });
   const rim = material('#b9bec5', { metalness: 0.8, roughness: 0.3 });
   const wheels: THREE.Object3D[] = [];
-  for (const [x, z] of [
-    [-0.8, -1.36],
-    [0.8, -1.36],
-    [-0.8, 1.36],
-    [0.8, 1.36],
-  ]) {
+  const axles = [-1.36, 1.36].flatMap((z) => [-0.8, 0.8].map((x) => [x, z]));
+  for (const [x, z] of axles) {
     const wheel = new THREE.Group();
     const r = spec.wheel;
     const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, 0.24, 20).rotateZ(Math.PI / 2), tire);

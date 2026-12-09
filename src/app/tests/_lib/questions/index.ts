@@ -18,10 +18,11 @@ import { twoCarriageways } from '@/app/tests/_lib/questions/twoCarriageways';
 import { uTurnSolidLine } from '@/app/tests/_lib/questions/uTurnSolidLine';
 import { warningTriangle } from '@/app/tests/_lib/questions/warningTriangle';
 import { yellowLight } from '@/app/tests/_lib/questions/yellowLight';
+import { BANK } from '@/app/tests/_lib/bank';
 import type { Question } from '@/app/tests/_lib/types';
 
-// ЗХД-ийн цахим шалгалтын зурагтай асуултууд (сэдвийн дарааллаар), 3D хэлбэрээр
-export const QUESTIONS: Question[] = [
+// Гараар бичсэн 3D асуултууд
+const HANDMADE: Question[] = [
   laneCount,
   twoCarriageways,
   roadParticipants,
@@ -43,3 +44,6 @@ export const QUESTIONS: Question[] = [
   truckEqualRoads,
   busUTurnArrow,
 ];
+
+// Бүх асуулт сэдвийн дарааллаар: гар 3D асуултууд + JSON сан (текст ба 3D)
+export const QUESTIONS: Question[] = [...HANDMADE, ...BANK].sort((a, b) => a.topic - b.topic);

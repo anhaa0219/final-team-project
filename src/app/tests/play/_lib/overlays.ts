@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { box } from '@/app/tests/play/_lib/box';
 import { buildPath, poseAt } from '@/app/tests/play/_lib/path';
+import { makePaint } from '@/app/tests/play/_lib/paintMarks';
 import { makeMedian } from '@/app/tests/play/_lib/props';
 import { canvasTexture } from '@/app/tests/play/_lib/textures';
 import type { MarkDef, PathStep } from '@/app/tests/_lib/types';
@@ -19,11 +20,16 @@ export function makeMarkings(marks: MarkDef[] = []) {
       );
       continue;
     }
+    if (mark.type === 'paint') {
+      group.add(makePaint(mark));
+      continue;
+    }
     if (mark.type === 'median') {
       group.add(makeMedian(mark.x, mark.width, mark.z0, mark.z1));
       continue;
     }
-    const paint = mark.flash ? white.clone() : white;
+    const base = mark.color ? new THREE.MeshStandardMaterial({ color: mark.color }) : white;
+    const paint = mark.flash ? base.clone() : base;
     if (mark.flash) flashing.push(paint);
     const line = (z0: number, z1: number) =>
       group.add(box([0.15, 0.01, z1 - z0], paint, [mark.x, 0.058, (z0 + z1) / 2], false));
@@ -44,7 +50,7 @@ export function makeMarkings(marks: MarkDef[] = []) {
 }
 
 // Зурган дээрх шиг замд зурсан сум (хөдөлгөөний чиглэл)
-export function makeArrow(steps: PathStep[], color: string) {
+export function makeArrow(steps: PathStep[], color: string, label?: string) {
   const path = buildPath(steps);
   const half = 0.32;
   const y = 0.075;
@@ -87,6 +93,12 @@ export function makeArrow(steps: PathStep[], color: string) {
     }),
   );
   mesh.renderOrder = 3;
+  if (label) {
+    const tag = makeLabel(label);
+    tag.position.set(tip.x + fx * 2.6, 1.2, tip.z + fz * 2.6);
+    tag.scale.set(1.1, 1.1, 1);
+    mesh.add(tag);
+  }
   return mesh;
 }
 

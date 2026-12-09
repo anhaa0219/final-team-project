@@ -1,5 +1,6 @@
 import * as THREE from 'three';
-import { makeCar, type CarView } from '@/app/tests/play/_lib/carModel';
+import type { CarView } from '@/app/tests/play/_lib/carModel';
+import { makeVehicle } from '@/app/tests/play/_lib/vehicleKinds';
 import { makeCockpit } from '@/app/tests/play/_lib/cockpit';
 import { addSirenLights, makeStroller } from '@/app/tests/play/_lib/officer';
 import { makeLabel } from '@/app/tests/play/_lib/overlays';
@@ -32,9 +33,9 @@ export function createActor(def: ActorDef, driverId?: string): Actor {
     if (def.label) person.group.add(placeLabel(def.label, 2.5));
     return { def, group: person.group, person, motion, walked: 0 };
   }
-  const car = makeCar(def.color, def.carType, def.passenger);
+  const car = makeVehicle(def.color, def.carType, def.passenger);
   const actor: Actor = { def, group: car.group, car, motion, walked: 0 };
-  if (def.kind === 'police') actor.siren = addSirenLights(car);
+  if (def.kind === 'police' || def.beacon) actor.siren = addSirenLights(car, def.beacon);
   if (def.label) car.group.add(placeLabel(def.label, car.roofHeight + 1.5));
   if (def.id === driverId) {
     // Жолоочийн суудлаас харахад гаднах их бие биш, бүхээг харагдана

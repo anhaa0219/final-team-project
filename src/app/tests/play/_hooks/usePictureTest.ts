@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createStage, type Stage } from '@/app/tests/play/_lib/stage';
-import type { Question } from '@/app/tests/_lib/types';
+import { hasScene, type Question } from '@/app/tests/_lib/types';
 
 const TEST_SECONDS = 20 * 60;
 
@@ -37,7 +37,8 @@ export function usePictureTest(questions: Question[]) {
   }, [isOver]);
 
   useEffect(() => {
-    stageRef.current?.load(questions[index]);
+    const current = questions[index];
+    if (hasScene(current)) stageRef.current?.load(current);
   }, [questions, index, round]);
 
   const pickOption = (option: number) => {

@@ -2,11 +2,11 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { SEAT } from '@/app/tests/play/_lib/cockpit';
 import { buildQuestionScene, type QuestionScene } from '@/app/tests/play/_lib/questionScene';
-import type { Phase, Question } from '@/app/tests/_lib/types';
+import type { Phase, SceneQuestion } from '@/app/tests/_lib/types';
 import { buildWorld } from '@/app/tests/play/_lib/world';
 
 export type Stage = {
-  load: (question: Question) => void;
+  load: (question: SceneQuestion) => void;
   setPhase: (phase: Phase) => void;
   dispose: () => void;
 };
@@ -72,7 +72,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   };
   frame = requestAnimationFrame(loop);
 
-  const load = (question: Question) => {
+  const load = (question: SceneQuestion) => {
     if (current) scene.remove(current.group);
     current = buildQuestionScene(question);
     scene.add(current.group);
