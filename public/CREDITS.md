@@ -9,6 +9,22 @@ From [Poly Haven](https://polyhaven.com).
 | `env/rural_asphalt_road_1k.hdr` | HDRI "Rural Asphalt Road" (1k) |
 | `textures/asphalt/asphalt_02_*_1k.jpg` | Texture "Asphalt 02" — diffuse, normal (GL), roughness (1k) |
 | `textures/grass/aerial_grass_rock_*_1k.jpg` | Texture "Aerial Grass Rock" — diffuse, normal (GL), roughness (1k) |
+| `env/city/urban_street_01_1k.hdr` | HDRI "Urban Street 01" (1k) — spring morning sky |
+| `env/city/canary_wharf_1k.hdr` | HDRI "Canary Wharf" (1k) — summer noon sky |
+| `env/city/potsdamer_platz_1k.hdr` | HDRI "Potsdamer Platz" (1k) — rainy evening sky |
+| `env/city/shanghai_bund_1k.hdr` | HDRI "Shanghai Bund" (1k) — night city sky |
+| `env/city/snowy_cemetery_1k.hdr` | HDRI "Snowy Cemetery" (1k) — winter day sky |
+| `env/city/cobblestone_street_night_1k.hdr` | HDRI "Cobblestone Street Night" (1k) — winter night sky |
+| `textures/city/red_brick_03_diff_1k.jpg` | Texture "Red Brick 03" — diffuse (1k), painted into building facades |
+| `textures/city/beige_wall_002_diff_1k.jpg` | Texture "Beige Wall 002" — diffuse (1k), painted into building facades |
+| `textures/city/concrete_diff_1k.jpg` | Texture "Concrete" — diffuse (1k), facades and shop pillars |
+| `textures/city/concrete_pavement_*_1k.jpg` | Texture "Concrete Pavement" — diffuse, normal (GL), roughness (1k), sidewalks |
+
+## three.js example models (Mixamo characters)
+
+| File | Asset |
+| --- | --- |
+| `models/people/Michelle.glb`, `models/people/Soldier.glb` | Rigged characters from the [three.js examples](https://github.com/mrdoob/three.js/tree/dev/examples/models/gltf) (MIT repository). The characters and the "Walk" animation come from Adobe [Mixamo](https://www.mixamo.com), whose terms allow use inside projects but not redistribution as standalone assets. The Soldier's walk is retargeted onto Michelle at runtime. |
 
 ## WebXR Input Profiles — MIT License
 
