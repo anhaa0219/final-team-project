@@ -1,5 +1,6 @@
 import { BufferGeometry, Color, Float32BufferAttribute, ShapeUtils, Vector2 } from 'three';
 import { FACADE_TILE, ROAD, SHOP_HEIGHT, STYLE_COUNT, seeded } from './cityPlan';
+import { SHOP_STRIPS } from './shopList';
 import { toLocal, type UbBuilding } from './ubCity';
 
 const SHOP_TILE = 28; // metres of storefront per texture tile
@@ -46,7 +47,8 @@ function walls(out: MeshBuilder, ring: Point[], band: Band, offset: Offset, tint
     const length = Math.hypot(b.x - a.x, b.z - a.z);
     if (length < 0.05) continue;
     const normal = [(b.z - a.z) / length, 0, -(b.x - a.x) / length];
-    const [u0, u1] = [along / band.tile.width, (along + length) / band.tile.width];
+    // Seen from outside, a → b runs right to left, so u counts down: signs read the right way.
+    const [u0, u1] = [-along / band.tile.width, -(along + length) / band.tile.width];
     const corners: [Point, number, number, number][] = [
       [a, band.bottom, u0, v0],
       [b, band.top, u1, v1],
@@ -82,14 +84,14 @@ function outward(ring: Point[]): Point[] {
 
 export type BuildingGeometry = {
   facades: (BufferGeometry | null)[]; // one per facade style, tinted per building
-  shops: (BufferGeometry | null)[]; // two storefront variants
+  shops: (BufferGeometry | null)[]; // one per storefront strip
   roofs: BufferGeometry | null; // roofs and parapets
 };
 
 /** Every OSM building of one chunk as a handful of merged meshes. */
 export function buildBuildings(buildings: UbBuilding[], start: number): BuildingGeometry {
   const facades = Array.from({ length: STYLE_COUNT }, () => new MeshBuilder());
-  const shops = [new MeshBuilder(), new MeshBuilder()];
+  const shops = Array.from({ length: SHOP_STRIPS }, () => new MeshBuilder());
   const roofs = new MeshBuilder();
   const tint = new Color();
   buildings.forEach((building, index) => {
@@ -103,7 +105,7 @@ export function buildBuildings(buildings: UbBuilding[], start: number): Building
     const facadeBottom = hasShops ? SHOP_HEIGHT : base;
     if (hasShops) {
       const band = { bottom: 0, top: SHOP_HEIGHT, tile: { width: SHOP_TILE, height: SHOP_HEIGHT } };
-      walls(shops[index % 2], ring, band, { u: offset.u * 4, v: 0 }, undefined);
+      walls(shops[index % SHOP_STRIPS], ring, band, { u: offset.u * 4, v: 0 }, undefined);
     }
     tint.setHex(building.c);
     const band = { bottom: facadeBottom, top: height, tile: FACADE_TILE };
