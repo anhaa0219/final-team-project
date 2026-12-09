@@ -1,17 +1,13 @@
 'use client';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { Suspense, useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { SkyAndSun, SUN_DIRECTION } from '@/components/scene/SkyAndSun';
-import { BackdropWorld } from './BackdropWorld';
-import { CameraRig } from './CameraRig';
+import { useRef, useState, type PointerEvent, type WheelEvent } from 'react';
+import { CityScene } from './CityScene';
 import { createControls, MAX_SPEED, MIN_SPEED } from './controls';
-import { HeroCar } from './HeroCar';
-import { SpeedStreaks } from './SpeedStreaks';
 
 export const CAR_COLORS = [
+  '#ffc400',
   '#d63a2f',
-  '#f2b134',
   '#eef1f4',
   '#2f7dd6',
   '#1aa38a',
@@ -21,14 +17,16 @@ export const CAR_COLORS = [
 const CLICK_SLOP_PX = 5;
 
 /**
- * Daylight steppe drive behind the login and menu (CC0 HDRI sky, photo textures).
- * Move: steer · drag: orbit the camera · scroll: speed · click: repaint.
+ * A looping drive through a city that cycles through seasons, weather and time of day
+ * (CC0 HDRI skies, photo textures, rigged walkers). Move: steer · drag: orbit · scroll: speed ·
+ * click: repaint. Drops resolution, then post effects, on slow devices.
  */
 export function DrivingBackdrop() {
   const controls = useRef(createControls());
   const drag = useRef({ x: 0, y: 0, moved: 0 });
   const [colorIndex, setColorIndex] = useState(0);
   const [dpr, setDpr] = useState(1);
+  const [withEffects, setWithEffects] = useState(true);
 
   const onPointerDown = (event: PointerEvent) => {
     drag.current = { x: event.clientX, y: event.clientY, moved: 0 };
@@ -57,6 +55,10 @@ export function DrivingBackdrop() {
     controls.current.targetSpeed = Math.max(MIN_SPEED, Math.min(MAX_SPEED, next));
     controls.current.lastInteraction = performance.now();
   };
+  const onDecline = () => {
+    if (dpr <= 0.75) setWithEffects(false);
+    setDpr((current) => Math.max(0.5, current - 0.25));
+  };
 
   return (
     <div
@@ -68,27 +70,21 @@ export function DrivingBackdrop() {
       onWheel={onWheel}
     >
       <Canvas
+        shadows
         dpr={dpr}
-        gl={{ antialias: dpr >= 1, powerPreference: 'high-performance' }}
-        camera={{ position: [6, 3.2, 9], fov: 46, near: 0.5, far: 1200 }}
+        gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
+        camera={{ position: [6, 3.2, 9], fov: 46, near: 0.3, far: 1200 }}
       >
         <PerformanceMonitor
-          bounds={() => [40, 58]}
-          onDecline={() => setDpr((current) => Math.max(0.5, current - 0.25))}
-          onIncline={() => setDpr((current) => Math.min(1, current + 0.25))}
+          bounds={() => [38, 58]}
+          onDecline={onDecline}
+          onIncline={() => setDpr((current) => Math.min(1.25, current + 0.25))}
         />
-        <Suspense fallback={null}>
-          <SkyAndSun hazeNear={140} hazeFar={1100} />
-          <BackdropWorld controlsRef={controls} />
-        </Suspense>
-        <directionalLight
-          position={SUN_DIRECTION.map((axis) => axis * 40) as [number, number, number]}
-          intensity={2.4}
-          color="#fff3e0"
+        <CityScene
+          controlsRef={controls}
+          carColor={CAR_COLORS[colorIndex]}
+          withEffects={withEffects}
         />
-        <HeroCar color={CAR_COLORS[colorIndex]} controlsRef={controls} />
-        <SpeedStreaks controlsRef={controls} />
-        <CameraRig controlsRef={controls} />
       </Canvas>
     </div>
   );

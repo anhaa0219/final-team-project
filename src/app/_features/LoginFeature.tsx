@@ -1,42 +1,54 @@
+import { BRAND_TAGLINE } from '@/components/brand/BrandLogo';
 import { DrivingBackdrop } from '@/components/backdrop/DrivingBackdrop';
+import { SceneClock } from '@/components/backdrop/SceneClock';
 import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { HintChips } from '@/components/game/HintChips';
 import { GRADIENT_TEXT } from '@/lib/ui';
 import { SignInPanel } from '../_components/SignInPanel';
 
-/** Framed login: interactive drive behind, big two-tone headline left, sign-in card right. */
+/**
+ * Framed login over the live city drive. Phones: headline, then the sign-in card, scrolling.
+ * Desktop: big headline and the clock card left, sign-in card right.
+ */
 export function LoginFeature() {
   return (
     <GameFrame>
       <DrivingBackdrop />
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-black/85 via-black/35 to-black/60" />
-      <div className="pointer-events-none relative flex h-full flex-col">
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/60 via-ink/30 to-ink/80 lg:bg-gradient-to-r lg:from-ink/85 lg:via-ink/10 lg:to-ink/40" />
+      <div className="relative flex h-full flex-col overflow-y-auto lg:pointer-events-none lg:overflow-hidden">
         <div className="pointer-events-auto">
           <GameNav
             right={
-              <span className="rounded-full border border-volt px-5 py-2 text-sm text-volt">
+              <span className="hidden rounded-full border border-brand px-4 py-2 text-sm text-brand sm:inline">
                 Нэвтрэх
               </span>
             }
           />
         </div>
-        <div className="flex flex-1 items-center justify-between gap-12 px-6 pb-10 md:px-16">
-          <div className="hidden max-w-2xl space-y-6 md:block">
-            <h1 className="font-display text-7xl font-black leading-[0.95] lg:text-8xl">
+        <main className="grid flex-1 items-center gap-8 px-4 pb-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:px-16 lg:pb-10">
+          <section className="space-y-4 pt-2 sm:space-y-6 lg:pt-0">
+            <p className="text-xs uppercase tracking-[0.35em] text-brand sm:text-sm">
+              Жолоочийн сургалт · 3D
+            </p>
+            <h1 className="font-display text-4xl font-black leading-[0.95] sm:text-6xl xl:text-8xl">
               Жолоодож сур,
               <span className={`block ${GRADIENT_TEXT}`}>шалгалтаа ав</span>
             </h1>
-            <p className="max-w-lg text-white/70">
-              Замын хөдөлгөөний дүрмийн 800 тест — одоо 3D симуляциар. Жинхэнэ физиктэй машин,
-              гэрлэн дохио, явган хүн, эсрэг урсгал.
+            <p className="max-w-lg text-sm text-white/75 sm:text-base">
+              {BRAND_TAGLINE}. Замын хөдөлгөөний дүрмийн 800 тест, хотын бодит орчинд 3D симуляциар
+              — гэрлэн дохио, явган хүн, бороо, цас, шөнийн зам.
             </p>
-            <HintChips />
-          </div>
-          <div className="pointer-events-auto w-full max-w-sm">
+            <div className="hidden md:block">
+              <HintChips />
+            </div>
+            <SceneClock className="hidden sm:block" />
+          </section>
+          <div className="pointer-events-auto mx-auto w-full max-w-sm lg:mx-0">
             <SignInPanel />
           </div>
-        </div>
+          <SceneClock className="mx-auto sm:hidden" />
+        </main>
       </div>
     </GameFrame>
   );

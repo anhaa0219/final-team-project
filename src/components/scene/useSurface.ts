@@ -12,6 +12,7 @@ import {
 const SURFACES = {
   asphalt: '/textures/asphalt/asphalt_02',
   grass: '/textures/grass/aerial_grass_rock',
+  pavement: '/textures/city/concrete_pavement',
 } as const;
 
 export type SurfaceMaps = {
