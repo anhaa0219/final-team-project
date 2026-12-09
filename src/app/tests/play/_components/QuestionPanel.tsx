@@ -1,0 +1,42 @@
+import type { Ref } from 'react';
+import type { Question } from '@/app/tests/_lib/types';
+import { PANEL } from '@/lib/ui';
+
+type QuestionPanelProps = {
+  question: Question;
+  canvasRef: Ref<HTMLCanvasElement>;
+  phaseText: string;
+  showHint: boolean;
+};
+
+// Асуулт, 3D зураг, хариултын жагсаалт
+export function QuestionPanel({ question, canvasRef, phaseText, showHint }: QuestionPanelProps) {
+  return (
+    <section className={`${PANEL} space-y-4 p-4 sm:p-5`}>
+      <p className="text-lg leading-snug font-semibold sm:text-xl">{question.question}</p>
+      <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-white/10 bg-sky-200">
+        <canvas
+          ref={canvasRef}
+          className="absolute inset-0 block h-full w-full touch-none"
+          aria-label="Асуултын 3D зураг"
+        />
+        <span className="pointer-events-none absolute top-2 left-2 rounded-full bg-ink/85 px-3 py-1 text-xs font-semibold text-brand">
+          {phaseText}
+        </span>
+        {showHint && (
+          <span className="pointer-events-none absolute right-2 bottom-1.5 text-[11px] font-bold text-white [text-shadow:0_1px_3px_rgba(0,0,0,.8)]">
+            👆 Чирж эргүүлнэ, чимхэж томруулна
+          </span>
+        )}
+      </div>
+      <ol className="space-y-2">
+        {question.options.map((text, option) => (
+          <li key={text} className="flex gap-3 text-white/85">
+            <span className="font-display font-black text-brand">{option + 1}.</span>
+            <span>{text}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

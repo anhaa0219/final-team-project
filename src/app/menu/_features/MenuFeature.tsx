@@ -33,9 +33,7 @@ export function MenuFeature() {
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <CtaLink href="/simulation" label="Симуляци эхлэх" />
-            <span className="rounded-full border border-white/20 px-5 py-3 text-sm text-white/40 sm:px-7">
-              800 тест · Удахгүй
-            </span>
+            <CtaLink href="/tests" label="800 тест эхлэх" variant="outline" />
           </div>
         </div>
         <footer className="flex flex-col gap-4 px-4 pb-4 sm:px-8 sm:pb-8 md:flex-row md:items-end md:justify-between md:px-16">
