@@ -4,8 +4,8 @@ import {
   PlaneGeometry,
   type BufferGeometry,
 } from 'three';
-import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { seeded, type Spot } from './cityPlan';
+import { mergeOrNull } from './streetGeometry';
 
 const CARDS_PER_TREE = 230;
 const CROWN = { centre: 5, radius: 2.3, squash: 0.8 }; // ellipsoid the leaf cards fill
@@ -64,5 +64,5 @@ export function buildTrees(trees: Spot[]) {
     wood.push(...woodFor(x, z, index));
     crowns.push(...leavesFor(x, z, random));
   });
-  return { wood: mergeGeometries(wood), crowns: mergeGeometries(crowns) };
+  return { wood: mergeOrNull(wood), crowns: mergeOrNull(crowns) };
 }

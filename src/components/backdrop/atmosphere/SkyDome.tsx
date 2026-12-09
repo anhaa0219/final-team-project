@@ -22,7 +22,7 @@ const vertexShader = /* glsl */ `
   }
 `;
 
-// Two equirect photos cross-faded; below the horizon it melts into the fog colour.
+// Two equirect photos cross-faded; towards the horizon they melt into the fog colour.
 const fragmentShader = /* glsl */ `
   uniform sampler2D skyA;
   uniform sampler2D skyB;
@@ -43,7 +43,7 @@ const fragmentShader = /* glsl */ `
     vec3 a = hasA > 0.5 ? texture2D(skyA, uv).rgb : haze;
     vec3 b = hasB > 0.5 ? texture2D(skyB, uv).rgb : a;
     vec3 sky = mix(a, b, mixAB) * brightness;
-    float above = smoothstep(-0.01, 0.16, direction.y);
+    float above = smoothstep(-0.01, 0.2, direction.y);
     gl_FragColor = vec4(mix(haze, sky, above), 1.0);
     #include <tonemapping_fragment>
     #include <colorspace_fragment>

@@ -9,16 +9,22 @@ From [Poly Haven](https://polyhaven.com).
 | `env/rural_asphalt_road_1k.hdr` | HDRI "Rural Asphalt Road" (1k) |
 | `textures/asphalt/asphalt_02_*_1k.jpg` | Texture "Asphalt 02" — diffuse, normal (GL), roughness (1k) |
 | `textures/grass/aerial_grass_rock_*_1k.jpg` | Texture "Aerial Grass Rock" — diffuse, normal (GL), roughness (1k) |
-| `env/city/urban_street_01_1k.hdr` | HDRI "Urban Street 01" (1k) — spring morning sky |
-| `env/city/canary_wharf_1k.hdr` | HDRI "Canary Wharf" (1k) — summer noon sky |
-| `env/city/potsdamer_platz_1k.hdr` | HDRI "Potsdamer Platz" (1k) — rainy evening sky |
-| `env/city/shanghai_bund_1k.hdr` | HDRI "Shanghai Bund" (1k) — night city sky |
-| `env/city/snowy_cemetery_1k.hdr` | HDRI "Snowy Cemetery" (1k) — winter day sky |
-| `env/city/cobblestone_street_night_1k.hdr` | HDRI "Cobblestone Street Night" (1k) — winter night sky |
+| `env/city/kloofendal_48d_partly_cloudy_puresky_1k.hdr` | HDRI "Kloofendal 48d Partly Cloudy (Pure Sky)" (1k) — spring morning |
+| `env/city/qwantani_noon_puresky_1k.hdr` | HDRI "Qwantani Noon (Pure Sky)" (1k) — summer noon |
+| `env/city/kloofendal_overcast_puresky_1k.hdr` | HDRI "Kloofendal Overcast (Pure Sky)" (1k) — autumn rain |
+| `env/city/kloppenheim_07_puresky_1k.hdr` | HDRI "Kloppenheim 07 (Pure Sky)" (1k) — autumn night |
+| `env/city/snow_field_puresky_1k.hdr` | HDRI "Snow Field (Pure Sky)" (1k) — winter day |
+| `env/city/kloppenheim_02_puresky_1k.hdr` | HDRI "Kloppenheim 02 (Pure Sky)" (1k) — winter night |
 | `textures/city/red_brick_03_diff_1k.jpg` | Texture "Red Brick 03" — diffuse (1k), painted into building facades |
 | `textures/city/beige_wall_002_diff_1k.jpg` | Texture "Beige Wall 002" — diffuse (1k), painted into building facades |
 | `textures/city/concrete_diff_1k.jpg` | Texture "Concrete" — diffuse (1k), facades and shop pillars |
 | `textures/city/concrete_pavement_*_1k.jpg` | Texture "Concrete Pavement" — diffuse, normal (GL), roughness (1k), sidewalks |
+
+## OpenStreetMap (ODbL)
+
+| File | Data |
+| --- | --- |
+| `city/ub-peace-avenue.json` | Buildings, streets, parks, trees and statues of central Ulaanbaatar along Peace Avenue, © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), available under the [Open Database License](https://opendatacommons.org/licenses/odbl/). Baked by `scripts/ub-city/bake.mjs`; this derived file is shared under the same licence. Landmark colours are added by hand in `scripts/ub-city/features.mjs`. |
 
 ## three.js example models (Mixamo characters)
 

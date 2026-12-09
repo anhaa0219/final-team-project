@@ -8,14 +8,16 @@ import {
   visibleScenario,
 } from './atmosphere/atmosphere';
 import { SCENARIOS, SEASON_LABEL } from './atmosphere/scenarios';
+import { AVENUE_NAME, routeState } from './city/routeState';
 import { WeatherGlyph } from './WeatherGlyph';
 
-type Reading = { minutes: number; index: number; blending: boolean };
+type Reading = { minutes: number; index: number; blending: boolean; place: string };
 
 const read = (): Reading => ({
   minutes: visibleMinutes(),
   index: SCENARIOS.indexOf(visibleScenario()),
   blending: atmosphere.blend > 0,
+  place: routeState.place,
 });
 
 function formatClock(minutes: number) {
@@ -24,7 +26,8 @@ function formatClock(minutes: number) {
 }
 
 /**
- * Live card for the backdrop's city: clock, season, weather, temperature and street.
+ * Live card for the backdrop's city: clock, season, weather, temperature and where on Peace
+ * Avenue the drive is.
  * The dots jump straight to a scenario. Reads the shared atmosphere a few times a second.
  */
 export function SceneClock({ className = '' }: { className?: string }) {
@@ -32,6 +35,7 @@ export function SceneClock({ className = '' }: { className?: string }) {
     minutes: SCENARIOS[0].clock[0],
     index: 0,
     blending: false,
+    place: '',
   });
 
   useEffect(() => {
@@ -67,7 +71,10 @@ export function SceneClock({ className = '' }: { className?: string }) {
             <span className="rounded-full bg-brand/15 px-2 py-0.5 text-brand">
               {SEASON_LABEL[scenario.season]}
             </span>{' '}
-            <span className="hidden sm:inline">{scenario.street}</span>
+            <span className="hidden sm:inline">{AVENUE_NAME}</span>
+          </p>
+          <p className="hidden max-w-60 truncate text-[11px] text-white/45 sm:block">
+            {reading.place ? `📍 ${reading.place}` : 'Улаанбаатар хот'}
           </p>
         </div>
       </div>
@@ -92,6 +99,7 @@ export function SceneClock({ className = '' }: { className?: string }) {
           {reading.blending ? 'солигдож байна' : 'шууд'}
         </span>
       </div>
+      <p className="mt-2 text-[9px] text-white/30">Газрын зураг © OpenStreetMap</p>
     </section>
   );
 }

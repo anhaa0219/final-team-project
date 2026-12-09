@@ -71,6 +71,15 @@ function paintWall(
     context.fillStyle = 'rgba(0,0,0,0.10)'; // grime under each floor slab
     context.fillRect(0, floor * CELL + CELL - 10, TILE_PX, 10);
   }
+  if (style === 0) return;
+  // Plaster and panels go light grey so each building's paint colour tints them cleanly.
+  context.globalCompositeOperation = 'saturation';
+  context.fillStyle = '#888';
+  context.fillRect(0, 0, TILE_PX, TILE_PX);
+  context.globalCompositeOperation = 'screen';
+  context.fillStyle = 'rgb(105,105,105)';
+  context.fillRect(0, 0, TILE_PX, TILE_PX);
+  context.globalCompositeOperation = 'source-over';
 }
 
 function paintPane(context: CanvasRenderingContext2D, pane: Pane, style: number) {
@@ -100,12 +109,11 @@ function paintPane(context: CanvasRenderingContext2D, pane: Pane, style: number)
   context.strokeRect(x, y, w, h);
   context.fillStyle = look.frame;
   context.fillRect(x + w / 2 - 2, y, 4, h);
-  if (look.sill) {
-    context.fillStyle = '#cfcac0';
-    context.fillRect(x - 6, y + h, w + 12, 6);
-    context.fillStyle = 'rgba(0,0,0,0.3)';
-    context.fillRect(x - 6, y + h + 6, w + 12, 5);
-  }
+  if (!look.sill) return;
+  context.fillStyle = '#cfcac0';
+  context.fillRect(x - 6, y + h, w + 12, 6);
+  context.fillStyle = 'rgba(0,0,0,0.3)';
+  context.fillRect(x - 6, y + h + 6, w + 12, 5);
 }
 
 function paintGlow(context: CanvasRenderingContext2D, pane: Pane) {
@@ -128,14 +136,14 @@ export function paintFacade(style: number, wall: HTMLImageElement | null): Facad
   const [color, glow, rough] = [makeCanvas(), makeCanvas(), makeCanvas()];
   const [paint, light, shine] = [context2d(color), context2d(glow), context2d(rough)];
   paintWall(paint, style, wall);
-  light.fillStyle = '#000';
-  light.fillRect(0, 0, TILE_PX, TILE_PX);
-  shine.fillStyle = style === 3 ? '#555' : '#e2e2e2';
+  light.fillRect(0, 0, TILE_PX, TILE_PX); // fillStyle starts black
+  // Green = roughness; red = "wall" mask, where each building's own colour is applied.
+  shine.fillStyle = style === 3 ? 'rgb(255,85,0)' : 'rgb(255,226,0)';
   shine.fillRect(0, 0, TILE_PX, TILE_PX);
   for (const pane of panes) {
     paintPane(paint, pane, style);
     paintGlow(light, pane);
-    shine.fillStyle = '#161616';
+    shine.fillStyle = style === 3 ? 'rgb(255,22,0)' : 'rgb(0,22,0)';
     shine.fillRect(pane.x, pane.y, pane.w, pane.h);
   }
   return { color, glow, rough };
