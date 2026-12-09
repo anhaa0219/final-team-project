@@ -2,15 +2,43 @@ import * as THREE from 'three';
 import { box, material } from '@/app/tests/play/_lib/box';
 import type { CarView } from '@/app/tests/play/_lib/carModel';
 import { makePerson } from '@/app/tests/play/_lib/person';
+import { FACE_ANGLE } from '@/app/tests/play/_lib/signs';
+import type { Beacon, OfficerDef, OfficerPose } from '@/app/tests/_lib/types';
 
-// Замын цагдаа: тусгал хантааз, цагаан малгай, баруун гараа урагш сунгасан, судалтай саваатай
-export function makeOfficer(x: number, z: number) {
+type Turn = [number, number, number];
+// [баруун гар, зүүн гар]-ын мөрний эргэлт
+const POSES: Record<OfficerPose, [Turn, Turn]> = {
+  forward: [
+    [1.45, 0, -0.45],
+    [0.05, 0, -0.06],
+  ],
+  sides: [
+    [0, 0, 1.5],
+    [0, 0, -1.5],
+  ],
+  up: [
+    [0, 0, 2.95],
+    [0.05, 0, -0.06],
+  ],
+  down: [
+    [0.05, 0, 0.06],
+    [0.05, 0, -0.06],
+  ],
+  point: [
+    [2.05, 0, -0.3],
+    [0.05, 0, -0.06],
+  ],
+};
+
+// Замын цагдаа: тусгал хантааз, цагаан малгай, судалтай саваа; face — цээжээрээ харсан тал
+export function makeOfficer({ x, z, face = 'south', pose = 'forward' }: OfficerDef) {
   const person = makePerson({ shirt: '#c9e83c', pants: '#1c2333', hair: '#1b1410' });
   const [left, right] = person.arms;
-  right.root.rotation.set(1.45, 0, -0.45);
-  right.joint.rotation.x = 0.1;
-  left.root.rotation.set(0.05, 0, -0.06);
-  left.joint.rotation.x = 0.15;
+  const [rightTurn, leftTurn] = POSES[pose];
+  right.root.rotation.set(...rightTurn);
+  right.joint.rotation.x = pose === 'sides' ? 0 : 0.1;
+  left.root.rotation.set(...leftTurn);
+  left.joint.rotation.x = pose === 'sides' ? 0 : 0.15;
   const baton = new THREE.Group();
   for (let i = 0; i < 5; i++) {
     const stripe = new THREE.Mesh(
@@ -26,25 +54,30 @@ export function makeOfficer(x: number, z: number) {
   cap.position.y = 0.1;
   person.head.add(cap);
   person.group.position.set(x, 0, z);
-  person.group.rotation.y = Math.PI; // цээжээрээ урд (өмнө зүг) рүү
+  person.group.rotation.y = FACE_ANGLE[face] + Math.PI; // хүн анхнаасаа хойд зүг рүү харсан
   return person.group;
 }
 
-// Тусгай дуут болон гэрлэн дохио: улаан, цэнхэр гэрэл ээлжлэн анивчина
-export function addSirenLights(car: CarView) {
-  const red = material('#660000', { emissive: '#ff2020', emissiveIntensity: 0 });
-  const blue = material('#000066', { emissive: '#2a6bff', emissiveIntensity: 0 });
+const BEACON_COLORS: Record<Beacon, [string, string]> = {
+  police: ['#ff2020', '#2a6bff'],
+  blue: ['#2a6bff', '#2a6bff'],
+  yellow: ['#ffa000', '#ffa000'],
+  green: ['#20e060', '#20e060'],
+};
+
+// Тусгай гэрлэн дохио: хоёр гэрэл ээлжлэн анивчина (цагдаа — улаан/цэнхэр, шар, ногоон)
+export function addSirenLights(car: CarView, beacon: Beacon = 'police') {
+  const [left, right] = BEACON_COLORS[beacon];
+  const red = material('#222222', { emissive: left, emissiveIntensity: 0 });
+  const blue = material('#222222', { emissive: right, emissiveIntensity: 0 });
   const bar = new THREE.Group();
   bar.add(box([1.2, 0.06, 0.3], material('#222222'), [0, 0, 0], false));
   bar.add(box([0.5, 0.13, 0.26], red, [-0.3, 0.09, 0], false));
   bar.add(box([0.5, 0.13, 0.26], blue, [0.3, 0.09, 0], false));
   bar.position.set(0, car.roofHeight + 0.06, 0.4);
   car.group.add(bar);
-  for (const sx of [-1, 1]) {
-    car.group.add(box([0.02, 0.22, 2.4], material('#f4f4f4'), [sx * 0.95, 0.95, 0.2], false));
-  }
-  const redGlow = new THREE.PointLight('#ff2a2a', 0, 14);
-  const blueGlow = new THREE.PointLight('#3b6bff', 0, 14);
+  const redGlow = new THREE.PointLight(left, 0, 14);
+  const blueGlow = new THREE.PointLight(right, 0, 14);
   redGlow.position.set(-0.6, car.roofHeight + 0.5, 0.4);
   blueGlow.position.set(0.6, car.roofHeight + 0.5, 0.4);
   car.group.add(redGlow, blueGlow);

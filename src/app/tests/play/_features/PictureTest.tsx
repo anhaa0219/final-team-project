@@ -7,14 +7,20 @@ import { ResultCard } from '@/app/tests/play/_components/ResultCard';
 import { TestFooter } from '@/app/tests/play/_components/TestFooter';
 import { TestHeader } from '@/app/tests/play/_components/TestHeader';
 import { usePictureTest } from '@/app/tests/play/_hooks/usePictureTest';
-import type { Question } from '@/app/tests/_lib/types';
+import { hasScene, type Question } from '@/app/tests/_lib/types';
 import { PANEL } from '@/lib/ui';
 
-type PictureTestProps = { title: string; questions: Question[] };
+type PictureTestProps = {
+  title: string;
+  questions: Question[];
+  startIndex: number;
+  back: { href: string; label: string };
+};
 
-export function PictureTest({ title, questions }: PictureTestProps) {
+export function PictureTest({ title, questions, startIndex, back }: PictureTestProps) {
   const { canvasRef, secondsLeft, question, index, total, picked, results, isOver, ...actions } =
-    usePictureTest(questions);
+    usePictureTest(questions, startIndex);
+  const isScene = hasScene(question);
 
   return (
     <div className="relative min-h-0 flex-1">
@@ -25,7 +31,8 @@ export function PictureTest({ title, questions }: PictureTestProps) {
             question={question}
             canvasRef={canvasRef}
             phaseText={picked === null ? '👀 Нөхцөл байдал' : '✅ Зөв хөдөлгөөн'}
-            showHint={!('driver' in question.camera)}
+            hasScene={isScene}
+            showHint={isScene && !('driver' in question.camera)}
           />
           <AnswerCircles
             count={question.options.length}
@@ -40,6 +47,7 @@ export function PictureTest({ title, questions }: PictureTestProps) {
                 correctNumber={question.answer + 1}
                 explanation={question.explanation}
                 tip={question.tip}
+                canReplay={isScene}
                 rule={question.rule}
                 isLast={index === total - 1}
                 onReplay={actions.replayAnswer}
@@ -47,7 +55,7 @@ export function PictureTest({ title, questions }: PictureTestProps) {
               />
             </div>
           )}
-          <TestFooter onClose={actions.finish} />
+          <TestFooter backHref={back.href} backLabel={back.label} onClose={actions.finish} />
         </div>
       </main>
       {isOver && <ResultCard questions={questions} results={results} onRestart={actions.restart} />}

@@ -11,7 +11,7 @@ import { makeArrow, makeMarkings } from '@/app/tests/play/_lib/overlays';
 import { makeProp } from '@/app/tests/play/_lib/props';
 import { makeSign } from '@/app/tests/play/_lib/signs';
 import { makeTrafficLights } from '@/app/tests/play/_lib/trafficLight';
-import type { Phase, Question } from '@/app/tests/_lib/types';
+import type { Phase, SceneQuestion } from '@/app/tests/_lib/types';
 
 export type QuestionScene = {
   group: THREE.Group;
@@ -21,17 +21,16 @@ export type QuestionScene = {
 };
 
 // Нэг асуултын 3D үзэгдэл: тэмдэглэгээ, тэмдэг, гэрлэн дохио, цагдаа, сум, машин ба хүмүүс
-export function buildQuestionScene(question: Question): QuestionScene {
+export function buildQuestionScene(question: SceneQuestion): QuestionScene {
   const group = new THREE.Group();
   const markings = makeMarkings(question.marks);
   group.add(markings.group);
-  for (const sign of question.signs ?? [])
-    group.add(makeSign(sign.type, sign.x, sign.z, sign.face));
+  for (const sign of question.signs ?? []) group.add(makeSign(sign));
   for (const prop of question.props ?? []) group.add(makeProp(prop));
   if (question.light) group.add(makeTrafficLights(question.light));
-  if (question.officer) group.add(makeOfficer(question.officer.x, question.officer.z));
+  if (question.officer) group.add(makeOfficer(question.officer));
   const arrows = (question.arrows ?? []).map((def) => {
-    const mesh = makeArrow(def.path, def.color);
+    const mesh = makeArrow(def.path, def.color, def.label);
     group.add(mesh);
     return { mesh, phase: def.phase };
   });

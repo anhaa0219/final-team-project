@@ -4,15 +4,17 @@ type AnswerFeedbackProps = {
   isCorrect: boolean;
   correctNumber: number;
   explanation: string;
-  tip: string;
-  rule: string;
+  tip?: string;
+  canReplay: boolean;
+  rule?: string;
   isLast: boolean;
   onReplay: () => void;
   onNext: () => void;
 };
 
 export function AnswerFeedback(props: AnswerFeedbackProps) {
-  const { isCorrect, correctNumber, explanation, tip, rule, isLast, onReplay, onNext } = props;
+  const { isCorrect, correctNumber, explanation, tip, rule, isLast, canReplay, onReplay, onNext } =
+    props;
   return (
     <div>
       <p
@@ -27,19 +29,23 @@ export function AnswerFeedback(props: AnswerFeedbackProps) {
         rel="noopener noreferrer"
         className="mb-2.5 block text-sm font-semibold text-brand underline underline-offset-4 hover:text-white"
       >
-        📖 Эх сурвалж: ЗХД-ийн {rule}-р заалт (legalinfo.mn)
+        📖 Эх сурвалж: ЗХД{rule ? `-ийн ${rule}-р заалт` : ''} (legalinfo.mn)
       </a>
-      <p className="mb-3.5 rounded-xl border-l-4 border-brand bg-brand/10 px-3 py-2 text-sm text-white/85">
-        💡 {tip}
-      </p>
-      <div className="grid grid-cols-[1fr_1.6fr] gap-2">
-        <button
-          type="button"
-          onClick={onReplay}
-          className="rounded-full border border-brand/70 py-3 font-semibold text-brand transition hover:bg-brand/10 hover:text-white"
-        >
-          ↻ Дахин үзэх
-        </button>
+      {tip && (
+        <p className="mb-3.5 rounded-xl border-l-4 border-brand bg-brand/10 px-3 py-2 text-sm text-white/85">
+          💡 {tip}
+        </p>
+      )}
+      <div className={`grid gap-2 ${canReplay ? 'grid-cols-[1fr_1.6fr]' : 'grid-cols-1'}`}>
+        {canReplay && (
+          <button
+            type="button"
+            onClick={onReplay}
+            className="rounded-full border border-brand/70 py-3 font-semibold text-brand transition hover:bg-brand/10 hover:text-white"
+          >
+            ↻ Дахин үзэх
+          </button>
+        )}
         <button
           type="button"
           onClick={onNext}

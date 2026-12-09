@@ -1,0 +1,29 @@
+import Link from 'next/link';
+import { PANEL, PANEL_HOVER } from '@/lib/ui';
+
+type QuestionCardProps = { number: number; text: string; isScene: boolean; href: string };
+
+// Асуултын карт: дугаар, асуултын текст, 3D зурагтай бол тэмдэг. Дарахад тест тэндээс эхэлнэ
+export function QuestionCard({ number, text, isScene, href }: QuestionCardProps) {
+  return (
+    <li>
+      <Link
+        href={href}
+        prefetch={false}
+        className={`${PANEL} ${PANEL_HOVER} group flex h-full items-start gap-4 px-5 py-4`}
+      >
+        <span className="w-10 flex-none font-display text-2xl font-black text-brand tabular-nums">
+          {number}
+        </span>
+        <span className="line-clamp-3 flex-1 leading-snug text-white/85 group-hover:text-white">
+          {text}
+        </span>
+        {isScene && (
+          <span className="flex-none rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-brand">
+            3D
+          </span>
+        )}
+      </Link>
+    </li>
+  );
+}
