@@ -4,47 +4,30 @@ import { useEffect, useMemo, useRef, type RefObject } from 'react';
 import { AnimationMixer, type Group } from 'three';
 import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { atmosphere } from '../atmosphere/atmosphere';
-import { FRONT, ROAD, seeded } from '../city/cityPlan';
 import type { BackdropControls } from '../controls';
 import { Umbrella } from './Umbrella';
 import { firstSkin, usePeopleModels } from './usePeopleModels';
+import { UMBRELLAS, planWalkers } from './walkerPlan';
 
-const COUNT = 18;
-const SPAN = 240; // metres of street the walkers loop over
 const CAMERA_CLEARANCE = 2.2;
-const UMBRELLAS = ['#1d1f24', '#7a1d2b', '#1f3d6b', '#2d5a3a', '#6b6f75', '#b8860b'];
+const WALK_CLIP_SPEED = 1.3; // m/s the walk clip was animated at
 
-type Walker = {
-  x: number;
-  z: number;
-  direction: 1 | -1;
-  speed: number;
-  model: number;
-  umbrella: string | null;
+type PedestriansProps = {
+  controlsRef: RefObject<BackdropControls>;
+  span?: number; // metres of street the people loop over
+  count?: number;
 };
 
-function planWalkers(models: number): Walker[] {
-  const random = seeded(77);
-  return Array.from({ length: COUNT }, () => {
-    const right = random() < 0.5;
-    const [inner, outer] = right
-      ? [ROAD.right + 1.6, FRONT.right - 1]
-      : [FRONT.left + 1, ROAD.left - 1.6];
-    return {
-      x: inner + random() * (outer - inner),
-      z: -random() * SPAN,
-      direction: random() < 0.5 ? 1 : -1,
-      speed: 1.15 + random() * 0.45,
-      model: Math.floor(random() * models),
-      umbrella: random() < 0.75 ? UMBRELLAS[Math.floor(random() * UMBRELLAS.length)] : null,
-    };
-  });
-}
-
-/** People strolling both ways on both pavements, opening umbrellas when it rains. */
-export function Pedestrians({ controlsRef }: { controlsRef: RefObject<BackdropControls> }) {
+/**
+ * People on both pavements: strolling either way, some side by side, some standing at the shop
+ * windows or the curb. Everyone has their own height and pace, and opens an umbrella in the rain.
+ */
+export function Pedestrians({ controlsRef, span = 240, count = 30 }: PedestriansProps) {
   const models = usePeopleModels();
-  const walkers = useMemo(() => planWalkers(models.length), [models.length]);
+  const walkers = useMemo(
+    () => planWalkers(count, span, models.length),
+    [count, span, models.length],
+  );
   const groups = useRef<(Group | null)[]>([]);
   const umbrellas = useRef<(Group | null)[]>([]);
   const people = useMemo(
@@ -55,9 +38,10 @@ export function Pedestrians({ controlsRef }: { controlsRef: RefObject<BackdropCo
         body.traverse((node) => (node.castShadow = true));
         const skin = firstSkin(body);
         const mixer = new AnimationMixer(model.onSkin && skin ? skin : body);
-        const action = mixer.clipAction(model.walk);
-        action.timeScale = walker.speed / 1.3;
-        action.time = (i * 0.37) % model.walk.duration;
+        const clip = walker.standing ? model.idle : model.walk;
+        const action = mixer.clipAction(clip);
+        action.timeScale = walker.standing ? 0.8 + (i % 5) * 0.1 : walker.speed / WALK_CLIP_SPEED;
+        action.time = (i * 0.37) % clip.duration; // nobody in step with anyone else
         return { body, mixer, action };
       }),
     [walkers, models],
@@ -73,7 +57,7 @@ export function Pedestrians({ controlsRef }: { controlsRef: RefObject<BackdropCo
     const raining = atmosphere.mood.fx.rain > 0.25;
     walkers.forEach((walker, i) => {
       const moved = walker.z + travelled + walker.direction * walker.speed * clock.elapsedTime;
-      const z = (((moved % SPAN) + SPAN) % SPAN) - SPAN + 25;
+      const z = (((moved % span) + span) % span) - span + 25;
       const group = groups.current[i];
       group?.position.set(walker.x, 0.16, z);
       // Don't let anyone walk through the lens.
@@ -94,7 +78,8 @@ export function Pedestrians({ controlsRef }: { controlsRef: RefObject<BackdropCo
           ref={(group) => {
             groups.current[i] = group;
           }}
-          rotation-y={walker.direction === 1 ? 0 : Math.PI}
+          rotation-y={walker.facing}
+          scale={walker.scale}
         >
           <primitive object={people[i].body} />
           <Umbrella
