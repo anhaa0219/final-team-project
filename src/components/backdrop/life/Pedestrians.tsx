@@ -6,7 +6,7 @@ import { clone } from 'three/examples/jsm/utils/SkeletonUtils.js';
 import { atmosphere } from '../atmosphere/atmosphere';
 import type { BackdropControls } from '../controls';
 import { Umbrella } from './Umbrella';
-import { firstSkin, usePeopleModels } from './usePeopleModels';
+import { usePeopleModels } from './usePeopleModels';
 import { UMBRELLAS, planWalkers } from './walkerPlan';
 
 const CAMERA_CLEARANCE = 2.2;
@@ -36,8 +36,7 @@ export function Pedestrians({ controlsRef, span = 240, count = 30 }: Pedestrians
         const model = models[walker.model];
         const body = clone(model.scene);
         body.traverse((node) => (node.castShadow = true));
-        const skin = firstSkin(body);
-        const mixer = new AnimationMixer(model.onSkin && skin ? skin : body);
+        const mixer = new AnimationMixer(body);
         const clip = walker.standing ? model.idle : model.walk;
         const action = mixer.clipAction(clip);
         action.timeScale = walker.standing ? 0.8 + (i % 5) * 0.1 : walker.speed / WALK_CLIP_SPEED;

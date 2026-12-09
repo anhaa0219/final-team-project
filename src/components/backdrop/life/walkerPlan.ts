@@ -22,7 +22,8 @@ export type Walker = {
 
 type Random = () => number;
 const pick = <T>(items: T[], random: Random) => items[Math.floor(random() * items.length)];
-const height = (random: Random) => 0.92 + random() * 0.14; // ≈ 1.60 – 1.85 m
+// The models already differ in height; this only nudges each copy a little either way.
+const height = (random: Random) => 0.96 + random() * 0.08;
 
 /** A person standing at the shop windows (facing them) or at the curb (facing the street). */
 function stander(right: boolean, z: number, random: Random, models: number): Walker {
