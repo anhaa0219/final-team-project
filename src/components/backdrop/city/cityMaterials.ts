@@ -46,6 +46,26 @@ function surfaceMaterial({ color, glow, rough }: FacadeCanvases, metalness = 0) 
   });
 }
 
+/**
+ * A facade painted per building: the vertex colour tints only the wall, read from the red
+ * channel of the roughness map, so windows keep their glass colour.
+ */
+function tintedFacade(canvases: FacadeCanvases, metalness: number) {
+  const material = surfaceMaterial(canvases, metalness);
+  material.vertexColors = true;
+  material.onBeforeCompile = (shader) => {
+    shader.fragmentShader = shader.fragmentShader.replace(
+      '#include <color_fragment>',
+      `#ifdef USE_COLOR
+        float wallMask = texture2D( roughnessMap, vRoughnessMapUv ).r;
+        diffuseColor.rgb *= mix( vec3( 1.0 ), vColor.rgb, wallMask );
+      #endif`,
+    );
+  };
+  material.customProgramCacheKey = () => 'tinted-facade';
+  return material;
+}
+
 /** A soft round light blob, for lamp glows and the pools of light they throw on the road. */
 function glowTexture(inner: string) {
   const canvas = makeCanvas(128, 128);
@@ -67,7 +87,7 @@ export function useCityMaterials() {
   const pavement = useSurface('pavement', 2, 27);
   return useMemo(() => {
     const facades = [0, 1, 2, 3].map((style) =>
-      surfaceMaterial(paintFacade(style, walls[style] ?? null), style === 3 ? 0.35 : 0),
+      tintedFacade(paintFacade(style, walls[style] ?? null), style === 3 ? 0.35 : 0),
     );
     const shops = [0, 1].map((variant) => surfaceMaterial(paintStorefront(variant, walls[2])));
     const sidewalk = new MeshStandardMaterial({ ...pavement, color: '#b9b4ab' });
@@ -77,7 +97,6 @@ export function useCityMaterials() {
       sidewalk,
       sidewalkBase: sidewalk.color.clone(),
       curb: new MeshStandardMaterial({ color: '#9c9890', roughness: 0.85 }),
-      trim: new MeshStandardMaterial({ color: '#8d8a84', roughness: 0.8 }),
       metal: new MeshStandardMaterial({ color: '#33373c', roughness: 0.45, metalness: 0.6 }),
       lampHead: new MeshStandardMaterial({ color: '#2b2d30', emissive: '#ffd6a0' }),
       paint: new MeshStandardMaterial({ color: '#e8e6df', roughness: 0.7 }),
@@ -119,7 +138,6 @@ export function updateCityMaterials(materials: CityMaterials, mood: LiveMood) {
   scratch.copy(materials.sidewalkBase).multiplyScalar(1 - wet * 0.4);
   materials.sidewalk.color.copy(scratch).lerp(SNOW, snowCover * 0.92);
   materials.curb.color.set('#9c9890').lerp(SNOW, snowCover * 0.9);
-  materials.trim.color.set('#8d8a84').lerp(SNOW, snowCover * 0.6);
   materials.crown.color.copy(foliage);
   // Leaves drop (alpha cut-off rises) in autumn → winter and grow back in spring.
   materials.crown.alphaTest = 1 - Math.min(1, leaves * 1.8) * 0.65;

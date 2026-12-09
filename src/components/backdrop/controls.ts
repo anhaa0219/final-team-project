@@ -14,9 +14,9 @@ export const MAX_SPEED = 48;
 
 export function createControls(): BackdropControls {
   return {
-    speed: 24,
+    speed: 15, // ≈ 54 km/h: city speed, under Ulaanbaatar's 60 km/h limit
     distance: 0,
-    targetSpeed: 24,
+    targetSpeed: 15,
     orbit: 0.55,
     lift: 0,
     isDragging: false,
