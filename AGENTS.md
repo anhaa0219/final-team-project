@@ -35,6 +35,15 @@ _Suggested split — fill in names and swap areas as you like._
 - **Same tools.** Node 22 LTS for everyone (`node -v`), npm only (commit `package-lock.json`), Prettier on save.
 - **Never bypass the safety net.** No `--no-verify`, no force-push to shared branches, no merging red CI.
 
+### Design → plan → build (always in this order)
+
+1. **Design** — what the feature does, who it's for, what is out of scope, a sketch of the screens.
+   Write it in `docs/design/<feature>.md` and get the team (or the area owner) to agree before any code.
+2. **Plan** — split the design into small tasks (each one PR under 300 lines): files to touch, who does
+   which task, how to check it works. Write it in `docs/plans/<feature>.md`.
+3. **Build** — only now write code, one task per branch, following the plan. If the build shows the design
+   was wrong, stop and update the design and plan first.
+
 ## Git and pull requests
 
 - Branch: `type/short-name` — `feat/page-ingest`, `fix/upload-size`.
@@ -204,6 +213,8 @@ Browser: Transformers.js (free, small models only, slow first load).
 
 - Every rule above applies to you and overrides your defaults — especially the 150-line limit, the route
   `_components` / `_features` layout and thin `page.tsx` / `layout.tsx`.
+- **Design → plan → build.** Never jump straight to code for a new feature: write the design and get it
+  approved, then write the plan, then build it task by task (see "Design → plan → build" above).
 - Next.js 16 differs from your training data: read `node_modules/next/dist/docs/` before writing Next code.
 - Stay inside the task's folders. Don't refactor another member's area unless the task asks for it.
 - Never commit `.env*` files (except `.env.example`), never use `--no-verify`, never push to `main`.
