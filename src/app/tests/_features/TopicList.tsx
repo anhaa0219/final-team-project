@@ -1,0 +1,39 @@
+import { UserButton } from '@clerk/nextjs';
+import { CtaLink } from '@/components/game/CtaLink';
+import { GameFrame } from '@/components/game/GameFrame';
+import { GameNav } from '@/components/game/GameNav';
+import { GRADIENT_TEXT } from '@/lib/ui';
+import { TopicRow } from '@/app/tests/_components/TopicRow';
+import { QUESTIONS } from '@/app/tests/_lib/questions';
+import { TOPICS, questionsForTopic } from '@/app/tests/_lib/topics';
+
+// «Ерөнхий тестийн сэдэв» жагсаалт — сэдэв дээр дарж шууд тестэд орно
+export function TopicList() {
+  return (
+    <GameFrame>
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,196,0,0.12),transparent_60%)]" />
+      <div className="relative h-full overflow-y-auto">
+        <GameNav active="tests" right={<UserButton />} />
+        <div className="space-y-8 px-6 pb-12 md:px-16">
+          <div className="flex flex-wrap items-end justify-between gap-5">
+            <h1 className="font-display text-5xl font-black md:text-6xl">
+              Сэдвээ <span className={GRADIENT_TEXT}>сонго</span>
+            </h1>
+            <CtaLink href="/tests/play" label={`Бүх сэдвээр тест өгөх (${QUESTIONS.length})`} />
+          </div>
+          <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+            {TOPICS.map((topic) => (
+              <TopicRow
+                key={topic.id}
+                number={topic.id}
+                title={topic.title}
+                count={questionsForTopic(topic.id).length}
+                href={`/tests/play?topic=${topic.id}`}
+              />
+            ))}
+          </ul>
+        </div>
+      </div>
+    </GameFrame>
+  );
+}
