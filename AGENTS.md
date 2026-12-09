@@ -95,7 +95,7 @@ src/
 
 ## Coding rules
 
-- **150 lines max per file.** At the limit, split into smaller components, hooks or helpers.
+- **350 lines max per file.** At the limit, split into smaller components, hooks or helpers.
 - **No `any`.** Use the real type (`data: Post`) or `unknown` and narrow it.
 - **Names say what it is:** `posts`, `isLoading`, `savePost()` — never `d`, `flag`, `handle()`.
 - **Return early:** `if (!user) return;` then the main code. No 3-deep nested `if`s.
@@ -202,7 +202,7 @@ Browser: Transformers.js (free, small models only, slow first load).
   (`prettier --write .`), `npm run build`.
 - ESLint (`eslint.config.mjs`): Next core-web-vitals + Next TypeScript, `eslint-config-prettier` last.
   Errors: `@typescript-eslint/no-explicit-any`, `@typescript-eslint/no-unused-vars`, `eqeqeq`, `prefer-const`,
-  `max-lines` (150). Warn: `no-console` (only `console.error` allowed).
+  `max-lines` (350). Warn: `no-console` (only `console.error` allowed).
 - Prettier (`.prettierrc`): `singleQuote: true`, `semi: true`, `printWidth: 100`, `trailingComma: "all"`.
 - Pre-commit: Husky + lint-staged run `eslint --fix` and `prettier --write` on staged `*.{ts,tsx}`.
 - CI (`.github/workflows/ci.yml`): every PR to `main` → Node 22 → `npm ci` → lint → typecheck → build.
@@ -211,7 +211,7 @@ Browser: Transformers.js (free, small models only, slow first load).
 
 ## For AI coding agents
 
-- Every rule above applies to you and overrides your defaults — especially the 150-line limit, the route
+- Every rule above applies to you and overrides your defaults — especially the 350-line limit, the route
   `_components` / `_features` layout and thin `page.tsx` / `layout.tsx`.
 - **Design → plan → build.** Never jump straight to code for a new feature: write the design and get it
   approved, then write the plan, then build it task by task (see "Design → plan → build" above).

@@ -13,6 +13,11 @@ const eslintConfig = defineConfig([
     "build/**",
     "next-env.d.ts",
   ]),
+  // Team rule (AGENTS.md): at most 350 lines per file.
+  {
+    files: ["src/**/*.{ts,tsx}"],
+    rules: { "max-lines": ["error", { max: 350 }] },
+  },
 ]);
 
 export default eslintConfig;
