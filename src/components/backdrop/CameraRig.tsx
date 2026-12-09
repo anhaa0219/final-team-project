@@ -2,12 +2,15 @@
 import { useFrame } from '@react-three/fiber';
 import { useMemo, type RefObject } from 'react';
 import { Vector3, type PerspectiveCamera } from 'three';
+import { atmosphere } from './atmosphere/atmosphere';
 import { MAX_SPEED, type BackdropControls } from './controls';
 
-const IDLE_ORBIT = 0.55;
 const IDLE_AFTER_MS = 4000;
 
-/** Chase camera orbiting the car. Drag sets the angle; after a few idle seconds it drifts back. */
+/**
+ * Chase camera orbiting the car. Drag sets the angle; after a few idle seconds it drifts to the
+ * current scenario's angle, so each mood gets its own shot.
+ */
 export function CameraRig({ controlsRef }: { controlsRef: RefObject<BackdropControls> }) {
   const goal = useMemo(() => new Vector3(), []);
   const focus = useMemo(() => new Vector3(), []);
@@ -15,7 +18,8 @@ export function CameraRig({ controlsRef }: { controlsRef: RefObject<BackdropCont
   useFrame(({ camera, pointer }, delta) => {
     const c = controlsRef.current;
     if (!c.isDragging && performance.now() - c.lastInteraction > IDLE_AFTER_MS) {
-      controlsRef.current.orbit += (IDLE_ORBIT - c.orbit) * Math.min(1, delta * 0.6);
+      controlsRef.current.orbit +=
+        (atmosphere.mood.city.orbit - c.orbit) * Math.min(1, delta * 0.4);
       controlsRef.current.lift -= c.lift * Math.min(1, delta * 0.6);
     }
     const distance = 10.5 + (c.speed / MAX_SPEED) * 2.5;

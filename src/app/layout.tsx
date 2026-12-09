@@ -1,11 +1,12 @@
 import { ClerkProvider } from '@clerk/nextjs';
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
 import { Geist, Nunito } from 'next/font/google';
 import './globals.css';
 
 const nunito = Nunito({
   variable: '--font-nunito',
   weight: ['800', '900'],
+  style: ['normal', 'italic'],
   subsets: ['latin', 'cyrillic', 'cyrillic-ext'],
 });
 const geist = Geist({
@@ -14,16 +15,32 @@ const geist = Geist({
 });
 
 export const metadata: Metadata = {
-  title: '800 тест · Жолоочийн симулятор',
-  description: 'Замын хөдөлгөөний дүрмийн 800 тест ба 3D жолоодлогын дадлага',
+  title: { default: 'Жолооч', template: '%s · Жолооч' },
+  description: 'Замын хөдөлгөөний дүрэм, жолооны онолын интерактив сургалтын платформ',
+  applicationName: 'Жолооч',
 };
+
+export const viewport: Viewport = { themeColor: '#1e1f23', viewportFit: 'cover' };
 
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
-    <ClerkProvider signInUrl="/" signInFallbackRedirectUrl="/menu">
+    <ClerkProvider
+      signInUrl="/"
+      signInFallbackRedirectUrl="/menu"
+      localization={{
+        signIn: {
+          start: {
+            title: 'Жолоочид нэвтрэх',
+            titleCombined: 'Жолоочид нэвтрэх',
+            subtitle: 'Сургалтаа үргэлжлүүлэхийн тулд нэвтэрнэ үү',
+            subtitleCombined: 'Сургалтаа үргэлжлүүлэхийн тулд нэвтэрнэ үү',
+          },
+        },
+      }}
+    >
       <html
         lang="mn"
-        className={`${geist.variable} ${nunito.variable} h-full bg-neutral-950 antialiased`}
+        className={`${geist.variable} ${nunito.variable} h-full bg-[#0b0b0d] antialiased`}
       >
         <body className="min-h-full font-sans text-white">{children}</body>
       </html>

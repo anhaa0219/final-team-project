@@ -15,7 +15,7 @@ export function ControlsHint() {
       {KEYS.map(([key, action]) => (
         <div key={key} className="contents">
           <dt>
-            <kbd className="rounded-md border border-volt/50 text-volt px-2 py-0.5 font-mono text-xs">
+            <kbd className="rounded-md border border-brand/50 text-brand px-2 py-0.5 font-mono text-xs">
               {key}
             </kbd>
           </dt>
