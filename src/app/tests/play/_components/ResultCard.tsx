@@ -2,13 +2,19 @@ import type { Question } from '@/app/tests/_lib/types';
 
 type ResultCardProps = {
   questions: Question[];
-  results: boolean[];
+  results: (boolean | undefined)[];
   onRestart: () => void;
 };
 
+// Зөвхөн хариулсан асуултуудыг дүгнэнэ (дундаас нь эхэлсэн эсвэл эрт дуусгасан байж болно)
 export function ResultCard({ questions, results, onRestart }: ResultCardProps) {
-  const correct = results.filter(Boolean).length;
-  const icon = correct === questions.length ? '🏆' : correct > 0 ? '🚗' : '🚧';
+  const answered = questions.flatMap((question, i) => {
+    const isCorrect = results[i];
+    return isCorrect === undefined ? [] : [{ question, number: i + 1, isCorrect }];
+  });
+  const correct = answered.filter((item) => item.isCorrect).length;
+  const isPerfect = correct > 0 && correct === answered.length;
+  const icon = isPerfect ? '🏆' : correct > 0 ? '🚗' : '🚧';
   return (
     <div className="absolute inset-0 z-10 grid place-items-center bg-black/75 p-4">
       <div className="max-h-full w-full max-w-md overflow-auto rounded-3xl border border-brand/50 bg-ink p-6 text-center shadow-[0_0_40px_rgba(255,196,0,0.2)]">
@@ -21,18 +27,18 @@ export function ResultCard({ questions, results, onRestart }: ResultCardProps) {
           </div>
           <div className="grid rounded-2xl border border-brand/30 bg-brand/10 py-3">
             <b className="font-display text-3xl text-brand">
-              {correct}/{questions.length}
+              {correct}/{answered.length}
             </b>
             <span className="text-xs text-white/50">зөв</span>
           </div>
         </div>
         <ul className="mb-3.5 grid gap-1.5 text-left">
-          {questions.map((question, i) => (
+          {answered.map(({ question, number, isCorrect }) => (
             <li
               key={question.id}
-              className={`rounded-xl px-3 py-2 text-sm ${results[i] ? 'bg-green-500/10 text-green-300' : 'bg-red-500/10 text-red-300'}`}
+              className={`rounded-xl px-3 py-2 text-sm ${isCorrect ? 'bg-green-500/10 text-green-300' : 'bg-red-500/10 text-red-300'}`}
             >
-              {results[i] ? '✅' : '❌'} № {i + 1}: {question.options[question.answer]}
+              {isCorrect ? '✅' : '❌'} № {number}: {question.options[question.answer]}
             </li>
           ))}
         </ul>

@@ -10,11 +10,16 @@ import { usePictureTest } from '@/app/tests/play/_hooks/usePictureTest';
 import { hasScene, type Question } from '@/app/tests/_lib/types';
 import { PANEL } from '@/lib/ui';
 
-type PictureTestProps = { title: string; questions: Question[] };
+type PictureTestProps = {
+  title: string;
+  questions: Question[];
+  startIndex: number;
+  back: { href: string; label: string };
+};
 
-export function PictureTest({ title, questions }: PictureTestProps) {
+export function PictureTest({ title, questions, startIndex, back }: PictureTestProps) {
   const { canvasRef, secondsLeft, question, index, total, picked, results, isOver, ...actions } =
-    usePictureTest(questions);
+    usePictureTest(questions, startIndex);
   const isScene = hasScene(question);
 
   return (
@@ -50,7 +55,7 @@ export function PictureTest({ title, questions }: PictureTestProps) {
               />
             </div>
           )}
-          <TestFooter onClose={actions.finish} />
+          <TestFooter backHref={back.href} backLabel={back.label} onClose={actions.finish} />
         </div>
       </main>
       {isOver && <ResultCard questions={questions} results={results} onRestart={actions.restart} />}

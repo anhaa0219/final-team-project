@@ -41,6 +41,8 @@ export function questionsForTopic(topicId: number): Question[] {
 export function resolveTopic(raw: string | string[] | undefined) {
   const topic = TOPICS.find((item) => String(item.id) === raw);
   const questions = topic ? questionsForTopic(topic.id) : [];
-  if (!topic || questions.length === 0) return { title: GENERAL_TEST_TITLE, questions: QUESTIONS };
-  return { title: topic.title, questions };
+  if (!topic || questions.length === 0) {
+    return { title: GENERAL_TEST_TITLE, questions: QUESTIONS, topicId: null };
+  }
+  return { title: topic.title, questions, topicId: topic.id };
 }

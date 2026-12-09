@@ -1,18 +1,20 @@
 import Link from 'next/link';
 
 type TestFooterProps = {
+  backHref: string;
+  backLabel: string;
   onClose: () => void;
 };
 
-// Доод мөр: сэдвүүд рүү буцах холбоос ба шалгалтыг дуусгах товч
-export function TestFooter({ onClose }: TestFooterProps) {
+// Доод мөр: асуултууд (эсвэл сэдвүүд) рүү буцах холбоос ба шалгалтыг дуусгах товч
+export function TestFooter({ backHref, backLabel, onClose }: TestFooterProps) {
   return (
     <footer className="flex items-center justify-between border-t border-white/10 pt-4">
       <Link
-        href="/tests"
+        href={backHref}
         className="text-sm font-semibold text-white/70 transition hover:text-brand"
       >
-        ← Сэдвүүд
+        {backLabel}
       </Link>
       <button
         type="button"
