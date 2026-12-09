@@ -27,12 +27,18 @@ export function SignInPanel() {
           rootBox: { width: '100%' },
           cardBox: {
             width: '100%',
+            maxWidth: '100%', // Clerk's fixed 25rem card pushed the page sideways on phones
             border: '2px solid transparent',
             borderRadius: '1.75rem',
             background: `linear-gradient(#050505, #050505) padding-box, ${ACCENT} border-box`,
             boxShadow: '0 0 36px rgba(255,196,0,0.2)',
           },
-          card: { background: 'transparent', boxShadow: 'none', border: 'none' },
+          card: {
+            width: '100%',
+            background: 'transparent',
+            boxShadow: 'none',
+            border: 'none',
+          },
           footer: { background: 'transparent', borderTop: '1px solid rgba(255,255,255,0.12)' },
           headerTitle: { fontSize: '1.7rem', fontWeight: 900, fontFamily: 'var(--font-display)' },
           formButtonPrimary: {

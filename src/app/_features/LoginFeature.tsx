@@ -27,7 +27,7 @@ export function LoginFeature() {
           />
         </div>
         <main className="grid flex-1 items-center gap-8 px-4 pb-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:px-16 lg:pb-10">
-          <section className="space-y-4 pt-2 sm:space-y-6 lg:pt-0">
+          <section className="min-w-0 space-y-4 pt-2 sm:space-y-6 lg:pt-0">
             <p className="text-xs uppercase tracking-[0.35em] text-brand sm:text-sm">
               Жолоочийн сургалт · 3D
             </p>
@@ -44,7 +44,7 @@ export function LoginFeature() {
             </div>
             <SceneClock className="hidden sm:block" />
           </section>
-          <div className="pointer-events-auto mx-auto w-full max-w-sm lg:mx-0">
+          <div className="pointer-events-auto mx-auto w-full min-w-0 max-w-sm lg:mx-0">
             <SignInPanel />
           </div>
           <SceneClock className="mx-auto sm:hidden" />
