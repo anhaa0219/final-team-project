@@ -47,7 +47,8 @@ function walls(out: MeshBuilder, ring: Point[], band: Band, offset: Offset, tint
     const length = Math.hypot(b.x - a.x, b.z - a.z);
     if (length < 0.05) continue;
     const normal = [(b.z - a.z) / length, 0, -(b.x - a.x) / length];
-    const [u0, u1] = [along / band.tile.width, (along + length) / band.tile.width];
+    // Seen from outside, a → b runs right to left, so u counts down: signs read the right way.
+    const [u0, u1] = [-along / band.tile.width, -(along + length) / band.tile.width];
     const corners: [Point, number, number, number][] = [
       [a, band.bottom, u0, v0],
       [b, band.top, u1, v1],
