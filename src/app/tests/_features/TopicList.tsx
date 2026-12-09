@@ -28,7 +28,7 @@ export function TopicList() {
                 number={topic.id}
                 title={topic.title}
                 count={questionsForTopic(topic.id).length}
-                href={`/tests/play?topic=${topic.id}`}
+                href={`/tests/${topic.id}`}
               />
             ))}
           </ul>
