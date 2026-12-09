@@ -1,17 +1,18 @@
 'use client';
 import { useSurface } from '@/components/scene/useSurface';
+import { CURB_X, SCENERY_AHEAD, SCENERY_BEHIND } from '../_lib/cityStretch';
 import { LANE_WIDTH, type Scenario } from '../_lib/scenarios';
 import { ZEBRA_DEPTH } from '../_lib/world';
 import { RoadMarkings } from './RoadMarkings';
 
-const EXTRA = 120; // road continues past start and finish so the horizon looks natural
+const OUTER_WIDTH = CURB_X - LANE_WIDTH; // avenue asphalt between our lanes and the city curbs
 
 export function Road({ scenario }: { scenario: Scenario }) {
-  const length = scenario.roadLength + EXTRA * 2;
-  const centreZ = -scenario.roadLength / 2;
+  const length = scenario.roadLength + SCENERY_BEHIND + SCENERY_AHEAD;
+  const centreZ = SCENERY_BEHIND - length / 2;
   const hasLine = scenario.template !== 'speed-limit' && scenario.template !== 'oncoming';
   const asphalt = useSurface('asphalt', 2, length / 4);
-  const gravel = useSurface('asphalt', 1, length / 2.5);
+  const outer = useSurface('asphalt', OUTER_WIDTH / 4, length / 4);
   return (
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, centreZ]} receiveShadow>
@@ -22,11 +23,11 @@ export function Road({ scenario }: { scenario: Scenario }) {
         <mesh
           key={side}
           rotation={[-Math.PI / 2, 0, 0]}
-          position={[side * (LANE_WIDTH + 1.6), 0.005, centreZ]}
+          position={[side * (LANE_WIDTH + OUTER_WIDTH / 2), 0.005, centreZ]}
           receiveShadow
         >
-          <planeGeometry args={[2.2, length]} />
-          <meshStandardMaterial {...gravel} color="#c4b393" />
+          <planeGeometry args={[OUTER_WIDTH, length]} />
+          <meshStandardMaterial {...outer} color="#7f7f7f" />
         </mesh>
       ))}
       <RoadMarkings length={length} centreZ={centreZ} />
