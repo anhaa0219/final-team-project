@@ -18,6 +18,7 @@ import { useSurface } from '@/components/scene/useSurface';
 import type { LiveMood } from '../atmosphere/atmosphere';
 import { context2d, makeCanvas, paintFacade, type FacadeCanvases } from './facadeArt';
 import { leafTexture } from './leafArt';
+import { SHOP_STRIPS } from './shopList';
 import { paintStorefront } from './storefrontArt';
 
 const WALLS = ['red_brick_03', 'beige_wall_002', 'concrete'].map(
@@ -89,7 +90,9 @@ export function useCityMaterials() {
     const facades = [0, 1, 2, 3].map((style) =>
       tintedFacade(paintFacade(style, walls[style] ?? null), style === 3 ? 0.35 : 0),
     );
-    const shops = [0, 1].map((variant) => surfaceMaterial(paintStorefront(variant, walls[2])));
+    const shops = Array.from({ length: SHOP_STRIPS }, (_, variant) =>
+      surfaceMaterial(paintStorefront(variant, walls[2])),
+    );
     const sidewalk = new MeshStandardMaterial({ ...pavement, color: '#b9b4ab' });
     return {
       facades,
