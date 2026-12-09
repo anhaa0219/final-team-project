@@ -4,6 +4,7 @@ import { Suspense, useMemo, useRef, type RefObject } from 'react';
 import { CanvasTexture, type Group } from 'three';
 import { ConceptCar } from '@/components/scene/ConceptCar';
 import type { BackdropControls } from './controls';
+import { CarLights } from './life/CarLights';
 
 function blobTexture(): CanvasTexture {
   const canvas = document.createElement('canvas');
@@ -58,6 +59,7 @@ export function HeroCar({ color, controlsRef }: HeroCarProps) {
         <Suspense fallback={null}>
           <ConceptCar paint={color} speedRef={speed} />
         </Suspense>
+        <CarLights beam />
       </group>
     </group>
   );
