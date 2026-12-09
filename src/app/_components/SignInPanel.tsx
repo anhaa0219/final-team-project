@@ -1,9 +1,9 @@
 import { SignIn } from '@clerk/nextjs';
 
-const OUTLINE = '1px solid rgba(182,242,46,0.45)';
-const ACCENT = 'linear-gradient(120deg, #b6f22e, #ffc62b)';
+const OUTLINE = '1px solid rgba(255,196,0,0.45)';
+const ACCENT = 'linear-gradient(120deg, #ffc400, #ff8a00)';
 
-/** Clerk sign-in as a black card with a volt → sun gradient border (inline so Clerk's CSS can't drop it). */
+/** Clerk sign-in as a black card with a brand yellow → orange gradient border (inline so Clerk's CSS can't drop it). */
 export function SignInPanel() {
   return (
     <SignIn
@@ -11,7 +11,7 @@ export function SignInPanel() {
       forceRedirectUrl="/menu"
       appearance={{
         variables: {
-          colorPrimary: '#b6f22e',
+          colorPrimary: '#ffc400',
           colorPrimaryForeground: '#0a0a0a',
           colorBackground: 'transparent',
           colorForeground: '#ffffff',
@@ -30,7 +30,7 @@ export function SignInPanel() {
             border: '2px solid transparent',
             borderRadius: '1.75rem',
             background: `linear-gradient(#050505, #050505) padding-box, ${ACCENT} border-box`,
-            boxShadow: '0 0 36px rgba(182,242,46,0.2)',
+            boxShadow: '0 0 36px rgba(255,196,0,0.2)',
           },
           card: { background: 'transparent', boxShadow: 'none', border: 'none' },
           footer: { background: 'transparent', borderTop: '1px solid rgba(255,255,255,0.12)' },
@@ -41,7 +41,7 @@ export function SignInPanel() {
             borderRadius: '999px',
             boxShadow: 'none',
           },
-          footerActionLink: { color: '#b6f22e' },
+          footerActionLink: { color: '#ffc400' },
           socialButtonsBlockButton: {
             border: OUTLINE,
             background: 'transparent',

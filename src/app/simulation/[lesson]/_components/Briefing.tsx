@@ -12,7 +12,7 @@ export function Briefing({ scenario, onStart }: BriefingProps) {
   return (
     <div className="absolute inset-0 flex items-center bg-black/30 px-16 text-white">
       <div className={`${PANEL} max-w-lg space-y-6 p-10`}>
-        <p className="text-sm uppercase tracking-[0.3em] text-volt">
+        <p className="text-sm uppercase tracking-[0.3em] text-brand">
           {category} · {positionInCategory(scenario.lessonNumber)}/40
         </p>
         <h1 className={`font-display text-5xl font-black ${GRADIENT_TEXT}`}>{scenario.title}</h1>
@@ -25,7 +25,7 @@ export function Briefing({ scenario, onStart }: BriefingProps) {
           type="button"
           autoFocus
           onClick={onStart}
-          className="group inline-flex items-center gap-1.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-volt/60"
+          className="group inline-flex items-center gap-1.5 rounded-full outline-none focus-visible:ring-2 focus-visible:ring-brand/60"
         >
           <span className={`${PRIMARY_BUTTON} text-lg`}>Эхлэх</span>
           <ArrowCircle />

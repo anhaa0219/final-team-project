@@ -15,7 +15,7 @@ export function Hud({ hud, speedLimit }: { hud: HudStore; speedLimit: number }) 
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-8 text-white">
       <div className={`${PANEL} px-8 py-5`}>
         <p
-          className={`font-display text-7xl font-black tabular-nums ${isOverLimit ? 'text-rose-400' : 'text-volt'}`}
+          className={`font-display text-7xl font-black tabular-nums ${isOverLimit ? 'text-rose-400' : 'text-brand'}`}
         >
           {Math.round(snapshot.speedKmh)}
         </p>
@@ -24,7 +24,7 @@ export function Hud({ hud, speedLimit }: { hud: HudStore; speedLimit: number }) 
         </p>
       </div>
       <div className={`${PANEL} px-8 py-5 text-right`}>
-        <p className="font-display text-4xl font-black tabular-nums text-sun">
+        <p className="font-display text-4xl font-black tabular-nums text-brand">
           {gearLabel(snapshot.gear)}
         </p>
         <p className="text-sm tabular-nums text-white/60">
