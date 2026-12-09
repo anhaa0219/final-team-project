@@ -2,6 +2,7 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef, type RefObject } from 'react';
 import type { MeshLambertMaterial } from 'three';
+import { SIDEWALK_X } from '../_lib/cityStretch';
 import type { Session } from '../_lib/session';
 import { lightPhase, type LightPhase } from '../_lib/world';
 
@@ -24,7 +25,7 @@ export function TrafficLight({ sessionRef, z }: { sessionRef: RefObject<Session>
   });
 
   return (
-    <group position={[4.4, 0, z]}>
+    <group position={[SIDEWALK_X, 0, z]}>
       <mesh position={[0, 1.7, 0]} castShadow>
         <cylinderGeometry args={[0.08, 0.1, 3.4, 8]} />
         <meshLambertMaterial color="#2b2f33" />

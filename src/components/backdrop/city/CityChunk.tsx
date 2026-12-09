@@ -13,6 +13,8 @@ type CityChunkProps = {
   materials: CityMaterials;
   ground: GroundMaterials;
   extras: ChunkExtras | null;
+  /** Leaves out the avenue's paint and traffic lights (the lessons draw their own). */
+  bare?: boolean;
   ref?: Ref<Group>;
 };
 
@@ -29,7 +31,8 @@ function Part({ geometry, material, shadows = false }: PartProps) {
  * the avenue's pavements, lamps, lights and trees, statues and name tags. Static inside its
  * group; the street slides the group along as the car drives.
  */
-export function CityChunk({ chunk, city, materials, ground, extras, ref }: CityChunkProps) {
+export function CityChunk(props: CityChunkProps) {
+  const { chunk, city, materials, ground, extras, bare = false, ref } = props;
   const parts = useChunkParts(chunk, city, extras);
   const { buildings, sidewalks, lamps, trees, statues, signals, plan, squareLamps } = parts;
   const [plaza, grass, parking] = parts.areas;
@@ -54,11 +57,11 @@ export function CityChunk({ chunk, city, materials, ground, extras, ref }: CityC
       </group>
       <Part geometry={sidewalks.walks} material={materials.sidewalk} />
       <Part geometry={sidewalks.curbs} material={materials.curb} />
-      <Part geometry={parts.markings} material={materials.paint} />
+      {!bare && <Part geometry={parts.markings} material={materials.paint} />}
       <Part geometry={lamps.metal} material={materials.metal} shadows />
       <Part geometry={lamps.heads} material={materials.lampHead} />
-      <Part geometry={signals.metal} material={materials.metal} shadows />
-      <Part geometry={signals.green} material={ground.signal} />
+      {!bare && <Part geometry={signals.metal} material={materials.metal} shadows />}
+      {!bare && <Part geometry={signals.green} material={ground.signal} />}
       <Part geometry={trees.wood} material={materials.bark} shadows />
       <Part geometry={trees.crowns} material={materials.crown} shadows />
       <Part geometry={statues.granite} material={ground.granite} shadows />

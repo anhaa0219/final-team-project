@@ -38,7 +38,7 @@ function findColonnade(city: UbCity): Colonnade | null {
 }
 
 /** The memorial colonnade and the square's lamps, keyed by the chunk that builds them. */
-function landmarksByChunk(city: UbCity): Map<number, ChunkExtras> {
+export function landmarksByChunk(city: UbCity): Map<number, ChunkExtras> {
   const extras = new Map<number, ChunkExtras>();
   const slot = (s: number) => Math.floor(s / city.chunk);
   const colonnade = findColonnade(city);

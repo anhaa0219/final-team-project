@@ -70,6 +70,15 @@ export function advanceAtmosphere(seconds: number) {
   blendNode(atmosphere.mood as Node, SCENARIOS[current].mood, SCENARIOS[next].mood, blend);
 }
 
+/** Freezes the atmosphere on one scenario with no cycling (the lessons drive in a fixed mood). */
+export function holdScenario(index: number) {
+  const scenario = SCENARIOS[index];
+  atmosphere.current = atmosphere.next = index;
+  atmosphere.blend = 0;
+  atmosphere.clockMinutes = scenario.clock[0];
+  blendNode(atmosphere.mood as Node, scenario.mood, scenario.mood, 0);
+}
+
 /** The scenario the viewer mostly sees right now (switches halfway through a cross-fade). */
 export function visibleScenario(): Scenario {
   return SCENARIOS[atmosphere.blend > 0.5 ? atmosphere.next : atmosphere.current];
