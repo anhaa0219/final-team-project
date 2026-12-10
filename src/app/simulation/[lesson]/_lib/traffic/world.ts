@@ -43,6 +43,7 @@ export function createWorld(level: SimLevel): World {
         route: def.route,
         style: { ...TRAFFIC_STYLE, speedKmh: def.speedKmh },
         startS: def.delayS,
+        startAtPlayerM: def.startAtPlayerM,
         stopAtM: def.stopAtM,
       }),
     ),
