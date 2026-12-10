@@ -2,16 +2,21 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef, type RefObject } from 'react';
 import type { Group } from 'three';
+import type { Scenario } from '../_lib/scenarios';
+import type { ScenarioCourse } from '../_lib/scenarioCourse';
 import type { Session } from '../_lib/session';
 import { pedestrianPosition } from '../_lib/world';
 
 /** Low-poly person walking across the zebra crossing (+x direction), legs swinging. */
-export function Pedestrian({ sessionRef }: { sessionRef: RefObject<Session> }) {
+type PedestrianProps = { sessionRef: RefObject<Session<ScenarioCourse>>; scenario: Scenario };
+
+export function Pedestrian({ sessionRef, scenario }: PedestrianProps) {
   const body = useRef<Group>(null);
   const legs = useRef<(Group | null)[]>([]);
 
   useFrame(() => {
-    const { scenario, memo, time } = sessionRef.current;
+    const { course, time } = sessionRef.current;
+    const memo = course.memo();
     const position = pedestrianPosition(scenario, memo.eventStart, time);
     body.current?.position.set(position.x, 0, position.z);
     const walking = memo.eventStart !== null;

@@ -1,14 +1,23 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import type { CabinKey } from '../_lib/cabin';
 import type { DriveInput } from '../_lib/vehicle';
 
 const STEER_SPEED = 1.1; // how fast the wheel turns while A/D is held (full lock in ~0.9 s)
 const RETURN_SPEED = 2.8; // self-centring when released
 const PEDAL_SPEED = 4; // keyboard pedals ease in instead of jumping 0 → 1
+const CABIN_KEYS: Record<string, CabinKey> = {
+  KeyQ: 'signalLeft',
+  KeyE: 'signalRight',
+  KeyH: 'hazard',
+  KeyL: 'lights',
+  KeyB: 'belt',
+};
 
 export type InputReader = {
   read: (dt: number) => DriveInput;
   consumeReverseToggle: () => boolean;
+  consumeCabinKeys: () => CabinKey[];
 };
 
 function approach(current: number, target: number, maxDelta: number): number {
@@ -25,15 +34,21 @@ function readGamepad(): DriveInput | null {
   return { steer, throttle, brake, handbrake: pad.buttons[0]?.pressed ?? false };
 }
 
-/** Keyboard (W/S/A/D or arrows, Space = handbrake, R = drive/reverse) plus any gamepad or wheel. */
+/**
+ * Keyboard (W/S/A/D or arrows, Space = handbrake, R = drive/reverse, Q/E signals, H hazard,
+ * L headlights, B seat belt) plus any gamepad or wheel.
+ */
 export function useDrivingInput(): InputReader {
   const keys = useRef(new Set<string>());
   const smooth = useRef({ steer: 0, throttle: 0, brake: 0 });
   const reverseToggle = useRef(false);
+  const cabinKeys = useRef<CabinKey[]>([]);
 
   useEffect(() => {
     const down = (event: KeyboardEvent) => {
       if (event.code === 'KeyR' && !event.repeat) reverseToggle.current = true;
+      const cabinKey = CABIN_KEYS[event.code];
+      if (cabinKey && !event.repeat) cabinKeys.current.push(cabinKey);
       keys.current.add(event.code);
     };
     const up = (event: KeyboardEvent) => keys.current.delete(event.code);
@@ -67,6 +82,7 @@ export function useDrivingInput(): InputReader {
       reverseToggle.current = false;
       return wanted;
     },
+    consumeCabinKeys: () => cabinKeys.current.splice(0),
   }));
 
   return reader;

@@ -2,15 +2,17 @@
 import { useSyncExternalStore } from 'react';
 import { PANEL } from '@/lib/ui';
 import { START_HUD, type HudStore } from '../_lib/hudStore';
+import { CabinLamps } from './CabinLamps';
 
 function gearLabel(gear: number): string {
   return gear < 0 ? 'R' : `D${gear}`;
 }
 
 /** Two bordered glass panels: speed + limit on the left, gear, rpm and time on the right. */
-export function Hud({ hud, speedLimit }: { hud: HudStore; speedLimit: number }) {
+export function Hud({ hud, speedLimit }: { hud: HudStore; speedLimit?: number }) {
   const snapshot = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
-  const isOverLimit = snapshot.speedKmh > speedLimit + 3;
+  const limit = speedLimit ?? snapshot.limitKmh ?? 60;
+  const isOverLimit = snapshot.speedKmh > limit + 3;
   return (
     <div className="pointer-events-none absolute inset-x-0 bottom-0 flex items-end justify-between p-8 text-white">
       <div className={`${PANEL} px-8 py-5`}>
@@ -19,11 +21,10 @@ export function Hud({ hud, speedLimit }: { hud: HudStore; speedLimit: number }) 
         >
           {Math.round(snapshot.speedKmh)}
         </p>
-        <p className="text-sm uppercase tracking-[0.3em] text-white/60">
-          км/ц · хязгаар {speedLimit}
-        </p>
+        <p className="text-sm uppercase tracking-[0.3em] text-white/60">км/ц · хязгаар {limit}</p>
       </div>
       <div className={`${PANEL} px-8 py-5 text-right`}>
+        <CabinLamps cabin={snapshot.cabin} timeSeconds={snapshot.timeSeconds} />
         <p className="font-display text-4xl font-black tabular-nums text-brand">
           {gearLabel(snapshot.gear)}
         </p>

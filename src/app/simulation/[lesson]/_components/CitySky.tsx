@@ -9,8 +9,8 @@ import { SkyDome } from '@/components/backdrop/atmosphere/SkyDome';
 const DAY_MOODS = [0, 1];
 
 /** The home page's photographic city sky, held on one daytime mood for the whole lesson. */
-export function CitySky({ lessonNumber }: { lessonNumber: number }) {
-  const index = DAY_MOODS[lessonNumber % DAY_MOODS.length];
+export function CitySky({ seed }: { seed: number }) {
+  const index = DAY_MOODS[seed % DAY_MOODS.length];
   const { fog, hemi, light } = SCENARIOS[index].mood;
 
   useLayoutEffect(() => holdScenario(index), [index]);

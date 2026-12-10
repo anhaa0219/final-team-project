@@ -1,0 +1,74 @@
+// Everything around the player in a chapter level, as pure state advanced in fixed steps.
+import type { SimLevel } from '@/lib/simLevels/types';
+import { buildMap, type RoadMap } from '../map/buildMap';
+import { projectOnPath } from '../map/route';
+import { createAgent, driveAgent, TRAFFIC_STYLE, type Agent, type DriverStyle } from './driver';
+import { createOfficers, stepOfficers, type OfficerState } from './officer';
+import { createWalker, stepWalker, type Walker } from './walkers';
+
+export type PlayerPose = { x: number; z: number; heading: number; speed: number };
+
+export type World = {
+  map: RoadMap;
+  level: SimLevel;
+  time: number;
+  player: Agent; // the player's planned route, tracked from the real car
+  agents: Agent[];
+  walkers: Walker[];
+  conflicts: Map<string, { atA: number; atB: number } | null>;
+  officers: Map<string, OfficerState>; // by junction id
+};
+
+/** How the ghost drives a level when it makes no mistake. */
+export function carefulStyle(level: SimLevel): DriverStyle {
+  return { ...TRAFFIC_STYLE, speedKmh: level.limitKmh + 40, limitOffsetKmh: -5, timeGapS: 2 };
+}
+
+export function createWorld(level: SimLevel): World {
+  const map = buildMap(level.tiles, level.limitKmh);
+  const player = createAgent(map, {
+    id: 'player',
+    kind: 'player',
+    route: level.player,
+    style: carefulStyle(level),
+  });
+  player.active = true;
+  return {
+    map,
+    level,
+    time: 0,
+    player,
+    agents: (level.traffic ?? []).map((def) =>
+      createAgent(map, {
+        id: def.id,
+        kind: def.kind,
+        route: def.route,
+        style: { ...TRAFFIC_STYLE, speedKmh: def.speedKmh },
+        startS: def.delayS,
+        startAtPlayerM: def.startAtPlayerM,
+        stopAtM: def.stopAtM,
+      }),
+    ),
+    walkers: (level.walkers ?? []).map((def) => createWalker(map, def, level.player.dir)),
+    conflicts: new Map(),
+    officers: createOfficers(map),
+  };
+}
+
+/** Moves the player's tracker to the real car (searching near where it was). */
+export function syncPlayer(world: World, pose: PlayerPose): void {
+  const player = world.player;
+  let hit = projectOnPath(player.path, pose.x, pose.z, player.along - 10, player.along + 30);
+  if (hit.distance > 5) hit = projectOnPath(player.path, pose.x, pose.z);
+  [player.x, player.z, player.heading, player.speed] = [pose.x, pose.z, pose.heading, pose.speed];
+  player.along = hit.along;
+}
+
+export function stepWorld(world: World, pose: PlayerPose, dt: number): void {
+  world.time += dt;
+  syncPlayer(world, pose);
+  stepOfficers(world);
+  const everyone = [world.player, ...world.agents];
+  for (const agent of world.agents) driveAgent(world, agent, everyone, dt);
+  for (const walker of world.walkers) stepWalker(world, walker, dt);
+}
