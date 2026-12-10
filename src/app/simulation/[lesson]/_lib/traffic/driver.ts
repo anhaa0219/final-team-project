@@ -12,6 +12,7 @@ import {
 } from '../map/route';
 import { limitAt } from '../map/surface';
 import { lightFor } from './lights';
+import { officerCall } from './officer';
 import { conflictBetween, yieldsTo } from './priority';
 import { walkerBlocks } from './walkers';
 import type { World } from './world';
@@ -24,6 +25,7 @@ export type DriverStyle = {
   timeGapS: number;
   minGapM: number;
   obeysLights: boolean;
+  obeysOfficer: boolean;
   yields: boolean; // gives way at junctions and to pedestrians
 };
 
@@ -56,6 +58,7 @@ export const TRAFFIC_STYLE: Omit<DriverStyle, 'speedKmh'> = {
   timeGapS: 1.5,
   minGapM: 2.5,
   obeysLights: true,
+  obeysOfficer: true,
   yields: true,
 };
 
@@ -155,6 +158,7 @@ export function mustYield(
       lightFor(world.level.light, theirs.movement.from, world.time) === 'red'
     )
       continue;
+    if (tile.control === 'officer' && officerCall(world, theirs.movement) !== 'go') continue;
     const conflict = conflictAlong(world, next.connectorId, theirs.connectorId);
     if (!conflict) continue;
     const spot = theirs.startM + conflict.atB;
@@ -224,9 +228,15 @@ function nearestObstacle(world: World, agent: Agent, others: Agent[]): [number, 
     const tile = world.map.tiles.find(
       (t) => t.kind === 'cross' && `x${t.at[0]},${t.at[1]}` === next.movement.crossId,
     );
-    if (tile?.kind === 'cross' && tile.control === 'light' && agent.style.obeysLights) {
+    const canStop = (agent.speed * agent.speed) / (2 * COMFORT_BRAKE) <= next.stopM - front + 0.5;
+    const call = agent.style.obeysOfficer ? officerCall(world, next.movement) : null;
+    const lights =
+      tile?.kind === 'cross' &&
+      (tile.control === 'light' || (tile.control === 'officer' && world.level.light !== undefined));
+    if (call) {
+      if (call === 'stop' || (call === 'amber' && canStop)) stopAt(next.stopM - front);
+    } else if (lights && agent.style.obeysLights) {
       const phase = lightFor(world.level.light, next.movement.from, world.time);
-      const canStop = (agent.speed * agent.speed) / (2 * COMFORT_BRAKE) <= next.stopM - front + 0.5;
       if (phase === 'red' || (phase === 'yellow' && canStop)) stopAt(next.stopM - front);
     }
     if (agent.style.yields && mustYield(world, agent, next)) stopAt(next.stopM - front);
