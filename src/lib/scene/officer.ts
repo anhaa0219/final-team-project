@@ -7,7 +7,7 @@ import type { Beacon, OfficerDef, OfficerPose } from '@/lib/questions/types';
 
 type Turn = [number, number, number];
 // [баруун гар, зүүн гар]-ын мөрний эргэлт
-const POSES: Record<OfficerPose, [Turn, Turn]> = {
+export const OFFICER_POSES: Record<OfficerPose, [Turn, Turn]> = {
   forward: [
     [1.45, 0, -0.45],
     [0.05, 0, -0.06],
@@ -31,10 +31,15 @@ const POSES: Record<OfficerPose, [Turn, Turn]> = {
 };
 
 // Замын цагдаа: тусгал хантааз, цагаан малгай, судалтай саваа; face — цээжээрээ харсан тал
-export function makeOfficer({ x, z, face = 'south', pose = 'forward' }: OfficerDef) {
+export function makeOfficer(def: OfficerDef) {
+  return makeOfficerFigure(def).group;
+}
+
+// Цагдаагийн дүрс ба гар (симуляцид гарыг хөдөлгөхөд хэрэгтэй)
+export function makeOfficerFigure({ x, z, face = 'south', pose = 'forward' }: OfficerDef) {
   const person = makePerson({ shirt: '#c9e83c', pants: '#1c2333', hair: '#1b1410' });
   const [left, right] = person.arms;
-  const [rightTurn, leftTurn] = POSES[pose];
+  const [rightTurn, leftTurn] = OFFICER_POSES[pose];
   right.root.rotation.set(...rightTurn);
   right.joint.rotation.x = pose === 'sides' ? 0 : 0.1;
   left.root.rotation.set(...leftTurn);
@@ -55,7 +60,7 @@ export function makeOfficer({ x, z, face = 'south', pose = 'forward' }: OfficerD
   person.head.add(cap);
   person.group.position.set(x, 0, z);
   person.group.rotation.y = FACE_ANGLE[face] + Math.PI; // хүн анхнаасаа хойд зүг рүү харсан
-  return person.group;
+  return person;
 }
 
 const BEACON_COLORS: Record<Beacon, [string, string]> = {

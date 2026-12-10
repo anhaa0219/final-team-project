@@ -7,11 +7,15 @@ import type { Session } from '../_lib/session';
 import { LightHead } from './LightHead';
 import { PedestrianLight } from './PedestrianLight';
 
-type JunctionLightsProps = { map: RoadMap; sessionRef: RefObject<Session<LevelCourse>> };
+type JunctionLightsProps = {
+  map: RoadMap;
+  hasLight: boolean;
+  sessionRef: RefObject<Session<LevelCourse>>;
+};
 
 /** Every traffic and pedestrian light of the level's signalled junctions. */
-export function JunctionLights({ map, sessionRef }: JunctionLightsProps) {
-  const posts = useMemo(() => lightPosts(map), [map]);
+export function JunctionLights({ map, hasLight, sessionRef }: JunctionLightsProps) {
+  const posts = useMemo(() => lightPosts(map, hasLight), [map, hasLight]);
   const walkers = useMemo(() => {
     const signalled = new Set(posts.map((post) => post.crossId));
     return walkerPosts(map).filter((post) => signalled.has(post.crossId));

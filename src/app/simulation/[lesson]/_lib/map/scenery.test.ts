@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { plus, withRows, column } from '@/lib/simLevels/tiles';
+import { CHAPTER_7 } from '@/lib/simLevels/chapter07';
 import { CHAPTER_14 } from '@/lib/simLevels/chapter14';
 import { CHAPTER_15 } from '@/lib/simLevels/chapter15';
 import { laneArrows } from './arrows';
@@ -207,5 +208,13 @@ describe('signSpots', () => {
         expect(Math.hypot(sign.x - post.x, sign.z - post.z)).toBeGreaterThan(1.5);
     }
     expect(signSpots(map).length).toBeGreaterThan(0);
+  });
+});
+
+describe('officer junctions', () => {
+  it('get light posts only when the level has lights', () => {
+    const map = buildMap(CHAPTER_7[0].tiles, 60);
+    expect(lightPosts(map, false)).toEqual([]);
+    expect(lightPosts(map, true)).toHaveLength(8);
   });
 });

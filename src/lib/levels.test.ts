@@ -21,7 +21,8 @@ describe('chapters', () => {
     expect(chapterLevels(0).map((l) => l.id)).toEqual(['1', '2', '3', '4', '5']);
     expect(chapterLevels(14).map((l) => l.id)).toEqual(['14.1', '14.2', '14.3']);
     expect(chapterLevels(3)).toEqual([]);
-    expect(TOTAL_LEVELS).toBe(20);
+    expect(TOTAL_LEVELS).toBe(24);
+    expect(chapterLevels(7).map((level) => level.id)).toEqual(['7.1', '7.2', '7.3', '7.4']);
   });
 });
 
