@@ -43,6 +43,7 @@ export type Agent = {
   z: number;
   heading: number;
   startS: number;
+  startAtPlayerM: number | null;
   stopAtM: number | null;
   active: boolean;
   done: boolean;
@@ -85,6 +86,7 @@ export function createAgent(
     route: RouteDef;
     style: DriverStyle;
     startS?: number;
+    startAtPlayerM?: number;
     stopAtM?: number;
   },
 ): Agent {
@@ -104,6 +106,7 @@ export function createAgent(
     z: start.z,
     heading: start.heading,
     startS: init.startS ?? 0,
+    startAtPlayerM: init.startAtPlayerM ?? null,
     stopAtM: init.stopAtM ?? null,
     active: false,
     done: false,
@@ -243,6 +246,7 @@ export function driveAgent(world: World, agent: Agent, others: Agent[], dt: numb
   if (agent.done) return;
   if (!agent.active) {
     if (world.time < agent.startS) return;
+    if (agent.startAtPlayerM !== null && world.player.along < agent.startAtPlayerM) return;
     agent.active = true;
     agent.speed = cruiseSpeed(world, agent); // traffic enters the scene already moving
   }

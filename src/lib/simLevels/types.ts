@@ -47,6 +47,7 @@ export type TrafficDef = {
   route: RouteDef;
   speedKmh: number;
   delayS?: number; // appears after this many seconds
+  startAtPlayerM?: number; // …and once the player is this far along their route (timing that fits any pace)
   stopAtM?: number; // brakes to a stop this far along its route and stays (parked, queued)
 };
 
