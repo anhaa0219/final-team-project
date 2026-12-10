@@ -107,4 +107,23 @@ export const CHAPTER_11: SimLevel[] = [
     flaw: 'speed',
     flawReason: 'Хурд хэтрүүллээ: 50 км/ц.',
   },
+  {
+    id: '11.5',
+    chapter: 11,
+    position: 5,
+    title: 'Өргөн чөлөөнд 70',
+    task: '"70" тэмдэгтэй өргөн чөлөө: энд цагт 70 км хүртэл явж болно, түүнээс бүү хэтрүүл.',
+    law: {
+      clause: null,
+      text: 'Суурин газарт тэмдгээр зөвшөөрсөн бол цагт 60 км-ээс дээш хурдаар явж болно. Тэмдэгт заасан хурдаас хэтрүүлэхгүй.',
+    },
+    limitKmh: 70,
+    tiles: column([0, 1, 2, 3, 4, 5, 6, 7, 8], { lanes: 2, limitKmh: 70 }).map((tile, i) =>
+      i === 0 ? { ...tile, signs: [{ type: 'speed70', dir: 'n' }] } : tile,
+    ),
+    player: { at: [0, 0], dir: 'n' },
+    rules: [],
+    flaw: 'speed',
+    flawReason: 'Хурд хэтрүүллээ: 70 км/ц.',
+  },
 ];
