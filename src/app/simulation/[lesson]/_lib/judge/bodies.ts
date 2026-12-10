@@ -11,6 +11,7 @@ export const WALKER_BODY: Body = { halfWidth: 0.3, halfLength: 0.3, name: 'Яв�
 const TOUCH_TOLERANCE_M = 0.1;
 
 export function bodyOf(kind: AgentKind): Body {
+  if (kind === 'train') return { halfWidth: 1.6, halfLength: 14, name: 'Галт тэргийг' };
   if (kind === 'bus' || kind === 'truck')
     return { halfWidth: 1.25, halfLength: 5, name: 'Машиныг' };
   return { halfWidth: 1.0, halfLength: 2.2, name: 'Машиныг' };

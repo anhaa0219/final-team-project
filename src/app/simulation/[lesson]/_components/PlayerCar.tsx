@@ -10,6 +10,7 @@ import { speedKmh } from '../_lib/vehicle';
 import type { CameraView } from '../_lib/carLayout';
 import { ChaseCamera } from './ChaseCamera';
 import { Cockpit } from './Cockpit';
+import { Headlamps } from './Headlamps';
 import { RealCar } from './RealCar';
 import { SUN_DIRECTION } from '@/components/scene/SkyAndSun';
 
@@ -21,10 +22,11 @@ type PlayerCarProps = {
   input: InputReader;
   hud: HudStore;
   view: CameraView;
+  night?: boolean;
 };
 
 /** Runs the simulation every frame and moves the player's car, cabin sway and the sun with it. */
-export function PlayerCar({ sessionRef, input, hud, view }: PlayerCarProps) {
+export function PlayerCar({ sessionRef, input, hud, view, night = false }: PlayerCarProps) {
   const hands = useRef<{ left: Group | null; right: Group | null }>({ left: null, right: null });
   const car = useRef<Group>(null);
   const body = useRef<Group>(null);
@@ -88,7 +90,7 @@ export function PlayerCar({ sessionRef, input, hud, view }: PlayerCarProps) {
     <>
       <directionalLight
         ref={sun}
-        intensity={2.2}
+        intensity={night ? 0.06 : 2.2}
         color="#fff4e0"
         castShadow
         shadow-mapSize={[1024, 1024]}
@@ -105,6 +107,7 @@ export function PlayerCar({ sessionRef, input, hud, view }: PlayerCarProps) {
           </Suspense>
           <Cockpit handRefs={hands} view={view} />
         </group>
+        <Headlamps sessionRef={sessionRef} />
       </group>
       {view === 'chase' && <ChaseCamera sessionRef={sessionRef} />}
     </>

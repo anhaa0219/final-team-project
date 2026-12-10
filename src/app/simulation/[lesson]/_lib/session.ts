@@ -38,6 +38,11 @@ export function createSession<C extends Course>(course: C): Session<C> {
   };
 }
 
+/** Without the seat belt the car will not pull away: the pedal does nothing, brakes still work. */
+export function beltedInput(cabin: Cabin, input: DriveInput): DriveInput {
+  return cabin.belt ? input : { ...input, throttle: 0 };
+}
+
 /** Advances the session in place. Returns true if the lesson status changed this frame. */
 export function advanceSession(session: Session, input: DriveInput, frameSeconds: number): boolean {
   session.throttle = input.throttle;
@@ -46,7 +51,7 @@ export function advanceSession(session: Session, input: DriveInput, frameSeconds
   const before = session.verdict.status;
   while (session.leftover >= STEP) {
     session.leftover -= STEP;
-    session.car = stepVehicle(session.car, input, STEP);
+    session.car = stepVehicle(session.car, beltedInput(session.cabin, input), STEP);
     session.time += STEP;
     session.cabin = followCabin(session.cabin, session.car.heading);
     session.verdict = session.course.step(session.car, session.cabin, session.time, STEP);

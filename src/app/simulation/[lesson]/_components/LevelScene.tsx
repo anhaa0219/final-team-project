@@ -1,5 +1,6 @@
 'use client';
 import { Suspense, type RefObject } from 'react';
+import type { SimLevel } from '@/lib/simLevels/types';
 import type { InputReader } from '../_hooks/useDrivingInput';
 import type { CameraView } from '../_lib/carLayout';
 import type { HudStore } from '../_lib/hudStore';
@@ -8,6 +9,7 @@ import { crossIdOf, type RoadMap } from '../_lib/map/buildMap';
 import { cellCentre } from '../_lib/map/geometry';
 import type { Session } from '../_lib/session';
 import { CitySky } from './CitySky';
+import { GoalMarker } from './GoalMarker';
 import { JunctionLights } from './JunctionLights';
 import { LevelCity } from './LevelCity';
 import { MapGround } from './MapGround';
@@ -15,16 +17,16 @@ import { MapMarkings } from './MapMarkings';
 import { MapSigns } from './MapSigns';
 import { OfficerFigure } from './OfficerFigure';
 import { PlayerCar } from './PlayerCar';
+import { RailTracks } from './RailTracks';
 import { RoadPaint } from './RoadPaint';
+import { TowedCar } from './TowedCar';
 import { TrafficCars } from './TrafficCars';
 import { Walkers } from './Walkers';
 
 type LevelSceneProps = {
   map: RoadMap;
-  hasLight: boolean;
+  sim: SimLevel;
   seed: number;
-  trafficCount: number;
-  walkerCount: number;
   sessionRef: RefObject<Session<LevelCourse>>;
   input: InputReader;
   hud: HudStore;
@@ -32,27 +34,21 @@ type LevelSceneProps = {
 };
 
 /** A chapter level in 3D: the tile map, its signs and lights, traffic, walkers and the player. */
-export function LevelScene({
-  map,
-  hasLight,
-  seed,
-  trafficCount,
-  walkerCount,
-  sessionRef,
-  input,
-  hud,
-  view,
-}: LevelSceneProps) {
+export function LevelScene({ map, sim, seed, sessionRef, input, hud, view }: LevelSceneProps) {
+  const night = sim.night === true;
   return (
     <>
-      <CitySky seed={seed} />
-      <directionalLight position={[60, 90, 40]} intensity={1.4} castShadow />
-      <PlayerCar sessionRef={sessionRef} input={input} hud={hud} view={view} />
+      <CitySky seed={seed} night={night} />
+      <directionalLight position={[60, 90, 40]} intensity={night ? 0.05 : 1.4} castShadow />
+      <PlayerCar sessionRef={sessionRef} input={input} hud={hud} view={view} night={night} />
+      {sim.towing && <TowedCar sessionRef={sessionRef} />}
       <MapGround map={map} />
       <MapMarkings map={map} />
       <RoadPaint map={map} />
+      <RailTracks map={map} />
       <MapSigns map={map} />
-      <JunctionLights map={map} hasLight={hasLight} sessionRef={sessionRef} />
+      {sim.goal && <GoalMarker map={map} route={sim.player} goal={sim.goal} />}
+      <JunctionLights map={map} hasLight={sim.light !== undefined} sessionRef={sessionRef} />
       {map.tiles.map((tile) =>
         tile.kind === 'cross' && tile.control === 'officer' ? (
           <OfficerFigure
@@ -67,9 +63,9 @@ export function LevelScene({
         <LevelCity map={map} seed={seed} />
       </Suspense>
       <Suspense fallback={null}>
-        <TrafficCars count={trafficCount} sessionRef={sessionRef} />
+        <TrafficCars traffic={sim.traffic ?? []} sessionRef={sessionRef} />
       </Suspense>
-      <Walkers count={walkerCount} sessionRef={sessionRef} />
+      <Walkers count={sim.walkers?.length ?? 0} sessionRef={sessionRef} />
     </>
   );
 }

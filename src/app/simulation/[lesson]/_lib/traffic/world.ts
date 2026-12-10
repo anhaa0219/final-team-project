@@ -1,5 +1,5 @@
 // Everything around the player in a chapter level, as pure state advanced in fixed steps.
-import type { SimLevel } from '@/lib/simLevels/types';
+import type { SimLevel, TrafficDef } from '@/lib/simLevels/types';
 import { buildMap, type RoadMap } from '../map/buildMap';
 import { projectOnPath } from '../map/route';
 import { createAgent, driveAgent, TRAFFIC_STYLE, type Agent, type DriverStyle } from './driver';
@@ -24,6 +24,13 @@ export function carefulStyle(level: SimLevel): DriverStyle {
   return { ...TRAFFIC_STYLE, speedKmh: level.limitKmh + 40, limitOffsetKmh: -5, timeGapS: 2 };
 }
 
+/** Sirens and trains keep going: no lights, no giving way. */
+function styleOf(def: TrafficDef): DriverStyle {
+  const isPriority = def.siren === true || def.kind === 'train';
+  const style = { ...TRAFFIC_STYLE, speedKmh: def.speedKmh };
+  return isPriority ? { ...style, obeysLights: false, obeysOfficer: false, yields: false } : style;
+}
+
 export function createWorld(level: SimLevel): World {
   const map = buildMap(level.tiles, level.limitKmh);
   const player = createAgent(map, {
@@ -43,10 +50,12 @@ export function createWorld(level: SimLevel): World {
         id: def.id,
         kind: def.kind,
         route: def.route,
-        style: { ...TRAFFIC_STYLE, speedKmh: def.speedKmh },
+        style: styleOf(def),
         startS: def.delayS,
         startAtPlayerM: def.startAtPlayerM,
         stopAtM: def.stopAtM,
+        siren: def.siren === true || def.kind === 'train', // a train never stops for cars
+        hazard: def.hazard,
       }),
     ),
     walkers: (level.walkers ?? []).map((def) => createWalker(map, def, level.player.dir)),

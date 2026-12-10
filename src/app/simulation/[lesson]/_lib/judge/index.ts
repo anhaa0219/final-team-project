@@ -1,7 +1,7 @@
 // Judges the player in one step: always-on rules first, then the level's own, then the finish.
 import type { Dir, RuleId } from '@/lib/simLevels/types';
 import type { Cabin } from '../cabin';
-import type { Verdict } from '../course';
+import { DRIVING, type Verdict } from '../course';
 import { boxHalf, cellAt, cellCentre, cellKey, DIR_HEADING, lanesOf } from '../map/geometry';
 import { pointAlong } from '../map/route';
 import { laneAt } from '../map/surface';
@@ -10,6 +10,8 @@ import type { World } from '../traffic/world';
 import type { VehicleState } from '../vehicle';
 import { collision, keepRight, offRoad, route, speeding, timeout } from './always';
 import type { Rule, RuleContext, RuleState } from './context';
+import { belt, dipBeam, headlights } from './cabinRules';
+import { judgeGoal } from './goal';
 import { followDistance, laneForTurn, rightLane, signal } from './lanes';
 import { officerSignal, redLight, yieldPedestrian, yieldVehicle } from './priority';
 
@@ -25,6 +27,9 @@ const LEVEL_RULES: Record<RuleId, Rule> = {
   laneForTurn,
   signal,
   rightLane,
+  belt,
+  headlights,
+  dipBeam,
 };
 
 function nearestDir(heading: number): Dir {
@@ -78,8 +83,10 @@ export function judgeStep(
   state.inBox = box;
   if (ctx.lane) state.lane = ctx.lane;
   if (reason) return { verdict: { status: 'failed', reason }, state };
+  const { goal } = world.level;
+  if (goal) return { verdict: judgeGoal(goal, ctx, state) ?? DRIVING, state };
   if (player.along >= player.path.length - FINISH_M) {
     return { verdict: { status: 'passed', reason: 'Зөв жолоодлоо!' }, state };
   }
-  return { verdict: { status: 'driving', reason: '' }, state };
+  return { verdict: DRIVING, state };
 }

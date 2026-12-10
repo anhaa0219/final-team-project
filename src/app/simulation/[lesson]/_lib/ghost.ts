@@ -64,6 +64,19 @@ function routeFor(level: SimLevel, flaw?: GhostFlaw): RouteDef {
   return { ...player, turns: [WRONG_TURN[first], ...rest] };
 }
 
+/** Belt on; at night dipped lights (or the high beam, for that mistake). */
+function startCabin(level: SimLevel, flaw?: GhostFlaw): Cabin {
+  let cabin = flaw === 'noBelt' ? START_CABIN : pressCabin(START_CABIN, 'belt', 0, 0);
+  if (!level.night || flaw === 'noLights') return cabin;
+  cabin = pressCabin(cabin, 'lights', 0, 0);
+  return flaw === 'highBeam' ? pressCabin(cabin, 'lights', 0, 0) : cabin;
+}
+
+/** Hazard lights once stopped at a goal that asks for them. */
+function wantsHazard(level: SimLevel, flaw: GhostFlaw | undefined, ghost: Agent): boolean {
+  return level.goal?.hazard === true && flaw !== 'noHazard' && ghost.speed < 1 && ghost.along > 10;
+}
+
 export function ghostDrive(level: SimLevel, flaw?: GhostFlaw): Verdict {
   const course = levelCourse(level);
   const { world } = course;
@@ -73,17 +86,21 @@ export function ghostDrive(level: SimLevel, flaw?: GhostFlaw): Verdict {
     kind: 'player',
     route,
     style: styleFor(level, flaw),
+    stopAtM: level.goal && flaw !== 'noStop' ? level.goal.atM : undefined,
   });
   ghost.active = true;
   ghost.along = START_ALONG_M;
   const firstTile = world.map.byCell.get(`${level.player.at[0]},${level.player.at[1]}`);
   const lateral = flaw === 'oncomingLane' && firstTile ? -lanesOf(firstTile) * LANE_WIDTH : 0;
 
-  let cabin = START_CABIN;
+  let cabin = startCabin(level, flaw);
   let verdict = DRIVING;
   for (let t = 0; t < MAX_SECONDS && verdict.status === 'driving'; t += STEP) {
     driveAgent(world, ghost, world.agents, STEP);
     cabin = signalFor(cabin, ghost, flaw, world.time, level.player.turns?.[0]);
+    if (wantsHazard(level, flaw, ghost) && !cabin.hazard) {
+      cabin = pressCabin(cabin, 'hazard', world.time, ghost.heading);
+    }
     const right = { x: Math.cos(ghost.heading), z: Math.sin(ghost.heading) };
     const car = createVehicle(
       ghost.x + right.x * lateral,

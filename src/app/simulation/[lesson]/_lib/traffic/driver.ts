@@ -17,7 +17,7 @@ import { conflictBetween, yieldsTo } from './priority';
 import { walkerBlocks } from './walkers';
 import type { World } from './world';
 
-export type AgentKind = 'car' | 'bus' | 'truck' | 'player';
+export type AgentKind = 'car' | 'bus' | 'truck' | 'train' | 'player';
 
 export type DriverStyle = {
   speedKmh: number; // cruising speed cap
@@ -50,9 +50,17 @@ export type Agent = {
   active: boolean;
   done: boolean;
   halfLength: number;
+  siren: boolean; // beacons on: every other road user gives way to it
+  hazard: boolean;
 };
 
-export const HALF_LENGTH: Record<AgentKind, number> = { car: 2.2, bus: 5, truck: 5, player: 2.18 };
+export const HALF_LENGTH: Record<AgentKind, number> = {
+  car: 2.2,
+  bus: 5,
+  truck: 5,
+  train: 14,
+  player: 2.18,
+};
 export const TRAFFIC_STYLE: Omit<DriverStyle, 'speedKmh'> = {
   limitOffsetKmh: 0,
   timeGapS: 1.5,
@@ -91,6 +99,8 @@ export function createAgent(
     startS?: number;
     startAtPlayerM?: number;
     stopAtM?: number;
+    siren?: boolean;
+    hazard?: boolean;
   },
 ): Agent {
   const path = routePath(map, init.route);
@@ -114,6 +124,8 @@ export function createAgent(
     active: false,
     done: false,
     halfLength: HALF_LENGTH[init.kind],
+    siren: init.siren ?? false,
+    hazard: init.hazard ?? false,
   };
 }
 
@@ -152,13 +164,18 @@ export function mustYield(
       (c) =>
         c.movement.crossId === next.movement.crossId && other.along - other.halfLength < c.endM,
     );
-    if (!theirs || !yieldsTo(next.movement, theirs.movement, tile.control, tile.mainAxis)) continue;
+    if (!theirs) continue;
+    const hasPriority =
+      other.siren || yieldsTo(next.movement, theirs.movement, tile.control, tile.mainAxis);
+    if (!hasPriority) continue;
     if (
+      !other.siren &&
       tile.control === 'light' &&
       lightFor(world.level.light, theirs.movement.from, world.time) === 'red'
     )
       continue;
-    if (tile.control === 'officer' && officerCall(world, theirs.movement) !== 'go') continue;
+    if (!other.siren && tile.control === 'officer' && officerCall(world, theirs.movement) !== 'go')
+      continue;
     const conflict = conflictAlong(world, next.connectorId, theirs.connectorId);
     if (!conflict) continue;
     const spot = theirs.startM + conflict.atB;

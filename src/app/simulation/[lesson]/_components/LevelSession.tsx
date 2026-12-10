@@ -57,10 +57,8 @@ export function LevelSession({
       <DriveCanvas>
         <LevelScene
           map={map}
-          hasLight={sim.light !== undefined}
+          sim={sim}
           seed={levelNumber}
-          trafficCount={sim.traffic?.length ?? 0}
-          walkerCount={sim.walkers?.length ?? 0}
           sessionRef={drive.sessionRef}
           input={drive.input}
           hud={drive.hud}

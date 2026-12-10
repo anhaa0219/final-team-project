@@ -10,6 +10,9 @@ export type RuleState = {
   wrongWayS: number;
   tailgateS: number;
   leftLaneS: number;
+  stoppedS: number; // how long the car has stood still
+  darkS: number; // driving at night with the lights off
+  glareS: number; // high beam towards an oncoming car
   front: number; // front of the car along the planned route, last step
   lane: LaneSpot | null; // last lane the car was in outside a junction box
   inBox: string | null; // the junction box the car is in
@@ -20,6 +23,9 @@ export const START_RULES: RuleState = {
   wrongWayS: 0,
   tailgateS: 0,
   leftLaneS: 0,
+  stoppedS: 0,
+  darkS: 0,
+  glareS: 0,
   front: 0,
   lane: null,
   inBox: null,
