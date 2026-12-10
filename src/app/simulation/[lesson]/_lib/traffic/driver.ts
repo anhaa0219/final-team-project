@@ -129,8 +129,13 @@ function conflictAlong(world: World, mine: string, theirs: string) {
   return world.conflicts.get(key) ?? null;
 }
 
-/** Someone with priority over `agent` at `next` will be at the shared spot within 4 s. */
-export function mustYield(world: World, agent: Agent, next: RouteCrossing): boolean {
+/** Someone with priority over `agent` at `next` will be at the shared spot within `windowS`. */
+export function mustYield(
+  world: World,
+  agent: Agent,
+  next: RouteCrossing,
+  windowS = YIELD_WINDOW_S,
+): boolean {
   const tile = world.map.tiles.find(
     (t) => t.kind === 'cross' && `x${t.at[0]},${t.at[1]}` === next.movement.crossId,
   );
@@ -151,7 +156,7 @@ export function mustYield(world: World, agent: Agent, next: RouteCrossing): bool
     if (!conflict) continue;
     const spot = theirs.startM + conflict.atB;
     if (other.along - other.halfLength > spot + 1) continue; // already past it
-    if (etaTo(other, spot) < YIELD_WINDOW_S) return true;
+    if (etaTo(other, spot) < windowS) return true;
   }
   return false;
 }
