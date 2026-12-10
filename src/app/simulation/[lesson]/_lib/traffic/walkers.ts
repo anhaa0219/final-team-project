@@ -3,7 +3,7 @@
 import type { Dir, WalkerDef } from '@/lib/simLevels/types';
 import type { Crosswalk, RoadMap } from '../map/buildMap';
 import { DIR_VECTOR, rightOf, type Point } from '../map/geometry';
-import { walkersMayCross } from './lights';
+import { walkerSignal } from './officer';
 import type { World } from './world';
 
 export type Walker = {
@@ -76,7 +76,7 @@ export function stepWalker(world: World, walker: Walker, dt: number): void {
     const playerNear =
       Math.hypot(world.player.x - zebra.x, world.player.z - zebra.z) <
       (walker.def.triggerM ?? DEFAULT_TRIGGER_M);
-    const hasGreen = !zebra.crossId || walkersMayCross(world.level.light, zebra.axis, world.time);
+    const hasGreen = walkerSignal(world, zebra);
     if (!(isDue || playerNear) || !hasGreen) return;
     walker.walking = true;
   }
