@@ -3,8 +3,8 @@ import { plus, withRows, column } from '@/lib/simLevels/tiles';
 import { CHAPTER_14 } from '@/lib/simLevels/chapter14';
 import { CHAPTER_15 } from '@/lib/simLevels/chapter15';
 import { laneArrows } from './arrows';
-import { cityBlocks } from './blocks';
 import { buildMap } from './buildMap';
+import { cityLots, streetLamps, streetTrees } from './cityLots';
 import { DIR_HEADING } from './geometry';
 import { kerbSegments } from './kerbs';
 import { markingRects, yieldTeeth } from './markings';
@@ -38,28 +38,74 @@ describe('markingRects', () => {
   });
 });
 
-describe('cityBlocks', () => {
-  it('never stands on the road or the pavement', () => {
-    for (const map of [junction, avenue]) {
-      for (const block of cityBlocks(map, 7)) {
-        for (const [dx, dz] of [
-          [-1, -1],
-          [1, -1],
-          [-1, 1],
-          [1, 1],
-          [0, 0],
-        ]) {
-          expect(
-            onAsphalt(map, block.x + (dx * block.width) / 2, block.z + (dz * block.depth) / 2, 4),
-          ).toBe(false);
+describe('city around the level', () => {
+  const maps = [junction, avenue, buildMap(CHAPTER_14[1].tiles, 60)];
+  const ring = (lot: { p: number[] }) =>
+    Array.from({ length: lot.p.length / 2 }, (_, i) => ({
+      x: lot.p[i * 2] / 10,
+      z: -lot.p[i * 2 + 1] / 10,
+    }));
+  const box = (lot: { p: number[] }) => {
+    const points = ring(lot);
+    const xs = points.map((p) => p.x);
+    const zs = points.map((p) => p.z);
+    return {
+      minX: Math.min(...xs),
+      maxX: Math.max(...xs),
+      minZ: Math.min(...zs),
+      maxZ: Math.max(...zs),
+    };
+  };
+  const gap = (p: { x: number; z: number }, r: ReturnType<typeof box>) =>
+    Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
+
+  it('keeps buildings off the road and the pavement', () => {
+    for (const map of maps) {
+      for (const lot of cityLots(map, 7)) {
+        const r = box(lot);
+        for (const p of [...ring(lot), { x: (r.minX + r.maxX) / 2, z: (r.minZ + r.maxZ) / 2 }]) {
+          expect(onAsphalt(map, p.x, p.z, 4)).toBe(false);
         }
       }
     }
   });
 
+  it('never stands on a sign, a light post or a crosswalk', () => {
+    for (const map of maps) {
+      const posts = [...signSpots(map), ...lightPosts(map), ...walkerPosts(map)];
+      const lots = cityLots(map, 7).map(box);
+      const spots = [...streetTrees(map, 7), ...streetLamps(map)];
+      for (const post of posts) {
+        for (const lot of lots) expect(gap(post, lot)).toBeGreaterThanOrEqual(2);
+        for (const spot of spots)
+          expect(Math.hypot(spot.x - post.x, spot.z - post.z)).toBeGreaterThanOrEqual(2);
+      }
+      for (const zebra of map.crosswalks) {
+        for (const spot of spots) {
+          const along =
+            zebra.axis === 'ew' ? Math.abs(spot.x - zebra.x) : Math.abs(spot.z - zebra.z);
+          const across =
+            zebra.axis === 'ew' ? Math.abs(spot.z - zebra.z) : Math.abs(spot.x - zebra.x);
+          expect(along > zebra.halfLength + 3 || across > zebra.depth / 2 + 3).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('lines the pavement with trees and lamps', () => {
+    for (const map of maps) {
+      for (const spot of [...streetTrees(map, 7), ...streetLamps(map)]) {
+        expect(onAsphalt(map, spot.x, spot.z, 1.5)).toBe(false);
+        expect(onAsphalt(map, spot.x, spot.z, 4)).toBe(true);
+      }
+    }
+    expect(streetTrees(junction, 7).length).toBeGreaterThan(4);
+    expect(streetLamps(junction).length).toBeGreaterThan(4);
+  });
+
   it('is the same city for the same seed', () => {
-    expect(cityBlocks(junction, 3)).toEqual(cityBlocks(junction, 3));
-    expect(cityBlocks(junction, 3).length).toBeGreaterThan(10);
+    expect(cityLots(junction, 3)).toEqual(cityLots(junction, 3));
+    expect(cityLots(junction, 3).length).toBeGreaterThan(10);
   });
 });
 

@@ -1,6 +1,7 @@
 // Rules about who goes first: lights, junction priority and pedestrians on a crosswalk.
 import { mustYield } from '../traffic/driver';
 import { lightFor } from '../traffic/lights';
+import { isOfficerJunction, officerCall, officerCanStop } from '../traffic/officer';
 import { crossed, type Rule } from './context';
 
 const YIELD_WINDOW_S = 3;
@@ -8,9 +9,21 @@ const CAR_HALF_LENGTH = 2.0;
 const KERB_STEP_M = 1.6; // a walker this far beyond the road edge is stepping on
 const OTHER_HALF_REACH_M = 3.5; // a walker this close to the player's half, walking towards it
 
+/** Crossing the stop line against the officer: stop, or a raised arm the car could stop for. */
+export const officerSignal: Rule = (ctx, state) => {
+  for (const crossing of ctx.world.player.path.crossings) {
+    if (!crossed(ctx, state, crossing.stopM)) continue;
+    const call = officerCall(ctx.world, crossing.movement);
+    const canStop = officerCanStop(ctx.world, crossing.movement.crossId);
+    if (call === 'stop' || (call === 'amber' && canStop)) return 'Зохицуулагчийн дохиог зөрчлөө.';
+  }
+  return null;
+};
+
 export const redLight: Rule = (ctx, state) => {
   for (const crossing of ctx.world.player.path.crossings) {
     if (!crossed(ctx, state, crossing.stopM)) continue;
+    if (isOfficerJunction(ctx.world.map, crossing.movement.crossId)) continue; // he overrides it
     if (lightFor(ctx.level.light, crossing.movement.from, ctx.world.time) === 'red') {
       return 'Улаан гэрлээр гарлаа.';
     }
