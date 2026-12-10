@@ -1,4 +1,5 @@
 // Tiny external store: the 3D loop writes ~10×/s, the HTML HUD reads with useSyncExternalStore.
+import { START_CABIN, type Cabin } from './cabin';
 import type { LessonStatus } from './rules';
 import type { LightPhase } from './world';
 
@@ -10,6 +11,7 @@ export type HudSnapshot = {
   status: LessonStatus;
   reason: string;
   light: LightPhase;
+  cabin: Cabin;
 };
 
 export type HudStore = {
@@ -26,6 +28,7 @@ export const START_HUD: HudSnapshot = {
   status: 'driving',
   reason: '',
   light: 'green',
+  cabin: START_CABIN,
 };
 
 export function createHudStore(): HudStore {

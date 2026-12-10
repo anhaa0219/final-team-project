@@ -2,6 +2,7 @@
 import { useSyncExternalStore } from 'react';
 import { PANEL } from '@/lib/ui';
 import { START_HUD, type HudStore } from '../_lib/hudStore';
+import { CabinLamps } from './CabinLamps';
 
 function gearLabel(gear: number): string {
   return gear < 0 ? 'R' : `D${gear}`;
@@ -24,6 +25,7 @@ export function Hud({ hud, speedLimit }: { hud: HudStore; speedLimit: number }) 
         </p>
       </div>
       <div className={`${PANEL} px-8 py-5 text-right`}>
+        <CabinLamps cabin={snapshot.cabin} timeSeconds={snapshot.timeSeconds} />
         <p className="font-display text-4xl font-black tabular-nums text-brand">
           {gearLabel(snapshot.gear)}
         </p>

@@ -4,6 +4,7 @@ import { Suspense, useRef, type RefObject } from 'react';
 import type { DirectionalLight, Group } from 'three';
 import type { InputReader } from '../_hooks/useDrivingInput';
 import type { HudStore } from '../_lib/hudStore';
+import { pressCabin } from '../_lib/cabin';
 import { advanceSession, shiftDirection, type Session } from '../_lib/session';
 import { speedKmh } from '../_lib/vehicle';
 import type { CameraView } from '../_lib/carLayout';
@@ -34,6 +35,10 @@ export function PlayerCar({ sessionRef, input, hud, view }: PlayerCarProps) {
     const session = sessionRef.current;
     const controls = input.read(delta);
     if (input.consumeReverseToggle()) shiftDirection(session, session.car.gear > 0);
+    for (const key of input.consumeCabinKeys()) {
+      session.cabin = pressCabin(session.cabin, key, session.time, session.car.heading);
+      motion.current.sinceHud = HUD_INTERVAL; // show the lamp at once
+    }
     const changed = advanceSession(session, controls, delta);
     const { x, z, heading, vLong, yawRate } = session.car;
 
@@ -71,9 +76,10 @@ export function PlayerCar({ sessionRef, input, hud, view }: PlayerCarProps) {
       gear: session.car.gear,
       rpm: session.car.rpm,
       timeSeconds: session.time,
-      status: session.memo.status,
-      reason: session.memo.reason,
-      light: session.course.light(session.memo, session.time),
+      status: session.verdict.status,
+      reason: session.verdict.reason,
+      light: session.course.light(session.time),
+      cabin: session.cabin,
     });
   });
 
