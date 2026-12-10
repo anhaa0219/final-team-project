@@ -1,6 +1,8 @@
 'use client';
+
 import { useMemo, useState } from 'react';
 import { useDrive } from '../_hooks/useDrive';
+import { useMobileViewport } from '../_hooks/useMobileViewport';
 import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { scenarioCourse } from '../_lib/scenarioCourse';
 import { lessonScenario } from '../_lib/scenarios';
@@ -9,12 +11,14 @@ import { Briefing } from './Briefing';
 import { DriveCanvas } from './DriveCanvas';
 import { DrivingScene } from './DrivingScene';
 import { Hud } from './Hud';
+import { MobileDrivingHud } from './MobileDrivingHud';
 import { ResultPanel } from './ResultPanel';
 
 export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
   const scenario = useMemo(() => lessonScenario(lessonNumber), [lessonNumber]);
   const drawLimit = useMemo(() => drawSpeedLimit(scenario.speedLimit), [scenario.speedLimit]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
+  const { isMobile, isPortrait } = useMobileViewport();
   const drive = useDrive(
     () => scenarioCourse(scenario),
     (timeMs) => {
@@ -25,7 +29,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
           setSaveResult({
             saved: false,
             nextLevelId: null,
-            message: 'Хадгалж чадсангүй. Дахин оролдоно уу.',
+            message: 'Үр дүнг хадгалж чадсангүй. Дахин оролдоно уу.',
           });
         });
     },
@@ -48,8 +52,11 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
           view={drive.view}
         />
       </DriveCanvas>
-      {!drive.isBriefing && drive.status === 'driving' && (
+      {!drive.isBriefing && drive.status === 'driving' && !isMobile && (
         <Hud hud={drive.hud} speedLimit={scenario.speedLimit} />
+      )}
+      {!drive.isBriefing && drive.status === 'driving' && isMobile && (
+        <MobileDrivingHud hud={drive.hud} speedLimit={scenario.speedLimit} isPortrait={isPortrait} />
       )}
       {drive.isBriefing && <Briefing scenario={scenario} onStart={drive.start} />}
       {drive.status !== 'driving' && (
