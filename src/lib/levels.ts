@@ -1,60 +1,62 @@
-// Симуляцийн түвшний каталог: "Ерөнхий ойлголт"-ын 5 жолоодлого + тестийн 24 бүлгийн асуулт бүр.
-import { BANK } from '@/lib/questions/bank';
-import { pickPlayer } from '@/lib/questions/player';
+// The simulation's level catalogue: the five "Ерөнхий ойлголт" lessons, then the driving levels of
+// the 24 test chapters (same names and order as the tests).
 import { TOPICS } from '@/lib/questions/topics';
-import type { Question } from '@/lib/questions/types';
-
-export type LevelKind = 'intro' | 'fork' | 'situation';
+import { SIM_LEVELS } from '@/lib/simLevels';
+import type { SimLevel } from '@/lib/simLevels/types';
 
 export type Level = {
-  id: string; // '3' эсвэл '14.7' — URL дахь хэсэг
-  number: number; // lesson_progress.lesson_number: 3 эсвэл 14007
-  chapter: number; // 0 = Ерөнхий ойлголт, 1..24 = тестийн сэдэв
-  position: number; // бүлэг доторх 1-ээс эхэлсэн дараалал
-  kind: LevelKind;
-  question?: Question;
+  id: string; // '3' or '14.2' — the URL segment
+  number: number; // lesson_progress.lesson_number: 3 or 14002
+  chapter: number; // 0 = Ерөнхий ойлголт, 1..24 = test chapters
+  position: number; // 1-based within the chapter
+  title: string;
+  kind: 'intro' | 'drive';
+  sim?: SimLevel;
 };
 
-export const INTRO_LEVELS = 5;
 const NUMBER_PER_CHAPTER = 1000;
+const INTRO_TITLES = [
+  'Хурдны хязгаар',
+  '"Зогс" тэмдэг',
+  'Гэрлэн дохио',
+  'Явган хүний гарц',
+  'Эсрэг урсгал',
+];
 
 export const CHAPTERS: { index: number; title: string }[] = [
   { index: 0, title: 'Ерөнхий ойлголт' },
   ...TOPICS.map((topic) => ({ index: topic.id, title: topic.title })),
 ];
 
-const INTRO: Level[] = Array.from({ length: INTRO_LEVELS }, (_, i) => ({
+const INTRO: Level[] = INTRO_TITLES.map((title, i) => ({
   id: String(i + 1),
   number: i + 1,
   chapter: 0,
   position: i + 1,
+  title,
   kind: 'intro',
 }));
 
-function questionLevel(question: Question, position: number): Level | null {
-  const match = /^q(\d+)\.(\d+)$/.exec(question.id);
-  if (!match) return null;
-  const chapter = Number(match[1]);
-  return {
-    id: `${match[1]}.${match[2]}`,
-    number: chapter * NUMBER_PER_CHAPTER + Number(match[2]),
-    chapter,
-    position,
-    kind: pickPlayer(question) ? 'situation' : 'fork',
-    question,
-  };
-}
-
-const BY_CHAPTER: Level[][] = CHAPTERS.map((chapter) => {
-  if (chapter.index === 0) return INTRO;
-  return BANK.filter((question) => question.topic === chapter.index).flatMap((question, i) => {
-    const level = questionLevel(question, i + 1);
-    return level ? [level] : [];
-  });
+const BY_CHAPTER: Level[][] = CHAPTERS.map(({ index }) => {
+  if (index === 0) return INTRO;
+  return SIM_LEVELS.filter((sim) => sim.chapter === index)
+    .sort((a, b) => a.position - b.position)
+    .map((sim) => ({
+      id: sim.id,
+      number: sim.chapter * NUMBER_PER_CHAPTER + sim.position,
+      chapter: sim.chapter,
+      position: sim.position,
+      title: sim.title,
+      kind: 'drive' as const,
+      sim,
+    }));
 });
 
-const BY_ID = new Map(BY_CHAPTER.flat().map((level) => [level.id, level]));
-const BY_NUMBER = new Map(BY_CHAPTER.flat().map((level) => [level.number, level]));
+const ALL = BY_CHAPTER.flat();
+const BY_ID = new Map(ALL.map((level) => [level.id, level]));
+const BY_NUMBER = new Map(ALL.map((level) => [level.number, level]));
+
+export const TOTAL_LEVELS = ALL.length;
 
 export function chapterLevels(chapter: number): Level[] {
   return BY_CHAPTER[chapter] ?? [];
@@ -77,4 +79,9 @@ export function isLevelUnlocked(level: Level, passed: ReadonlySet<number>): bool
 
 export function nextLevel(level: Level): Level | null {
   return chapterLevels(level.chapter)[level.position] ?? null;
+}
+
+/** Passed levels that still exist (rows saved for the removed lessons 6–800 are ignored). */
+export function passedCount(passed: ReadonlySet<number>): number {
+  return [...passed].filter((levelNumber) => BY_NUMBER.has(levelNumber)).length;
 }

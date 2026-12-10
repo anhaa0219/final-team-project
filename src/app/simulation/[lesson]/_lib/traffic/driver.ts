@@ -43,6 +43,7 @@ export type Agent = {
   z: number;
   heading: number;
   startS: number;
+  startAtPlayerM: number | null;
   stopAtM: number | null;
   active: boolean;
   done: boolean;
@@ -85,6 +86,7 @@ export function createAgent(
     route: RouteDef;
     style: DriverStyle;
     startS?: number;
+    startAtPlayerM?: number;
     stopAtM?: number;
   },
 ): Agent {
@@ -104,6 +106,7 @@ export function createAgent(
     z: start.z,
     heading: start.heading,
     startS: init.startS ?? 0,
+    startAtPlayerM: init.startAtPlayerM ?? null,
     stopAtM: init.stopAtM ?? null,
     active: false,
     done: false,
@@ -129,8 +132,13 @@ function conflictAlong(world: World, mine: string, theirs: string) {
   return world.conflicts.get(key) ?? null;
 }
 
-/** Someone with priority over `agent` at `next` will be at the shared spot within 4 s. */
-export function mustYield(world: World, agent: Agent, next: RouteCrossing): boolean {
+/** Someone with priority over `agent` at `next` will be at the shared spot within `windowS`. */
+export function mustYield(
+  world: World,
+  agent: Agent,
+  next: RouteCrossing,
+  windowS = YIELD_WINDOW_S,
+): boolean {
   const tile = world.map.tiles.find(
     (t) => t.kind === 'cross' && `x${t.at[0]},${t.at[1]}` === next.movement.crossId,
   );
@@ -151,7 +159,7 @@ export function mustYield(world: World, agent: Agent, next: RouteCrossing): bool
     if (!conflict) continue;
     const spot = theirs.startM + conflict.atB;
     if (other.along - other.halfLength > spot + 1) continue; // already past it
-    if (etaTo(other, spot) < YIELD_WINDOW_S) return true;
+    if (etaTo(other, spot) < windowS) return true;
   }
   return false;
 }
@@ -238,6 +246,7 @@ export function driveAgent(world: World, agent: Agent, others: Agent[], dt: numb
   if (agent.done) return;
   if (!agent.active) {
     if (world.time < agent.startS) return;
+    if (agent.startAtPlayerM !== null && world.player.along < agent.startAtPlayerM) return;
     agent.active = true;
     agent.speed = cruiseSpeed(world, agent); // traffic enters the scene already moving
   }
