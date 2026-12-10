@@ -27,6 +27,7 @@ export async function TopicTest({ searchParams }: TopicTestProps) {
           questions={questions}
           startIndex={start}
           back={back}
+          simHref={topicId ? `/simulation?chapter=${topicId}` : null}
         />
       </div>
     </GameFrame>

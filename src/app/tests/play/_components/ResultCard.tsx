@@ -1,13 +1,15 @@
+import Link from 'next/link';
 import type { Question } from '@/lib/questions/types';
 
 type ResultCardProps = {
   questions: Question[];
   results: (boolean | undefined)[];
   onRestart: () => void;
+  simHref: string | null; // the same chapter in the driving simulation
 };
 
 // Зөвхөн хариулсан асуултуудыг дүгнэнэ (дундаас нь эхэлсэн эсвэл эрт дуусгасан байж болно)
-export function ResultCard({ questions, results, onRestart }: ResultCardProps) {
+export function ResultCard({ questions, results, onRestart, simHref }: ResultCardProps) {
   const answered = questions.flatMap((question, i) => {
     const isCorrect = results[i];
     return isCorrect === undefined ? [] : [{ question, number: i + 1, isCorrect }];
@@ -49,6 +51,11 @@ export function ResultCard({ questions, results, onRestart }: ResultCardProps) {
         >
           Дахин өгөх ↻
         </button>
+        {simHref && (
+          <Link href={simHref} className="mt-3 block text-sm text-brand hover:underline">
+            🚗 Энэ бүлгийг симуляцид жолоодох →
+          </Link>
+        )}
       </div>
     </div>
   );

@@ -80,6 +80,7 @@ export function PlayerCar({ sessionRef, input, hud, view }: PlayerCarProps) {
       reason: session.verdict.reason,
       light: session.course.light(session.time),
       cabin: session.cabin,
+      limitKmh: session.course.limitKmh?.(x, z) ?? null,
     });
   });
 

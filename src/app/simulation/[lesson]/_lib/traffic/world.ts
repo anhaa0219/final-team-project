@@ -3,6 +3,7 @@ import type { SimLevel } from '@/lib/simLevels/types';
 import { buildMap, type RoadMap } from '../map/buildMap';
 import { projectOnPath } from '../map/route';
 import { createAgent, driveAgent, TRAFFIC_STYLE, type Agent, type DriverStyle } from './driver';
+import { createOfficers, stepOfficers, type OfficerState } from './officer';
 import { createWalker, stepWalker, type Walker } from './walkers';
 
 export type PlayerPose = { x: number; z: number; heading: number; speed: number };
@@ -15,6 +16,7 @@ export type World = {
   agents: Agent[];
   walkers: Walker[];
   conflicts: Map<string, { atA: number; atB: number } | null>;
+  officers: Map<string, OfficerState>; // by junction id
 };
 
 /** How the ghost drives a level when it makes no mistake. */
@@ -49,6 +51,7 @@ export function createWorld(level: SimLevel): World {
     ),
     walkers: (level.walkers ?? []).map((def) => createWalker(map, def, level.player.dir)),
     conflicts: new Map(),
+    officers: createOfficers(map),
   };
 }
 
@@ -64,6 +67,7 @@ export function syncPlayer(world: World, pose: PlayerPose): void {
 export function stepWorld(world: World, pose: PlayerPose, dt: number): void {
   world.time += dt;
   syncPlayer(world, pose);
+  stepOfficers(world);
   const everyone = [world.player, ...world.agents];
   for (const agent of world.agents) driveAgent(world, agent, everyone, dt);
   for (const walker of world.walkers) stepWalker(world, walker, dt);

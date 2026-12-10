@@ -11,13 +11,14 @@ import type { VehicleState } from '../vehicle';
 import { collision, keepRight, offRoad, route, speeding, timeout } from './always';
 import type { Rule, RuleContext, RuleState } from './context';
 import { followDistance, laneForTurn, rightLane, signal } from './lanes';
-import { redLight, yieldPedestrian, yieldVehicle } from './priority';
+import { officerSignal, redLight, yieldPedestrian, yieldVehicle } from './priority';
 
 export { START_RULES, type RuleState } from './context';
 
 const FINISH_M = 5;
 const LEVEL_RULES: Record<RuleId, Rule> = {
   redLight,
+  officerSignal,
   yieldPedestrian,
   yieldVehicle,
   followDistance,

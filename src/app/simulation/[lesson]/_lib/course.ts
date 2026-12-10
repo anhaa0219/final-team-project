@@ -14,4 +14,5 @@ export type Course = {
   start: { x: number; z: number; heading: number };
   step: (car: VehicleState, cabin: Cabin, time: number, dt: number) => Verdict;
   light: (time: number) => LightPhase; // the light facing the player, for the HUD
+  limitKmh?: (x: number, z: number) => number; // speed limit where the car is, for the HUD
 };

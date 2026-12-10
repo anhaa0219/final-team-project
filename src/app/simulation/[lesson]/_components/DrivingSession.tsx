@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useDrive } from '../_hooks/useDrive';
-import { recordPass, type PassResult } from '../_lib/actions';
+import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { scenarioCourse } from '../_lib/scenarioCourse';
 import { lessonScenario } from '../_lib/scenarios';
 import { drawSpeedLimit } from '../_lib/signFaces';
@@ -14,17 +14,17 @@ import { ResultPanel } from './ResultPanel';
 export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
   const scenario = useMemo(() => lessonScenario(lessonNumber), [lessonNumber]);
   const drawLimit = useMemo(() => drawSpeedLimit(scenario.speedLimit), [scenario.speedLimit]);
-  const [saveResult, setSaveResult] = useState<PassResult | null>(null);
+  const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
   const drive = useDrive(
     () => scenarioCourse(scenario),
     (timeMs) => {
-      recordPass({ lessonNumber, timeMs })
+      recordLevelPass({ levelNumber: lessonNumber, timeMs })
         .then(setSaveResult)
         .catch((error: unknown) => {
-          console.error('recordPass failed', error);
+          console.error('recordLevelPass failed', error);
           setSaveResult({
             saved: false,
-            nextLesson: null,
+            nextLevelId: null,
             message: 'Хадгалж чадсангүй. Дахин оролдоно уу.',
           });
         });

@@ -1,21 +1,31 @@
 import { auth } from '@clerk/nextjs/server';
 import { notFound, redirect } from 'next/navigation';
 import { GameFrame } from '@/components/game/GameFrame';
-import { isUnlocked, isValidLesson } from '@/lib/lessons';
+import { CHAPTERS, chapterLevels, isLevelUnlocked, levelById } from '@/lib/levels';
 import { getPassedLessons } from '@/lib/progress';
 import { DrivingSession } from '../_components/DrivingSession';
+import { LevelSession } from '../_components/LevelSession';
 
-/** Checks the lesson exists and is unlocked for this user, then starts the 3D drive. */
+/** Finds the level, checks it is unlocked for this user, then starts its 3D drive. */
 export async function LessonFeature({ params }: { params: Promise<{ lesson: string }> }) {
-  const lessonNumber = Number((await params).lesson);
-  if (!isValidLesson(lessonNumber)) notFound();
+  const level = levelById((await params).lesson);
+  if (!level) notFound();
   const { userId } = await auth();
   if (!userId) redirect('/');
   const passed = await getPassedLessons(userId);
-  if (!isUnlocked(lessonNumber, passed)) redirect('/simulation');
+  if (!isLevelUnlocked(level, passed)) redirect(`/simulation?chapter=${level.chapter}`);
   return (
     <GameFrame>
-      <DrivingSession lessonNumber={lessonNumber} />
+      {!level.sim ? (
+        <DrivingSession lessonNumber={level.number} />
+      ) : (
+        <LevelSession
+          sim={level.sim}
+          levelNumber={level.number}
+          chapterTitle={CHAPTERS[level.chapter]?.title ?? ''}
+          levelsInChapter={chapterLevels(level.chapter).length}
+        />
+      )}
     </GameFrame>
   );
 }

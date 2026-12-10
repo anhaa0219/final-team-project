@@ -2,6 +2,7 @@
 import type { SimLevel } from '@/lib/simLevels/types';
 import type { Course } from './course';
 import { pointAlong } from './map/route';
+import { limitAt } from './map/surface';
 import { judgeStep, START_RULES } from './judge';
 import { HALF_LENGTH } from './traffic/driver';
 import { lightFor } from './traffic/lights';
@@ -25,6 +26,7 @@ export function levelCourse(level: SimLevel): LevelCourse {
       rules = judged.state;
       return judged.verdict;
     },
+    limitKmh: (x, z) => limitAt(world.map, x, z),
     light: (time) => {
       const front = world.player.along + HALF_LENGTH.player;
       const next = world.player.path.crossings.find((c) => front < c.endM);
