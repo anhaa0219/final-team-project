@@ -1,0 +1,68 @@
+'use client';
+import { useFrame } from '@react-three/fiber';
+import { Suspense, useRef, type RefObject } from 'react';
+import type { Group, Mesh } from 'three';
+import { ConceptCar } from '@/components/scene/ConceptCar';
+import type { LevelCourse } from '../_lib/levelCourse';
+import type { Session } from '../_lib/session';
+
+const PAINTS = ['#ecf0f1', '#2c3e50', '#7f8c8d', '#2980b9', '#c0392b', '#16a085', '#8e44ad'];
+const LAMP_SPOTS = [
+  { side: 'left', x: -0.85, z: -2.1 },
+  { side: 'left', x: -0.85, z: 2.1 },
+  { side: 'right', x: 0.85, z: -2.1 },
+  { side: 'right', x: 0.85, z: 2.1 },
+] as const;
+
+type TrafficCarsProps = { count: number; sessionRef: RefObject<Session<LevelCourse>> };
+
+/** The level's other cars, moved every frame from the traffic simulation; signals blink. */
+export function TrafficCars({ count, sessionRef }: TrafficCarsProps) {
+  const cars = useRef<(Group | null)[]>([]);
+  const lamps = useRef<(Mesh | null)[]>([]);
+
+  useFrame(() => {
+    const { world } = sessionRef.current.course;
+    const blinkOn = Math.floor(world.time * 3) % 2 === 0;
+    world.agents.forEach((agent, i) => {
+      const car = cars.current[i];
+      if (!car) return;
+      car.visible = agent.active && !agent.done;
+      car.position.set(agent.x, 0, agent.z);
+      car.rotation.set(0, -agent.heading, 0);
+      LAMP_SPOTS.forEach((spot, l) => {
+        const lamp = lamps.current[i * LAMP_SPOTS.length + l];
+        if (lamp) lamp.visible = blinkOn && agent.signal === spot.side;
+      });
+    });
+  });
+
+  return (
+    <Suspense fallback={null}>
+      {Array.from({ length: count }, (_, i) => (
+        <group
+          key={i}
+          visible={false}
+          ref={(car: Group | null) => {
+            cars.current[i] = car;
+          }}
+        >
+          <ConceptCar paint={PAINTS[i % PAINTS.length]} />
+          {LAMP_SPOTS.map((spot, l) => (
+            <mesh
+              key={l}
+              position={[spot.x, 0.75, spot.z]}
+              visible={false}
+              ref={(lamp: Mesh | null) => {
+                lamps.current[i * LAMP_SPOTS.length + l] = lamp;
+              }}
+            >
+              <sphereGeometry args={[0.09, 8, 6]} />
+              <meshBasicMaterial color="#ffa21a" />
+            </mesh>
+          ))}
+        </group>
+      ))}
+    </Suspense>
+  );
+}

@@ -12,6 +12,7 @@ export type HudSnapshot = {
   reason: string;
   light: LightPhase;
   cabin: Cabin;
+  limitKmh: number | null; // where the car is (chapter levels); null = the lesson's fixed limit
 };
 
 export type HudStore = {
@@ -29,6 +30,7 @@ export const START_HUD: HudSnapshot = {
   reason: '',
   light: 'green',
   cabin: START_CABIN,
+  limitKmh: null,
 };
 
 export function createHudStore(): HudStore {
