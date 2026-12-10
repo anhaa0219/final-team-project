@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
 import { QuestionList } from '@/app/tests/[topic]/_features/QuestionList';
-import { TOPICS } from '@/app/tests/_lib/topics';
+import { TOPICS } from '@/lib/questions/topics';
 
 export const metadata: Metadata = {
   title: 'Сэдвийн асуултууд',

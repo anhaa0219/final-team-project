@@ -1,9 +1,9 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { SEAT } from '@/app/tests/play/_lib/cockpit';
-import { buildQuestionScene, type QuestionScene } from '@/app/tests/play/_lib/questionScene';
-import type { Phase, SceneQuestion } from '@/app/tests/_lib/types';
-import { buildWorld } from '@/app/tests/play/_lib/world';
+import { SEAT } from '@/lib/scene/cockpit';
+import { buildQuestionScene, type QuestionScene } from '@/lib/scene/questionScene';
+import type { Phase, SceneQuestion } from '@/lib/questions/types';
+import { buildWorld } from '@/lib/scene/world';
 
 export type Stage = {
   load: (question: SceneQuestion) => void;

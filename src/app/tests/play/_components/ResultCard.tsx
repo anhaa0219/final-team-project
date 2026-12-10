@@ -1,4 +1,4 @@
-import type { Question } from '@/app/tests/_lib/types';
+import type { Question } from '@/lib/questions/types';
 
 type ResultCardProps = {
   questions: Question[];

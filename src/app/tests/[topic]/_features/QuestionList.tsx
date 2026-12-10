@@ -5,8 +5,8 @@ import { CtaLink } from '@/components/game/CtaLink';
 import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { QuestionCard } from '@/app/tests/[topic]/_components/QuestionCard';
-import { TOPICS, questionsForTopic } from '@/app/tests/_lib/topics';
-import { hasScene } from '@/app/tests/_lib/types';
+import { TOPICS, questionsForTopic } from '@/lib/questions/topics';
+import { hasScene } from '@/lib/questions/types';
 
 type QuestionListProps = { params: Promise<{ topic: string }> };
 

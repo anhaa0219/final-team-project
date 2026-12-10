@@ -1,5 +1,5 @@
 import type { Ref } from 'react';
-import type { Question } from '@/app/tests/_lib/types';
+import type { Question } from '@/lib/questions/types';
 import { PANEL } from '@/lib/ui';
 
 type QuestionPanelProps = {
