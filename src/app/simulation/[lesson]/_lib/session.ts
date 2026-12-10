@@ -1,6 +1,7 @@
-// One driving attempt: fixed-step physics + rule checks. No React here so it can be reasoned about alone.
-import { START_MEMO, checkRules, type RuleMemo } from './rules';
-import { START_X, type Scenario } from './scenarios';
+// One driving attempt on a course: fixed-step physics + the course's rule checks.
+// No React here so it can be reasoned about alone.
+import { followCabin, START_CABIN, type Cabin } from './cabin';
+import { DRIVING, type Course, type Verdict } from './course';
 import {
   createVehicle,
   selectDirection,
@@ -12,21 +13,24 @@ import {
 const STEP = 1 / 120;
 const MAX_FRAME = 0.1; // never simulate more than 100 ms per frame (tab switch, slow device)
 
-export type Session = {
-  scenario: Scenario;
+export type Session<C extends Course = Course> = {
+  course: C;
   car: VehicleState;
-  memo: RuleMemo;
+  cabin: Cabin;
+  verdict: Verdict;
   time: number;
   running: boolean;
   leftover: number;
   throttle: number; // last pedal position, for engine sound
 };
 
-export function createSession(scenario: Scenario): Session {
+export function createSession<C extends Course>(course: C): Session<C> {
+  const { x, z, heading } = course.start;
   return {
-    scenario,
-    car: createVehicle(START_X, 0, 0),
-    memo: START_MEMO,
+    course,
+    car: createVehicle(x, z, heading),
+    cabin: START_CABIN,
+    verdict: DRIVING,
     time: 0,
     running: false,
     leftover: 0,
@@ -37,17 +41,18 @@ export function createSession(scenario: Scenario): Session {
 /** Advances the session in place. Returns true if the lesson status changed this frame. */
 export function advanceSession(session: Session, input: DriveInput, frameSeconds: number): boolean {
   session.throttle = input.throttle;
-  if (!session.running || session.memo.status !== 'driving') return false;
+  if (!session.running || session.verdict.status !== 'driving') return false;
   session.leftover += Math.min(frameSeconds, MAX_FRAME);
-  const before = session.memo.status;
+  const before = session.verdict.status;
   while (session.leftover >= STEP) {
     session.leftover -= STEP;
     session.car = stepVehicle(session.car, input, STEP);
     session.time += STEP;
-    session.memo = checkRules(session.scenario, session.car, session.memo, session.time, STEP);
-    if (session.memo.status !== 'driving') break;
+    session.cabin = followCabin(session.cabin, session.car.heading);
+    session.verdict = session.course.step(session.car, session.cabin, session.time, STEP);
+    if (session.verdict.status !== 'driving') break;
   }
-  return session.memo.status !== before;
+  return session.verdict.status !== before;
 }
 
 export function shiftDirection(session: Session, reverse: boolean): void {

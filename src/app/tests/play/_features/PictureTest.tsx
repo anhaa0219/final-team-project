@@ -15,9 +15,10 @@ type PictureTestProps = {
   questions: Question[];
   startIndex: number;
   back: { href: string; label: string };
+  simHref: string | null;
 };
 
-export function PictureTest({ title, questions, startIndex, back }: PictureTestProps) {
+export function PictureTest({ title, questions, startIndex, back, simHref }: PictureTestProps) {
   const { canvasRef, secondsLeft, question, index, total, picked, results, isOver, ...actions } =
     usePictureTest(questions, startIndex);
   const isScene = hasScene(question);
@@ -58,7 +59,14 @@ export function PictureTest({ title, questions, startIndex, back }: PictureTestP
           <TestFooter backHref={back.href} backLabel={back.label} onClose={actions.finish} />
         </div>
       </main>
-      {isOver && <ResultCard questions={questions} results={results} onRestart={actions.restart} />}
+      {isOver && (
+        <ResultCard
+          questions={questions}
+          results={results}
+          onRestart={actions.restart}
+          simHref={simHref}
+        />
+      )}
     </div>
   );
 }
