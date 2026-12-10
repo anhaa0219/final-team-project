@@ -1,5 +1,5 @@
 // Small helpers to lay out level maps.
-import type { CrossTile, RoadTile, Tile } from './types';
+import type { CrossTile, RoadTile, Tile, TileSign } from './types';
 
 /** Road tiles running north at column 0, one per row. */
 export function column(rows: number[], extra: Partial<RoadTile> = {}): RoadTile[] {
@@ -25,6 +25,30 @@ export function plus(
       lanes,
     })),
   ];
+}
+
+/** A T junction: `plus` without the arm towards `missing` ('n' ends the player's road there). */
+export function tee(
+  row: number,
+  cross: Omit<CrossTile, 'kind' | 'at'>,
+  missing: 'n' | 'e' | 'w',
+  options: { arm?: number; lanes?: 1 | 2 } = {},
+): Tile[] {
+  const keep = (tile: Tile) => {
+    const [col, r] = tile.at;
+    if (missing === 'n') return !(col === 0 && r > row);
+    return missing === 'e' ? !(col > 0) : !(col < 0);
+  };
+  return plus(row, cross, options).filter(keep);
+}
+
+/** Puts signs on the tile at `cell`. */
+export function signAt(tiles: Tile[], [col, row]: [number, number], signs: TileSign[]): Tile[] {
+  return tiles.map((tile) =>
+    tile.at[0] === col && tile.at[1] === row
+      ? { ...tile, signs: [...(tile.signs ?? []), ...signs] }
+      : tile,
+  );
 }
 
 /** Sets extra fields on the tiles of the given rows (column 0). */

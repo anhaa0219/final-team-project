@@ -123,4 +123,26 @@ export const CHAPTER_7: SimLevel[] = [
     flaw: 'followsLight',
     flawReason: FLAW_REASON,
   },
+  {
+    ...BASE,
+    rules: [...BASE.rules],
+    id: '7.5',
+    position: 5,
+    title: 'Нуруу талаас',
+    task: 'Цагдаа тан руу нуруугаа харуулж, гараа хоёр тийш тэлж байна: зогсох шугамын өмнө зогс. Тэр хажуу талаа харуулахад шулуун яв.',
+    law: {
+      clause: null,
+      text: 'Зохицуулагчийн нуруу талаас ирж буй тээврийн хэрэгсэл түүний гар ямар байрлалтай байсан ч зогсоно.',
+    },
+    tiles: plus(2, {
+      control: 'officer',
+      officer: [
+        { pose: 'sides', facing: 'n', untilPlayerM: NEAR_M },
+        { pose: 'sides', facing: 'n', seconds: 6 },
+        { pose: 'sides', facing: 'w' },
+      ],
+    }),
+    player: { at: [0, 0], dir: 'n' },
+    flawReason: FLAW_REASON,
+  },
 ];

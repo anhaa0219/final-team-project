@@ -89,7 +89,8 @@ export type GhostFlaw =
   | 'noSignal'
   | 'oncomingLane'
   | 'ignoreOfficer' // drives as if the officer were not there (and ignores lights)
-  | 'followsLight'; // obeys the light instead of the officer
+  | 'followsLight' // obeys the light instead of the officer
+  | 'wrongTurn'; // at the first junction: straight → right, left ↔ right
 
 export type SimLevel = {
   id: string; // '14.2'

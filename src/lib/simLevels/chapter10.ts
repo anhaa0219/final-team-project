@@ -79,4 +79,27 @@ export const CHAPTER_10: SimLevel[] = [
     flaw: 'wrongLane',
     flawReason: 'Эргэх эгнээнээс эргэсэнгүй.',
   },
+  {
+    ...BASE,
+    id: '10.5',
+    position: 5,
+    title: 'Өргөн гудамжинд баруун талаар',
+    task: 'Чиглэл бүрдээ хоёр эгнээтэй өргөн гудамж. Өөрийн чиглэлийн эгнээгээр яв: эсрэгээс хоёр эгнээгээр машин ирнэ.',
+    law: {
+      clause: null,
+      text: 'Олон эгнээтэй хоёр урсгалтай замд эсрэг урсгалын зориулалттай зорчих хэсэгт гарахыг хориглоно.',
+    },
+    tiles: column([0, 1, 2, 3, 4, 5, 6], { lanes: 2 }),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [0, 1, 0, 1].map((lane, i) => ({
+      id: `oncoming${i}`,
+      kind: 'car' as const,
+      route: { at: [0, 6] as [number, number], dir: 's' as const, lane },
+      speedKmh: 55,
+      delayS: i * 3,
+    })),
+    rules: [],
+    flaw: 'oncomingLane',
+    flawReason: 'Эсрэг урсгалын эгнээнд орлоо.',
+  },
 ];

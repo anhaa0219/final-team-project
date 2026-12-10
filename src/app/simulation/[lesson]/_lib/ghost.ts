@@ -1,6 +1,6 @@
 // A test driver for levels: drives the route with the traffic code, either carefully (it must
 // pass) or with the one mistake the level is about (it must fail for that reason).
-import type { GhostFlaw, SimLevel } from '@/lib/simLevels/types';
+import type { GhostFlaw, RouteDef, SimLevel, Turn } from '@/lib/simLevels/types';
 import { pressCabin, START_CABIN, type Cabin } from './cabin';
 import { DRIVING, type Verdict } from './course';
 import { levelCourse } from './levelCourse';
@@ -34,17 +34,40 @@ function styleFor(level: SimLevel, flaw?: GhostFlaw): DriverStyle {
 }
 
 /** Presses Q/E so the cabin shows what the ghost means to do. */
-function signalFor(cabin: Cabin, ghost: Agent, flaw: GhostFlaw | undefined, time: number): Cabin {
-  const wanted = flaw === 'noSignal' ? null : ghost.signal;
+function signalFor(
+  cabin: Cabin,
+  ghost: Agent,
+  flaw: GhostFlaw | undefined,
+  time: number,
+  planned: Turn | undefined,
+): Cabin {
+  // A wrong-turn ghost signals the way it was told to go, then turns the other way.
+  const plannedSignal = planned === 'left' || planned === 'right' ? planned : null;
+  const wanted =
+    flaw === 'noSignal'
+      ? null
+      : flaw === 'wrongTurn' && ghost.signal
+        ? plannedSignal
+        : ghost.signal;
   if (cabin.signal === wanted) return cabin;
   const side = wanted ?? cabin.signal;
   return pressCabin(cabin, side === 'left' ? 'signalLeft' : 'signalRight', time, ghost.heading);
 }
 
+const WRONG_TURN: Record<Turn, Turn> = { straight: 'right', left: 'right', right: 'left' };
+
+function routeFor(level: SimLevel, flaw?: GhostFlaw): RouteDef {
+  const { player } = level;
+  if (flaw === 'wrongLane') return { ...player, laneChange: undefined };
+  if (flaw !== 'wrongTurn' || !player.turns?.length) return player;
+  const [first, ...rest] = player.turns;
+  return { ...player, turns: [WRONG_TURN[first], ...rest] };
+}
+
 export function ghostDrive(level: SimLevel, flaw?: GhostFlaw): Verdict {
   const course = levelCourse(level);
   const { world } = course;
-  const route = flaw === 'wrongLane' ? { ...level.player, laneChange: undefined } : level.player;
+  const route = routeFor(level, flaw);
   const ghost = createAgent(world.map, {
     id: 'ghost',
     kind: 'player',
@@ -60,7 +83,7 @@ export function ghostDrive(level: SimLevel, flaw?: GhostFlaw): Verdict {
   let verdict = DRIVING;
   for (let t = 0; t < MAX_SECONDS && verdict.status === 'driving'; t += STEP) {
     driveAgent(world, ghost, world.agents, STEP);
-    cabin = signalFor(cabin, ghost, flaw, world.time);
+    cabin = signalFor(cabin, ghost, flaw, world.time, level.player.turns?.[0]);
     const right = { x: Math.cos(ghost.heading), z: Math.sin(ghost.heading) };
     const car = createVehicle(
       ghost.x + right.x * lateral,

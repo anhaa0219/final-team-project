@@ -80,4 +80,23 @@ export const CHAPTER_15: SimLevel[] = [
     walkers: [{ id: 'walker', crosswalk: 0, fromSide: 'left', triggerM: 62 }],
     flawReason: FLAW_REASON,
   },
+  {
+    ...BASE,
+    rules: [...BASE.rules],
+    id: '15.5',
+    position: 5,
+    title: 'Хоёр талаас',
+    task: 'Хоёр эгнээтэй зам, гарцаар хоёр талаас хүмүүс гарч байна. Хүн бүр таны замаас гарсны дараа яв.',
+    law: {
+      clause: null,
+      text: 'Гарцаар хоёр талаас явган зорчигч гарч байвал бүгд таны явах хэсгийг чөлөөлөх хүртэл зам тавина.',
+    },
+    tiles: withRows(column([0, 1, 2, 3, 4, 5], { lanes: 2 }), [3], { crosswalk: true }),
+    player: { at: [0, 0], dir: 'n' },
+    walkers: [
+      { id: 'left', crosswalk: 0, fromSide: 'left', triggerM: 45 },
+      { id: 'right', crosswalk: 0, fromSide: 'right', triggerM: 38 },
+    ],
+    flawReason: FLAW_REASON,
+  },
 ];

@@ -1,5 +1,5 @@
-// Бүлэг 14 — Уулзвар нэвтрэх. (14.4 тойрог — 2-р үе шатанд, тойргийн замын хэсэгтэй хамт.)
-import { plus } from './tiles';
+// Бүлэг 14 — Уулзвар нэвтрэх.
+import { plus, tee } from './tiles';
 import type { SimLevel } from './types';
 
 const BASE = { chapter: 14, limitKmh: 60 } as const;
@@ -94,6 +94,65 @@ export const CHAPTER_14: SimLevel[] = [
       },
     ],
     rules: ['yieldVehicle', 'redLight', 'signal'],
+    flaw: 'noYield',
+    flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
+  },
+  {
+    ...BASE,
+    id: '14.4',
+    position: 4,
+    title: 'Т уулзвар',
+    task: 'Зам Т уулзвараар төгсөнө. Тэнцүү замын уулзвар: зүүн дохио (Q) асааж, баруун талаас ирж буй машиныг өнгөрөөгөөд зүүн тийш эргэ.',
+    law: {
+      clause: null,
+      text: 'Т хэлбэрийн тэнцүү замын уулзварт ч баруун гарын дүрэм үйлчилнэ: баруун талаас ойртож буй тээврийн хэрэгсэлд зам тавина.',
+    },
+    tiles: tee(2, { control: 'none' }, 'n'),
+    player: { at: [0, 0], dir: 'n', turns: ['left'] },
+    traffic: [
+      {
+        id: 'right',
+        kind: 'car',
+        route: { at: [2, 2], dir: 'w' },
+        speedKmh: 40,
+        startAtPlayerM: 18,
+      },
+    ],
+    rules: ['yieldVehicle', 'signal'],
+    flaw: 'noYield',
+    flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
+  },
+  {
+    ...BASE,
+    id: '14.5',
+    position: 5,
+    title: 'Гол замаас зүүн эргэх',
+    task: 'Та гол замаар явж байна. Зүүн тийш эргэхдээ (Q) гол замаар эсрэгээс ирж буй машинд зам тавь.',
+    law: {
+      clause: null,
+      text: 'Гол замаар явж байгаа ч зүүн тийш эргэхдээ эсрэг чиглэлээс гол замаар шулуун явж буйд зам тавина.',
+    },
+    tiles: plus(2, {
+      control: 'main',
+      mainAxis: 'ns',
+      signs: [
+        { type: 'mainRoad', dir: 'n' },
+        { type: 'mainRoad', dir: 's' },
+        { type: 'giveWay', dir: 'e' },
+        { type: 'giveWay', dir: 'w' },
+      ],
+    }),
+    player: { at: [0, 0], dir: 'n', turns: ['left'] },
+    traffic: [
+      {
+        id: 'oncoming',
+        kind: 'car',
+        route: { at: [0, 4], dir: 's' },
+        speedKmh: 45,
+        startAtPlayerM: 25,
+      },
+    ],
+    rules: ['yieldVehicle', 'signal'],
     flaw: 'noYield',
     flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
   },
