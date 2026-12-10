@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import type { SimLevel, Tile } from '@/lib/simLevels/types';
 import { pointAlong, routePath } from '../map/route';
-import { lightFor } from './lights';
+import { lightFor, lightRemaining } from './lights';
 import { yieldsTo } from './priority';
 import { createWorld, stepWorld, type PlayerPose, type World } from './world';
 
@@ -173,5 +173,16 @@ describe('walkers', () => {
     run(world, 8, parked(world, zebraAlong - 35));
     expect(walker.done).toBe(true);
     expect(walker.x).toBeLessThan(-3.5);
+  });
+});
+
+describe('lightRemaining', () => {
+  const def = { greenS: 25, offsetS: 0 };
+  it('counts whole seconds down to the next colour, never 0', () => {
+    expect(lightRemaining(def, 'n', 0)).toBe(25);
+    expect(lightRemaining(def, 'n', 24.2)).toBe(1);
+    expect(lightRemaining(def, 'n', 25)).toBe(3);
+    expect(lightRemaining(def, 'e', 0)).toBe(29);
+    expect(lightRemaining(def, 'n', 27.99)).toBe(1); // end of yellow
   });
 });

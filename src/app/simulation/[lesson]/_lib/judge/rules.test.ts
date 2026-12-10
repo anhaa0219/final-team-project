@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { SimLevel, Tile } from '@/lib/simLevels/types';
+import type { OfficerPhase, SimLevel, Tile } from '@/lib/simLevels/types';
 import { pressCabin, START_CABIN, type Cabin } from '../cabin';
 import type { Verdict } from '../course';
 import { levelCourse } from '../levelCourse';
@@ -224,5 +224,53 @@ describe('level course', () => {
     for (let i = 0; i < 300; i++) first.step(car, START_CABIN, i * STEP, STEP);
     expect(first.world.time).toBeGreaterThan(4);
     expect(second.world.time).toBe(0);
+  });
+});
+
+describe('traffic officer', () => {
+  const at = (officer: OfficerPhase[], extra: Partial<SimLevel> = {}) =>
+    level({ tiles: plus({ control: 'officer', officer }), rules: ['officerSignal'], ...extra });
+  const stopM = levelCourse(at([{ pose: 'up', facing: 's' }])).world.player.path.crossings[0].stopM;
+  const reason = 'Зохицуулагчийн дохиог зөрчлөө.';
+
+  it('fails for passing his chest while his right arm is forward', () => {
+    expect(drive(at([{ pose: 'forward', facing: 's' }]), { speed: steady(30) }).reason).toBe(
+      reason,
+    );
+  });
+
+  it('passes from his side while his arms are out', () => {
+    expect(drive(at([{ pose: 'sides', facing: 'e' }]), { speed: steady(30) }).status).toBe(
+      'passed',
+    );
+  });
+
+  it('beats a red light', () => {
+    const lvl = at([{ pose: 'sides', facing: 'e' }], {
+      light: { greenS: 10, offsetS: 13 },
+      rules: ['redLight', 'officerSignal'],
+    });
+    expect(drive(lvl, { speed: steady(30) }).status).toBe('passed');
+  });
+
+  it('does not judge a signal that changes after the car passed the line', () => {
+    const phases: OfficerPhase[] = [
+      { pose: 'sides', facing: 'e', untilPlayerM: stopM + 3 },
+      { pose: 'forward', facing: 's' },
+    ];
+    expect(drive(at(phases), { speed: steady(30) }).status).toBe('passed');
+  });
+
+  it('lets a car that cannot stop go on through a raised arm, but not one that can', () => {
+    const late: OfficerPhase[] = [
+      { pose: 'sides', facing: 'e', untilPlayerM: stopM - 1 },
+      { pose: 'up', facing: 'e' },
+    ];
+    expect(drive(at(late), { speed: steady(30) }).status).toBe('passed');
+    const early: OfficerPhase[] = [
+      { pose: 'sides', facing: 'e', untilPlayerM: stopM - 30 },
+      { pose: 'up', facing: 'e' },
+    ];
+    expect(drive(at(early), { speed: steady(30) }).reason).toBe(reason);
   });
 });

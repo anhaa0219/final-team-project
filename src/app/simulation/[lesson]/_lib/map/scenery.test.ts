@@ -1,13 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import { plus, withRows, column } from '@/lib/simLevels/tiles';
 import { CHAPTER_14 } from '@/lib/simLevels/chapter14';
+import { CHAPTER_15 } from '@/lib/simLevels/chapter15';
 import { laneArrows } from './arrows';
-import { cityBlocks } from './blocks';
 import { buildMap } from './buildMap';
+import { cityLots, streetLamps, streetTrees } from './cityLots';
 import { DIR_HEADING } from './geometry';
 import { kerbSegments } from './kerbs';
 import { markingRects, yieldTeeth } from './markings';
 import { routePath } from './route';
+import { lightPosts, signSpots, walkerPosts } from './props';
 import { onAsphalt } from './surface';
 
 const junction = buildMap(plus(2, { control: 'light', crosswalks: true }), 60);
@@ -36,28 +38,74 @@ describe('markingRects', () => {
   });
 });
 
-describe('cityBlocks', () => {
-  it('never stands on the road or the pavement', () => {
-    for (const map of [junction, avenue]) {
-      for (const block of cityBlocks(map, 7)) {
-        for (const [dx, dz] of [
-          [-1, -1],
-          [1, -1],
-          [-1, 1],
-          [1, 1],
-          [0, 0],
-        ]) {
-          expect(
-            onAsphalt(map, block.x + (dx * block.width) / 2, block.z + (dz * block.depth) / 2, 4),
-          ).toBe(false);
+describe('city around the level', () => {
+  const maps = [junction, avenue, buildMap(CHAPTER_14[1].tiles, 60)];
+  const ring = (lot: { p: number[] }) =>
+    Array.from({ length: lot.p.length / 2 }, (_, i) => ({
+      x: lot.p[i * 2] / 10,
+      z: -lot.p[i * 2 + 1] / 10,
+    }));
+  const box = (lot: { p: number[] }) => {
+    const points = ring(lot);
+    const xs = points.map((p) => p.x);
+    const zs = points.map((p) => p.z);
+    return {
+      minX: Math.min(...xs),
+      maxX: Math.max(...xs),
+      minZ: Math.min(...zs),
+      maxZ: Math.max(...zs),
+    };
+  };
+  const gap = (p: { x: number; z: number }, r: ReturnType<typeof box>) =>
+    Math.hypot(Math.max(r.minX - p.x, 0, p.x - r.maxX), Math.max(r.minZ - p.z, 0, p.z - r.maxZ));
+
+  it('keeps buildings off the road and the pavement', () => {
+    for (const map of maps) {
+      for (const lot of cityLots(map, 7)) {
+        const r = box(lot);
+        for (const p of [...ring(lot), { x: (r.minX + r.maxX) / 2, z: (r.minZ + r.maxZ) / 2 }]) {
+          expect(onAsphalt(map, p.x, p.z, 4)).toBe(false);
         }
       }
     }
   });
 
+  it('never stands on a sign, a light post or a crosswalk', () => {
+    for (const map of maps) {
+      const posts = [...signSpots(map), ...lightPosts(map), ...walkerPosts(map)];
+      const lots = cityLots(map, 7).map(box);
+      const spots = [...streetTrees(map, 7), ...streetLamps(map)];
+      for (const post of posts) {
+        for (const lot of lots) expect(gap(post, lot)).toBeGreaterThanOrEqual(2);
+        for (const spot of spots)
+          expect(Math.hypot(spot.x - post.x, spot.z - post.z)).toBeGreaterThanOrEqual(2);
+      }
+      for (const zebra of map.crosswalks) {
+        for (const spot of spots) {
+          const along =
+            zebra.axis === 'ew' ? Math.abs(spot.x - zebra.x) : Math.abs(spot.z - zebra.z);
+          const across =
+            zebra.axis === 'ew' ? Math.abs(spot.z - zebra.z) : Math.abs(spot.x - zebra.x);
+          expect(along > zebra.halfLength + 3 || across > zebra.depth / 2 + 3).toBe(true);
+        }
+      }
+    }
+  });
+
+  it('lines the pavement with trees and lamps', () => {
+    for (const map of maps) {
+      for (const spot of [...streetTrees(map, 7), ...streetLamps(map)]) {
+        expect(onAsphalt(map, spot.x, spot.z, 1.5)).toBe(false);
+        expect(onAsphalt(map, spot.x, spot.z, 4)).toBe(true);
+      }
+    }
+    expect(streetTrees(junction, 7).length).toBeGreaterThan(4);
+    expect(streetLamps(junction).length).toBeGreaterThan(4);
+  });
+
   it('is the same city for the same seed', () => {
-    expect(cityBlocks(junction, 3)).toEqual(cityBlocks(junction, 3));
-    expect(cityBlocks(junction, 3).length).toBeGreaterThan(10);
+    expect(cityLots(junction, 3)).toEqual(cityLots(junction, 3));
+    expect(cityLots(junction, 3).length).toBeGreaterThan(10);
   });
 });
 
@@ -120,3 +168,44 @@ function distanceToSegment(
   const t = Math.max(0, Math.min(1, ((p.x - s.x1) * dx + (p.z - s.z1) * dz) / (dx * dx + dz * dz)));
   return Math.hypot(p.x - (s.x1 + t * dx), p.z - (s.z1 + t * dz));
 }
+
+describe('light and walker posts', () => {
+  it('puts a near and a far post on the pavement for every approach', () => {
+    const posts = lightPosts(buildMap(plus(2, { control: 'light' }), 60));
+    expect(posts).toHaveLength(8);
+    expect(posts.filter((p) => p.near)).toHaveLength(4);
+    for (const post of posts) expect(onAsphalt(junction, post.x, post.z, 0)).toBe(false);
+  });
+
+  it('puts a pedestrian light at both ends of every junction crosswalk', () => {
+    const posts = walkerPosts(junction);
+    expect(posts).toHaveLength(8);
+    for (const post of posts) expect(onAsphalt(junction, post.x, post.z, 0)).toBe(false);
+  });
+});
+
+describe('signSpots', () => {
+  it('puts a crosswalk sign before both sides of a crosswalk', () => {
+    const map = buildMap(CHAPTER_15[0].tiles, 60);
+    const zebraSigns = signSpots(map).filter((s) => s.type === 'crosswalk');
+    expect(zebraSigns).toHaveLength(2);
+    expect(zebraSigns.map((s) => s.face).sort()).toEqual(['north', 'south']);
+    for (const sign of zebraSigns) expect(onAsphalt(map, sign.x, sign.z, 0)).toBe(false);
+  });
+
+  it('stands on the right of the traffic that reads it', () => {
+    const map = buildMap(CHAPTER_14[1].tiles, 60);
+    const giveWay = signSpots(map).find((s) => s.type === 'giveWay' && s.face === 'south');
+    expect(giveWay?.x).toBeGreaterThan(0);
+  });
+
+  it('keeps clear of the light posts', () => {
+    const map = buildMap(plus(2, { control: 'light', crosswalks: true }), 60);
+    const posts = lightPosts(map);
+    for (const sign of signSpots(map)) {
+      for (const post of posts)
+        expect(Math.hypot(sign.x - post.x, sign.z - post.z)).toBeGreaterThan(1.5);
+    }
+    expect(signSpots(map).length).toBeGreaterThan(0);
+  });
+});
