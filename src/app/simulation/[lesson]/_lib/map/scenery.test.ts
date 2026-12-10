@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { plus, withRows, column } from '@/lib/simLevels/tiles';
 import { CHAPTER_14 } from '@/lib/simLevels/chapter14';
+import { CHAPTER_15 } from '@/lib/simLevels/chapter15';
 import { laneArrows } from './arrows';
 import { cityBlocks } from './blocks';
 import { buildMap } from './buildMap';
@@ -8,7 +9,7 @@ import { DIR_HEADING } from './geometry';
 import { kerbSegments } from './kerbs';
 import { markingRects, yieldTeeth } from './markings';
 import { routePath } from './route';
-import { lightPosts, walkerPosts } from './props';
+import { lightPosts, signSpots, walkerPosts } from './props';
 import { onAsphalt } from './surface';
 
 const junction = buildMap(plus(2, { control: 'light', crosswalks: true }), 60);
@@ -134,5 +135,31 @@ describe('light and walker posts', () => {
     const posts = walkerPosts(junction);
     expect(posts).toHaveLength(8);
     for (const post of posts) expect(onAsphalt(junction, post.x, post.z, 0)).toBe(false);
+  });
+});
+
+describe('signSpots', () => {
+  it('puts a crosswalk sign before both sides of a crosswalk', () => {
+    const map = buildMap(CHAPTER_15[0].tiles, 60);
+    const zebraSigns = signSpots(map).filter((s) => s.type === 'crosswalk');
+    expect(zebraSigns).toHaveLength(2);
+    expect(zebraSigns.map((s) => s.face).sort()).toEqual(['north', 'south']);
+    for (const sign of zebraSigns) expect(onAsphalt(map, sign.x, sign.z, 0)).toBe(false);
+  });
+
+  it('stands on the right of the traffic that reads it', () => {
+    const map = buildMap(CHAPTER_14[1].tiles, 60);
+    const giveWay = signSpots(map).find((s) => s.type === 'giveWay' && s.face === 'south');
+    expect(giveWay?.x).toBeGreaterThan(0);
+  });
+
+  it('keeps clear of the light posts', () => {
+    const map = buildMap(plus(2, { control: 'light', crosswalks: true }), 60);
+    const posts = lightPosts(map);
+    for (const sign of signSpots(map)) {
+      for (const post of posts)
+        expect(Math.hypot(sign.x - post.x, sign.z - post.z)).toBeGreaterThan(1.5);
+    }
+    expect(signSpots(map).length).toBeGreaterThan(0);
   });
 });
