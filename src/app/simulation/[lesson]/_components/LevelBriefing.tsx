@@ -1,12 +1,12 @@
 import { ArrowCircle } from '@/components/game/ArrowCircle';
-import type { Level } from '@/lib/levels';
+import type { SimLevel } from '@/lib/simLevels/types';
 import { GRADIENT_TEXT, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { RouteSketch as Sketch } from '../_lib/routeSketch';
 import { ControlsHint } from './ControlsHint';
 import { RouteSketch } from './RouteSketch';
 
 type LevelBriefingProps = {
-  level: Level;
+  sim: SimLevel;
   chapterTitle: string;
   levelsInChapter: number;
   sketch: Sketch;
@@ -15,19 +15,17 @@ type LevelBriefingProps = {
 
 /** Before a chapter level: chapter and position, the task, a sketch of the route, the keys. */
 export function LevelBriefing({
-  level,
+  sim,
   chapterTitle,
   levelsInChapter,
   sketch,
   onStart,
 }: LevelBriefingProps) {
-  const sim = level.sim;
-  if (!sim) return null;
   return (
     <div className="absolute inset-0 flex items-center bg-black/30 px-16 text-white">
       <div className={`${PANEL} max-w-2xl space-y-6 p-10`}>
         <p className="text-sm uppercase tracking-[0.3em] text-brand">
-          {chapterTitle} · {level.position}/{levelsInChapter}
+          {chapterTitle} · {sim.position}/{levelsInChapter}
         </p>
         <h1 className={`font-display text-5xl font-black ${GRADIENT_TEXT}`}>{sim.title}</h1>
         <div className="flex items-start gap-6">
