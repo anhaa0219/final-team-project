@@ -16,11 +16,12 @@ export async function LessonFeature({ params }: { params: Promise<{ lesson: stri
   if (!isLevelUnlocked(level, passed)) redirect(`/simulation?chapter=${level.chapter}`);
   return (
     <GameFrame>
-      {level.kind === 'intro' ? (
+      {!level.sim ? (
         <DrivingSession lessonNumber={level.number} />
       ) : (
         <LevelSession
-          levelId={level.id}
+          sim={level.sim}
+          levelNumber={level.number}
           chapterTitle={CHAPTERS[level.chapter]?.title ?? ''}
           levelsInChapter={chapterLevels(level.chapter).length}
         />

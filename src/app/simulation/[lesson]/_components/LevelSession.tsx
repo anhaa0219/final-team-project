@@ -1,6 +1,6 @@
 'use client';
 import { useMemo, useState } from 'react';
-import { levelById } from '@/lib/levels';
+import type { SimLevel } from '@/lib/simLevels/types';
 import { useDrive } from '../_hooks/useDrive';
 import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { levelCourse } from '../_lib/levelCourse';
@@ -12,7 +12,12 @@ import { LevelBriefing } from './LevelBriefing';
 import { LevelResult } from './LevelResult';
 import { LevelScene } from './LevelScene';
 
-type LevelSessionProps = { levelId: string; chapterTitle: string; levelsInChapter: number };
+type LevelSessionProps = {
+  sim: SimLevel;
+  levelNumber: number;
+  chapterTitle: string;
+  levelsInChapter: number;
+};
 
 const SAVE_FAILED: LevelPassResult = {
   saved: false,
@@ -21,17 +26,19 @@ const SAVE_FAILED: LevelPassResult = {
 };
 
 /** One chapter level: briefing, the 3D drive judged by the level's rules, then the result. */
-export function LevelSession({ levelId, chapterTitle, levelsInChapter }: LevelSessionProps) {
-  const level = useMemo(() => levelById(levelId), [levelId]);
-  const sim = level?.sim;
-  if (!level || !sim) throw new Error(`Unknown drive level ${levelId}`);
+export function LevelSession({
+  sim,
+  levelNumber,
+  chapterTitle,
+  levelsInChapter,
+}: LevelSessionProps) {
   const sketch = useMemo(() => routeSketch(sim), [sim]);
   const map = useMemo(() => buildMap(sim.tiles, sim.limitKmh), [sim]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
   const drive = useDrive(
     () => levelCourse(sim),
     (timeMs) => {
-      recordLevelPass({ levelNumber: level.number, timeMs })
+      recordLevelPass({ levelNumber, timeMs })
         .then(setSaveResult)
         .catch((error: unknown) => {
           console.error('recordLevelPass failed', error);
@@ -50,7 +57,7 @@ export function LevelSession({ levelId, chapterTitle, levelsInChapter }: LevelSe
       <DriveCanvas>
         <LevelScene
           map={map}
-          seed={level.number}
+          seed={levelNumber}
           trafficCount={sim.traffic?.length ?? 0}
           walkerCount={sim.walkers?.length ?? 0}
           sessionRef={drive.sessionRef}
@@ -62,7 +69,7 @@ export function LevelSession({ levelId, chapterTitle, levelsInChapter }: LevelSe
       {!drive.isBriefing && drive.status === 'driving' && <Hud hud={drive.hud} />}
       {drive.isBriefing && (
         <LevelBriefing
-          level={level}
+          sim={sim}
           chapterTitle={chapterTitle}
           levelsInChapter={levelsInChapter}
           sketch={sketch}

@@ -5,7 +5,7 @@ import { GameNav } from '@/components/game/GameNav';
 import { GRADIENT_TEXT } from '@/lib/ui';
 import { LevelMapFeature } from './_features/LevelMapFeature';
 
-export default function SimulationPage() {
+export default function SimulationPage({ searchParams }: PageProps<'/simulation'>) {
   return (
     <GameFrame>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,196,0,0.12),transparent_60%)]" />
@@ -16,7 +16,7 @@ export default function SimulationPage() {
             Хичээлээ <span className={GRADIENT_TEXT}>сонго</span>
           </h1>
           <Suspense fallback={<p className="text-white/40">Ачаалж байна…</p>}>
-            <LevelMapFeature />
+            <LevelMapFeature searchParams={searchParams} />
           </Suspense>
         </div>
       </div>

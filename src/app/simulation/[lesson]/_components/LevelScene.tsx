@@ -6,13 +6,14 @@ import type { HudStore } from '../_lib/hudStore';
 import type { LevelCourse } from '../_lib/levelCourse';
 import type { RoadMap } from '../_lib/map/buildMap';
 import type { Session } from '../_lib/session';
-import { CityBlocks } from './CityBlocks';
 import { CitySky } from './CitySky';
 import { JunctionLights } from './JunctionLights';
+import { LevelCity } from './LevelCity';
 import { MapGround } from './MapGround';
 import { MapMarkings } from './MapMarkings';
 import { MapSigns } from './MapSigns';
 import { PlayerCar } from './PlayerCar';
+import { RoadPaint } from './RoadPaint';
 import { TrafficCars } from './TrafficCars';
 import { Walkers } from './Walkers';
 
@@ -45,9 +46,12 @@ export function LevelScene({
       <PlayerCar sessionRef={sessionRef} input={input} hud={hud} view={view} />
       <MapGround map={map} />
       <MapMarkings map={map} />
+      <RoadPaint map={map} />
       <MapSigns map={map} />
       <JunctionLights map={map} sessionRef={sessionRef} />
-      <CityBlocks map={map} seed={seed} />
+      <Suspense fallback={null}>
+        <LevelCity map={map} seed={seed} />
+      </Suspense>
       <Suspense fallback={null}>
         <TrafficCars count={trafficCount} sessionRef={sessionRef} />
       </Suspense>
