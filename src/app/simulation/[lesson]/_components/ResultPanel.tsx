@@ -1,13 +1,13 @@
 'use client';
 import Link from 'next/link';
 import { OUTLINE_BUTTON, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
-import type { PassResult } from '../_lib/actions';
+import type { LevelPassResult } from '../_lib/levelActions';
 
 type ResultPanelProps = {
   isPassed: boolean;
   reason: string;
   timeSeconds: number;
-  saveResult: PassResult | null;
+  saveResult: LevelPassResult | null;
   onRetry: () => void;
 };
 
@@ -19,7 +19,7 @@ export function ResultPanel({
   saveResult,
   onRetry,
 }: ResultPanelProps) {
-  const next = saveResult?.nextLesson ?? null;
+  const next = saveResult?.nextLevelId ?? null;
   return (
     <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
       <div className={`${PANEL} flex flex-col items-center gap-6 px-14 py-12`}>
@@ -37,12 +37,15 @@ export function ResultPanel({
           <button type="button" onClick={onRetry} className={OUTLINE_BUTTON}>
             Дахин оролдох
           </button>
-          {isPassed && next !== null && saveResult?.saved && (
+          {isPassed && next && saveResult?.saved && (
             <Link href={`/simulation/${next}`} className={PRIMARY_BUTTON}>
               Дараагийн хичээл →
             </Link>
           )}
-          <Link href="/simulation" className={`${OUTLINE_BUTTON} text-white/70 hover:text-white`}>
+          <Link
+            href="/simulation?chapter=0"
+            className={`${OUTLINE_BUTTON} text-white/70 hover:text-white`}
+          >
             Бүх хичээл
           </Link>
         </div>

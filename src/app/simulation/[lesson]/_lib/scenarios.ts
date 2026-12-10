@@ -1,5 +1,3 @@
-import { categoryOf, positionInCategory } from '@/lib/lessons';
-
 export type Template = 'speed-limit' | 'stop-sign' | 'traffic-light' | 'pedestrian' | 'oncoming';
 
 export type Scenario = {
@@ -44,27 +42,10 @@ const COPY: Record<Template, { title: string; instruction: string }> = {
 
 const ALL: Template[] = ['speed-limit', 'stop-sign', 'traffic-light', 'pedestrian', 'oncoming'];
 
-// Category index → templates that fit the topic. Categories not listed cycle through all of them.
-const BY_CATEGORY: Partial<Record<number, Template[]>> = {
-  2: ['stop-sign', 'speed-limit'],
-  4: ['traffic-light'],
-  5: ['traffic-light', 'stop-sign'],
-  6: ['oncoming', 'stop-sign'],
-  7: ['oncoming'],
-  8: ['speed-limit'],
-  9: ['oncoming'],
-  11: ['stop-sign', 'traffic-light', 'pedestrian'],
-  12: ['pedestrian'],
-  13: ['stop-sign'],
-  14: ['speed-limit', 'oncoming'],
-  15: ['speed-limit', 'pedestrian'],
-};
-
 export function lessonScenario(lessonNumber: number): Scenario {
-  const position = positionInCategory(lessonNumber);
-  const templates = BY_CATEGORY[categoryOf(lessonNumber)] ?? ALL;
-  const template = templates[(position - 1) % templates.length];
-  const difficulty = (position - 1) / 39; // 0 at the first lesson, 1 at the last
+  // The five "Ерөнхий ойлголт" lessons: one basic situation each, a little harder each time.
+  const template = ALL[(lessonNumber - 1) % ALL.length];
+  const difficulty = (lessonNumber - 1) / 39;
   const roadLength = 260 + Math.round(difficulty * 140);
   const speedLimit = [60, 50, 40][Math.min(2, Math.floor(difficulty * 3))];
 
