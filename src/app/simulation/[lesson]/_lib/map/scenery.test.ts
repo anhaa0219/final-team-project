@@ -1,8 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { plus, withRows, column } from '@/lib/simLevels/tiles';
+import { CHAPTER_14 } from '@/lib/simLevels/chapter14';
+import { laneArrows } from './arrows';
 import { cityBlocks } from './blocks';
 import { buildMap } from './buildMap';
-import { markingRects } from './markings';
+import { DIR_HEADING } from './geometry';
+import { kerbSegments } from './kerbs';
+import { markingRects, yieldTeeth } from './markings';
+import { routePath } from './route';
 import { onAsphalt } from './surface';
 
 const junction = buildMap(plus(2, { control: 'light', crosswalks: true }), 60);
@@ -55,3 +60,63 @@ describe('cityBlocks', () => {
     expect(cityBlocks(junction, 3).length).toBeGreaterThan(10);
   });
 });
+
+describe('kerbSegments', () => {
+  it('edges the asphalt and never crosses the route', () => {
+    const route = routePath(junction, { at: [0, 0], dir: 'n' });
+    for (const map of [junction, avenue]) {
+      for (const kerb of kerbSegments(map)) {
+        const mid = { x: (kerb.x1 + kerb.x2) / 2, z: (kerb.z1 + kerb.z2) / 2 };
+        const length = Math.hypot(kerb.x2 - kerb.x1, kerb.z2 - kerb.z1);
+        const normal = { x: (kerb.z2 - kerb.z1) / length, z: -(kerb.x2 - kerb.x1) / length };
+        const sides = [1, -1].map((s) =>
+          onAsphalt(map, mid.x + normal.x * 0.3 * s, mid.z + normal.z * 0.3 * s, 0),
+        );
+        expect(sides.filter(Boolean)).toHaveLength(1);
+      }
+    }
+    for (const kerb of kerbSegments(junction)) {
+      for (const p of route.points) {
+        expect(distanceToSegment(p, kerb)).toBeGreaterThan(0.2);
+      }
+    }
+    expect(kerbSegments(junction).length).toBeGreaterThan(8);
+  });
+});
+
+describe('laneArrows', () => {
+  it('follows the lane rule', () => {
+    const wide = buildMap(plus(2, { control: 'light' }, { lanes: 2 }), 60);
+    const north = laneArrows(wide).filter((a) => Math.abs(a.heading - DIR_HEADING.n) < 1e-6);
+    expect(north.map((a) => a.turns)).toEqual([
+      ['straight', 'right'],
+      ['left', 'straight'],
+    ]);
+    const single = buildMap(plus(2, { control: 'none' }), 60);
+    const one = laneArrows(single).filter((a) => Math.abs(a.heading - DIR_HEADING.n) < 1e-6);
+    expect(one.map((a) => a.turns)).toEqual([['left', 'straight', 'right']]);
+    for (const arrow of [...laneArrows(wide), ...laneArrows(single)]) {
+      expect(onAsphalt(wide, arrow.x, arrow.z, 0) || onAsphalt(single, arrow.x, arrow.z, 0)).toBe(
+        true,
+      );
+    }
+  });
+});
+
+describe('yieldTeeth', () => {
+  it('sits only where a give-way sign is', () => {
+    const teeth = yieldTeeth(buildMap(CHAPTER_14[1].tiles, 60));
+    expect(new Set(teeth.map((t) => t.dir))).toEqual(new Set(['n', 's']));
+    expect(yieldTeeth(junction)).toEqual([]);
+  });
+});
+
+function distanceToSegment(
+  p: { x: number; z: number },
+  s: { x1: number; z1: number; x2: number; z2: number },
+) {
+  const dx = s.x2 - s.x1;
+  const dz = s.z2 - s.z1;
+  const t = Math.max(0, Math.min(1, ((p.x - s.x1) * dx + (p.z - s.z1) * dz) / (dx * dx + dz * dz)));
+  return Math.hypot(p.x - (s.x1 + t * dx), p.z - (s.z1 + t * dz));
+}

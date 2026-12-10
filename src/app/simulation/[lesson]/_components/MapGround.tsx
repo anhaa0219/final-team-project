@@ -1,10 +1,13 @@
 'use client';
-import { useMemo } from 'react';
+import { Suspense, useMemo } from 'react';
 import type { RoadMap, Rect } from '../_lib/map/buildMap';
+import { Kerbs } from './Kerbs';
+import { TexturedSlab } from './TexturedSlab';
 
 const PAVEMENT_M = 4;
+const GRASS_REACH_M = 260;
 
-function bounds(rects: Rect[]) {
+function bounds(rects: Rect[]): Rect {
   return {
     minX: Math.min(...rects.map((r) => r.minX)),
     maxX: Math.max(...rects.map((r) => r.maxX)),
@@ -13,33 +16,26 @@ function bounds(rects: Rect[]) {
   };
 }
 
-function Slab({ rect, grow, y, color }: { rect: Rect; grow: number; y: number; color: string }) {
-  const width = rect.maxX - rect.minX + grow * 2;
-  const depth = rect.maxZ - rect.minZ + grow * 2;
-  return (
-    <mesh
-      rotation-x={-Math.PI / 2}
-      position={[(rect.minX + rect.maxX) / 2, y, (rect.minZ + rect.maxZ) / 2]}
-      receiveShadow
-    >
-      <planeGeometry args={[width, depth]} />
-      <meshStandardMaterial color={color} roughness={0.95} />
-    </mesh>
-  );
-}
-
-/** Ground, pavements and asphalt of the level's roads. */
+/** Grass, concrete pavements, textured asphalt and kerbs of the level's roads. */
 export function MapGround({ map }: { map: RoadMap }) {
   const all = useMemo(() => bounds(map.asphalt), [map]);
   return (
-    <group>
-      <Slab rect={all} grow={260} y={-0.02} color="#7d8a6a" />
+    <Suspense fallback={null}>
+      <TexturedSlab rect={all} grow={GRASS_REACH_M} y={-0.03} kind="grass" tileM={24} />
       {map.asphalt.map((rect, i) => (
-        <Slab key={`p${i}`} rect={rect} grow={PAVEMENT_M} y={-0.005} color="#a7a49c" />
+        <TexturedSlab
+          key={`p${i}`}
+          rect={rect}
+          grow={PAVEMENT_M}
+          y={-0.01}
+          kind="pavement"
+          tileM={3}
+        />
       ))}
       {map.asphalt.map((rect, i) => (
-        <Slab key={`a${i}`} rect={rect} grow={0} y={0.01} color="#45474b" />
+        <TexturedSlab key={`a${i}`} rect={rect} grow={0} y={0.005} kind="asphalt" tileM={8} />
       ))}
-    </group>
+      <Kerbs map={map} />
+    </Suspense>
   );
 }
