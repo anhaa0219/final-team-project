@@ -16,6 +16,7 @@ export type RoadTile = {
   axis: Axis;
   lanes?: 1 | 2; // per direction, default 1
   crosswalk?: boolean; // zebra across the middle of the tile
+  rail?: boolean; // railway tracks run along this tile (trains use it)
   limitKmh?: number; // speed limit on this tile, default the level's
   signs?: TileSign[];
 };
@@ -44,12 +45,14 @@ export type RouteDef = {
 
 export type TrafficDef = {
   id: string;
-  kind: 'car' | 'bus' | 'truck';
+  kind: 'car' | 'bus' | 'truck' | 'train';
   route: RouteDef;
   speedKmh: number;
   delayS?: number; // appears after this many seconds
   startAtPlayerM?: number; // …and once the player is this far along their route (timing that fits any pace)
   stopAtM?: number; // brakes to a stop this far along its route and stays (parked, queued)
+  siren?: boolean; // ambulance / fire / police with beacons on: ignores lights, everyone yields
+  hazard?: boolean; // hazard lights blinking (broken down, accident)
 };
 
 export type WalkerDef = {
@@ -78,7 +81,10 @@ export type RuleId =
   | 'laneForTurn'
   | 'signal'
   | 'rightLane'
-  | 'officerSignal';
+  | 'officerSignal'
+  | 'belt' // seat belt on before moving
+  | 'headlights' // dipped headlights on at night
+  | 'dipBeam'; // no high beam towards oncoming cars
 
 export type GhostFlaw =
   | 'speed'
@@ -90,7 +96,12 @@ export type GhostFlaw =
   | 'oncomingLane'
   | 'ignoreOfficer' // drives as if the officer were not there (and ignores lights)
   | 'followsLight' // obeys the light instead of the officer
-  | 'wrongTurn'; // at the first junction: straight → right, left ↔ right
+  | 'wrongTurn' // at the first junction: straight → right, left ↔ right
+  | 'noStop' // drives past the goal
+  | 'noHazard' // stops at the goal without hazard lights
+  | 'noBelt'
+  | 'noLights' // drives at night with the lights off
+  | 'highBeam'; // keeps the high beam on
 
 export type SimLevel = {
   id: string; // '14.2'
@@ -109,4 +120,10 @@ export type SimLevel = {
   rules: RuleId[];
   flaw: GhostFlaw; // the mistake this level teaches
   flawReason: string; // the verdict a driver making that mistake gets
+  goal?: StopGoal; // pass by stopping here instead of reaching the end
+  night?: boolean;
+  towing?: boolean; // the player tows a broken-down car on a rope
 };
+
+/** "Stop here": the front of the car within `withinM` of `atM` metres along the player's route. */
+export type StopGoal = { atM: number; withinM?: number; hazard?: boolean };

@@ -5,12 +5,13 @@ import { holdScenario } from '@/components/backdrop/atmosphere/atmosphere';
 import { SCENARIOS } from '@/components/backdrop/atmosphere/scenarios';
 import { SkyDome } from '@/components/backdrop/atmosphere/SkyDome';
 
-// Daylight moods only (spring morning, summer noon): no night or snow while learning to drive.
+// Daylight moods (spring morning, summer noon); night levels use the autumn night.
 const DAY_MOODS = [0, 1];
+const NIGHT_MOOD = 3;
 
-/** The home page's photographic city sky, held on one daytime mood for the whole lesson. */
-export function CitySky({ seed }: { seed: number }) {
-  const index = DAY_MOODS[seed % DAY_MOODS.length];
+/** The home page's photographic city sky, held on one mood for the whole lesson. */
+export function CitySky({ seed, night = false }: { seed: number; night?: boolean }) {
+  const index = night ? NIGHT_MOOD : DAY_MOODS[seed % DAY_MOODS.length];
   const { fog, hemi, light } = SCENARIOS[index].mood;
 
   useLayoutEffect(() => holdScenario(index), [index]);
