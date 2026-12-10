@@ -11,7 +11,6 @@ import {
 } from '@/components/backdrop/city/groundMaterials';
 import { loadUbCity, sliceCity } from '@/components/backdrop/city/ubCity';
 import { CITY_SHIFT_X, placeChunks } from '../_lib/cityStretch';
-import type { Scenario } from '../_lib/scenarios';
 
 const SINK = -0.06; // side streets and lawns stay under the lesson's road and its paint
 
@@ -20,14 +19,11 @@ const SINK = -0.06; // side streets and lawns stay under the lesson's road and i
  * around a straight stretch of Peace Avenue. Its own lane paint and traffic lights are left
  * out so only the lesson's lines, signs and lights count.
  */
-export function CityBackdrop({ scenario }: { scenario: Scenario }) {
+export function CityBackdrop({ roadLength, seed }: { roadLength: number; seed: number }) {
   const city = use(loadUbCity());
   const chunks = useMemo(() => sliceCity(city), [city]);
   const extras = useMemo(() => landmarksByChunk(city), [city]);
-  const placed = useMemo(
-    () => placeChunks(city, scenario.roadLength, scenario.lessonNumber),
-    [city, scenario.roadLength, scenario.lessonNumber],
-  );
+  const placed = useMemo(() => placeChunks(city, roadLength, seed), [city, roadLength, seed]);
   const materials = useCityMaterials();
   const ground = useGroundMaterials();
 
