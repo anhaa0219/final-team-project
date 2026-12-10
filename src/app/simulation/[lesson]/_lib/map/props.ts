@@ -40,7 +40,7 @@ export function faceTowards(dir: Dir): Face {
   return FACE_OF[opposite(dir)];
 }
 
-export function signSpots(map: RoadMap): SignSpot[] {
+function tileSigns(map: RoadMap): SignSpot[] {
   return map.tiles.flatMap((tile) => {
     const centre = cellCentre(tile.at);
     const lanes = lanesOf(tile);
@@ -52,6 +52,30 @@ export function signSpots(map: RoadMap): SignSpot[] {
       const spot = offsetPoint(centre, sign.dir, ahead + i * 1.2, lanes * LANE_WIDTH + KERB_M);
       return { type: sign.type, ...spot, face: faceTowards(sign.dir) };
     });
+  });
+}
+
+/** "Явган хүний гарц" (5.19) on the right of each traffic stream, 1 m before every zebra. */
+function crosswalkSigns(map: RoadMap): SignSpot[] {
+  return map.crosswalks.flatMap((zebra) => {
+    const travels: Dir[] = zebra.axis === 'ew' ? ['n', 's'] : ['e', 'w'];
+    return travels.map((dir) => ({
+      type: 'crosswalk' as const,
+      ...offsetPoint(zebra, dir, -(zebra.depth / 2 + 1), zebra.halfLength + KERB_M),
+      face: faceTowards(dir),
+    }));
+  });
+}
+
+/** Every sign of the level; a sign that would stand on a light post moves 2 m back. */
+export function signSpots(map: RoadMap): SignSpot[] {
+  const posts = lightPosts(map);
+  const facing = Object.fromEntries(
+    (['n', 'e', 's', 'w'] as Dir[]).map((dir) => [faceTowards(dir), dir]),
+  ) as Record<Face, Dir>;
+  return [...tileSigns(map), ...crosswalkSigns(map)].map((spot) => {
+    const clash = posts.some((post) => Math.hypot(post.x - spot.x, post.z - spot.z) <= 1.5);
+    return clash ? { ...spot, ...offsetPoint(spot, facing[spot.face], -2, 0) } : spot;
   });
 }
 
