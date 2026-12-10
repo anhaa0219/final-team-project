@@ -12,7 +12,10 @@ import { useEngineSound } from './useEngineSound';
  * result state, camera view (C toggles cockpit/chase) and engine sound. Every level type uses it.
  * `makeCourse` runs again on retry, so a course may keep its own per-attempt state.
  */
-export function useDrive(makeCourse: () => Course, onPassed: (timeMs: number) => void) {
+export function useDrive<C extends Course>(
+  makeCourse: () => C,
+  onPassed: (timeMs: number) => void,
+) {
   const [firstSession] = useState(() => createSession(makeCourse()));
   const sessionRef = useRef(firstSession);
   const [hud] = useState(createHudStore);

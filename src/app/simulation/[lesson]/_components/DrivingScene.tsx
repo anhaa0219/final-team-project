@@ -6,6 +6,7 @@ import { SIDEWALK_X } from '../_lib/cityStretch';
 import type { HudStore } from '../_lib/hudStore';
 import { drawCrossing, drawSpeedLimit, drawStop } from '../_lib/signFaces';
 import type { Scenario } from '../_lib/scenarios';
+import type { ScenarioCourse } from '../_lib/scenarioCourse';
 import type { Session } from '../_lib/session';
 import { CityBackdrop } from './CityBackdrop';
 import { CitySky } from './CitySky';
@@ -18,7 +19,7 @@ import { TrafficLight } from './TrafficLight';
 
 type DrivingSceneProps = {
   scenario: Scenario;
-  sessionRef: RefObject<Session>;
+  sessionRef: RefObject<Session<ScenarioCourse>>;
   input: InputReader;
   hud: HudStore;
   drawLimit: ReturnType<typeof drawSpeedLimit>;

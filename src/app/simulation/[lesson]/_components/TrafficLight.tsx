@@ -4,6 +4,7 @@ import { useRef, type RefObject } from 'react';
 import type { MeshLambertMaterial } from 'three';
 import { SIDEWALK_X } from '../_lib/cityStretch';
 import type { Scenario } from '../_lib/scenarios';
+import type { ScenarioCourse } from '../_lib/scenarioCourse';
 import type { Session } from '../_lib/session';
 import { lightPhase, type LightPhase } from '../_lib/world';
 
@@ -13,13 +14,18 @@ const LAMPS: { phase: LightPhase; color: string; y: number }[] = [
   { phase: 'green', color: '#1aff5a', y: -0.5 },
 ];
 
-type TrafficLightProps = { sessionRef: RefObject<Session>; scenario: Scenario; z: number };
+type TrafficLightProps = {
+  sessionRef: RefObject<Session<ScenarioCourse>>;
+  scenario: Scenario;
+  z: number;
+};
 
 export function TrafficLight({ sessionRef, scenario, z }: TrafficLightProps) {
   const materials = useRef<(MeshLambertMaterial | null)[]>([]);
 
   useFrame(() => {
-    const { memo, time } = sessionRef.current;
+    const { course, time } = sessionRef.current;
+    const memo = course.memo();
     const phase = lightPhase(scenario, memo.eventStart, time);
     LAMPS.forEach((lamp, i) => {
       const material = materials.current[i];
