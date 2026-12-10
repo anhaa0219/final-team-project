@@ -7,7 +7,7 @@ import { ResultCard } from '@/app/tests/play/_components/ResultCard';
 import { TestFooter } from '@/app/tests/play/_components/TestFooter';
 import { TestHeader } from '@/app/tests/play/_components/TestHeader';
 import { usePictureTest } from '@/app/tests/play/_hooks/usePictureTest';
-import { hasScene, type Question } from '@/app/tests/_lib/types';
+import { hasScene, type Question } from '@/lib/questions/types';
 import { PANEL } from '@/lib/ui';
 
 type PictureTestProps = {

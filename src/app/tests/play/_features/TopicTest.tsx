@@ -3,7 +3,7 @@ import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { PictureTest } from '@/app/tests/play/_features/PictureTest';
 import { startIndex } from '@/app/tests/play/_lib/startIndex';
-import { resolveTopic } from '@/app/tests/_lib/topics';
+import { resolveTopic } from '@/lib/questions/topics';
 
 type Param = string | string[] | undefined;
 type TopicTestProps = { searchParams: Promise<{ topic?: Param; q?: Param }> };

@@ -4,8 +4,8 @@ import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { GRADIENT_TEXT } from '@/lib/ui';
 import { TopicRow } from '@/app/tests/_components/TopicRow';
-import { QUESTIONS } from '@/app/tests/_lib/questions';
-import { TOPICS, questionsForTopic } from '@/app/tests/_lib/topics';
+import { QUESTIONS } from '@/lib/questions/questions';
+import { TOPICS, questionsForTopic } from '@/lib/questions/topics';
 
 // «Ерөнхий тестийн сэдэв» жагсаалт — сэдэв дээр дарж шууд тестэд орно
 export function TopicList() {

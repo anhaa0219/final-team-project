@@ -1,4 +1,4 @@
-import { LEGALINFO_URL } from '@/app/tests/_lib/legalinfo';
+import { LEGALINFO_URL } from '@/lib/questions/legalinfo';
 
 type AnswerFeedbackProps = {
   isCorrect: boolean;
