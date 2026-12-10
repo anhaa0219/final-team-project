@@ -7,11 +7,15 @@ import {
   cellCentre,
   cellKey,
   CROSSWALK_DEPTH,
+  DIR_HEADING,
   LANE_WIDTH,
   lanesOf,
   neighbour,
+  offsetPoint,
   TILE,
 } from './geometry';
+
+export type TeethMark = { dir: Dir; x: number; z: number; heading: number };
 
 export type MarkRect = {
   kind: 'line' | 'stop' | 'zebra';
@@ -135,4 +139,30 @@ export function markingRects(map: RoadMap): MarkRect[] {
     }
   }
   return rects;
+}
+
+const TOOTH_M = 0.6;
+
+/** Give-way "shark teeth" (MNS 4759 1.13) across the lanes just before the stop line of every
+ *  approach whose junction shows a giveWay sign to that traffic. */
+export function yieldTeeth(map: RoadMap): TeethMark[] {
+  return map.stopLines.flatMap((line) => {
+    const cross = map.tiles.find(
+      (t) => t.kind === 'cross' && `x${t.at[0]},${t.at[1]}` === line.crossId,
+    );
+    const isGiveWay = cross?.signs?.some(
+      (sign) => sign.type === 'giveWay' && sign.dir === line.dir,
+    );
+    if (!cross || !isGiveWay) return [];
+    const width = lanesOf(cross) * LANE_WIDTH;
+    const count = Math.floor(width / (TOOTH_M * 1.5));
+    return Array.from({ length: count }, (_, i) => {
+      const across = -width / 2 + (i + 0.5) * (width / count);
+      return {
+        dir: line.dir,
+        heading: DIR_HEADING[line.dir],
+        ...offsetPoint(line, line.dir, -1, across),
+      };
+    });
+  });
 }

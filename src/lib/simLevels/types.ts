@@ -1,6 +1,6 @@
 // Simulation levels as data: road tiles on a 40 m grid, the player's route, other road users and
 // the rules checked. Pure types, shared by the level map page and the drive.
-import type { SignType } from '@/lib/questions/types';
+import type { OfficerPose, SignType } from '@/lib/questions/types';
 
 export type Dir = 'n' | 'e' | 's' | 'w'; // n = heading 0 = towards -z
 export type Cell = [col: number, row: number]; // centre (col * 40, -row * 40)
@@ -23,8 +23,9 @@ export type RoadTile = {
 export type CrossTile = {
   kind: 'cross';
   at: Cell;
-  control: 'none' | 'light' | 'main';
+  control: 'none' | 'light' | 'main' | 'officer';
   mainAxis?: Axis; // with control 'main'
+  officer?: OfficerPhase[]; // with control 'officer': his signals in order, the last one held
   lanes?: 1 | 2;
   crosswalks?: boolean; // a zebra on every arm
   signs?: TileSign[];
@@ -61,6 +62,14 @@ export type WalkerDef = {
 
 export type LightDef = { greenS: number; offsetS: number };
 
+/** One traffic-officer signal. `facing` is the compass direction his chest points to. */
+export type OfficerPhase = {
+  pose: OfficerPose;
+  facing: Dir;
+  seconds?: number; // ends after this long…
+  untilPlayerM?: number; // …or once the player's front is this far along their route
+};
+
 export type RuleId =
   | 'redLight'
   | 'yieldPedestrian'
@@ -68,10 +77,19 @@ export type RuleId =
   | 'followDistance'
   | 'laneForTurn'
   | 'signal'
-  | 'rightLane';
+  | 'rightLane'
+  | 'officerSignal';
 
 export type GhostFlaw =
-  'speed' | 'noYield' | 'runRed' | 'tailgate' | 'wrongLane' | 'noSignal' | 'oncomingLane';
+  | 'speed'
+  | 'noYield'
+  | 'runRed'
+  | 'tailgate'
+  | 'wrongLane'
+  | 'noSignal'
+  | 'oncomingLane'
+  | 'ignoreOfficer' // drives as if the officer were not there (and ignores lights)
+  | 'followsLight'; // obeys the light instead of the officer
 
 export type SimLevel = {
   id: string; // '14.2'

@@ -4,7 +4,7 @@ import type { Axis } from '@/lib/simLevels/types';
 import type { Connector, Movement } from '../map/buildMap';
 import { axisOf, opposite, turnTo } from '../map/geometry';
 
-export type Control = 'none' | 'light' | 'main';
+export type Control = 'none' | 'light' | 'main' | 'officer';
 
 const CONFLICT_M = 2.2;
 
@@ -22,7 +22,7 @@ export function yieldsTo(
   }
   const isOncoming = other.from === opposite(me.from);
   if (isOncoming) return me.turn === 'left' && other.turn !== 'left';
-  if (control === 'light') return false; // crossing flows never have green together
+  if (control === 'light' || control === 'officer') return false; // crossing flows never go together
   return other.from === turnTo(me.from, 'left'); // it comes from my right
 }
 
