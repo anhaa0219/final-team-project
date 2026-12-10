@@ -6,7 +6,6 @@ import type { InputReader } from '../_hooks/useDrivingInput';
 import type { HudStore } from '../_lib/hudStore';
 import { advanceSession, shiftDirection, type Session } from '../_lib/session';
 import { speedKmh } from '../_lib/vehicle';
-import { lightPhase } from '../_lib/world';
 import type { CameraView } from '../_lib/carLayout';
 import { ChaseCamera } from './ChaseCamera';
 import { Cockpit } from './Cockpit';
@@ -74,7 +73,7 @@ export function PlayerCar({ sessionRef, input, hud, view }: PlayerCarProps) {
       timeSeconds: session.time,
       status: session.memo.status,
       reason: session.memo.reason,
-      light: lightPhase(session.scenario, session.memo.eventStart, session.time),
+      light: session.course.light(session.memo, session.time),
     });
   });
 

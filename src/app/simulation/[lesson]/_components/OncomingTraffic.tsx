@@ -3,6 +3,7 @@ import { useFrame } from '@react-three/fiber';
 import { Suspense, useRef, type RefObject } from 'react';
 import type { Group } from 'three';
 import { ConceptCar } from '@/components/scene/ConceptCar';
+import type { Scenario } from '../_lib/scenarios';
 import type { Session } from '../_lib/session';
 import { oncomingCar } from '../_lib/world';
 
@@ -11,15 +12,17 @@ const COLORS = ['#ecf0f1', '#2c3e50', '#7f8c8d', '#2980b9', '#16a085', '#8e44ad'
 /** Cars in the opposite lane, driving towards the player (+z). */
 export function OncomingTraffic({
   sessionRef,
+  scenario,
   count,
 }: {
   sessionRef: RefObject<Session>;
+  scenario: Scenario;
   count: number;
 }) {
   const cars = useRef<(Group | null)[]>([]);
 
   useFrame(() => {
-    const { scenario, time } = sessionRef.current;
+    const { time } = sessionRef.current;
     cars.current.forEach((car, i) => {
       if (!car) return;
       const spot = oncomingCar(scenario, i, time);

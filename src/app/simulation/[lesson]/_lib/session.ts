@@ -1,6 +1,7 @@
-// One driving attempt: fixed-step physics + rule checks. No React here so it can be reasoned about alone.
-import { START_MEMO, checkRules, type RuleMemo } from './rules';
-import { START_X, type Scenario } from './scenarios';
+// One driving attempt on a course: fixed-step physics + the course's rule checks.
+// No React here so it can be reasoned about alone.
+import type { Course } from './course';
+import { START_MEMO, type RuleMemo } from './rules';
 import {
   createVehicle,
   selectDirection,
@@ -13,7 +14,7 @@ const STEP = 1 / 120;
 const MAX_FRAME = 0.1; // never simulate more than 100 ms per frame (tab switch, slow device)
 
 export type Session = {
-  scenario: Scenario;
+  course: Course;
   car: VehicleState;
   memo: RuleMemo;
   time: number;
@@ -22,10 +23,11 @@ export type Session = {
   throttle: number; // last pedal position, for engine sound
 };
 
-export function createSession(scenario: Scenario): Session {
+export function createSession(course: Course): Session {
+  const { x, z, heading } = course.start;
   return {
-    scenario,
-    car: createVehicle(START_X, 0, 0),
+    course,
+    car: createVehicle(x, z, heading),
     memo: START_MEMO,
     time: 0,
     running: false,
@@ -44,7 +46,7 @@ export function advanceSession(session: Session, input: DriveInput, frameSeconds
     session.leftover -= STEP;
     session.car = stepVehicle(session.car, input, STEP);
     session.time += STEP;
-    session.memo = checkRules(session.scenario, session.car, session.memo, session.time, STEP);
+    session.memo = session.course.judge(session.car, session.memo, session.time, STEP);
     if (session.memo.status !== 'driving') break;
   }
   return session.memo.status !== before;
