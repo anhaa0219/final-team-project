@@ -8,6 +8,7 @@ import { DIR_HEADING } from './geometry';
 import { kerbSegments } from './kerbs';
 import { markingRects, yieldTeeth } from './markings';
 import { routePath } from './route';
+import { lightPosts, walkerPosts } from './props';
 import { onAsphalt } from './surface';
 
 const junction = buildMap(plus(2, { control: 'light', crosswalks: true }), 60);
@@ -120,3 +121,18 @@ function distanceToSegment(
   const t = Math.max(0, Math.min(1, ((p.x - s.x1) * dx + (p.z - s.z1) * dz) / (dx * dx + dz * dz)));
   return Math.hypot(p.x - (s.x1 + t * dx), p.z - (s.z1 + t * dz));
 }
+
+describe('light and walker posts', () => {
+  it('puts a near and a far post on the pavement for every approach', () => {
+    const posts = lightPosts(buildMap(plus(2, { control: 'light' }), 60));
+    expect(posts).toHaveLength(8);
+    expect(posts.filter((p) => p.near)).toHaveLength(4);
+    for (const post of posts) expect(onAsphalt(junction, post.x, post.z, 0)).toBe(false);
+  });
+
+  it('puts a pedestrian light at both ends of every junction crosswalk', () => {
+    const posts = walkerPosts(junction);
+    expect(posts).toHaveLength(8);
+    for (const post of posts) expect(onAsphalt(junction, post.x, post.z, 0)).toBe(false);
+  });
+});
