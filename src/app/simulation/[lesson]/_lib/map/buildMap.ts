@@ -30,9 +30,10 @@ export type Connector = Movement & {
 export type StopLine = { crossId: string; dir: Dir; x: number; z: number }; // centre of its half
 export type Crosswalk = {
   id: string;
+  crossId: string | null; // the junction whose lights it follows, null on a plain road
   x: number;
   z: number;
-  axis: Axis;
+  axis: Axis; // the way pedestrians walk
   halfLength: number;
   depth: number;
 };
@@ -105,6 +106,7 @@ function addRoad(map: RoadMap, tile: RoadTile) {
   if (tile.crosswalk) {
     map.crosswalks.push({
       id: `z${cellKey(tile.at)}`,
+      crossId: null,
       ...centre,
       axis: tile.axis === 'ns' ? 'ew' : 'ns',
       halfLength: lanes * LANE_WIDTH,
@@ -192,6 +194,7 @@ function addCross(map: RoadMap, tile: CrossTile) {
     if (tile.crosswalks) {
       map.crosswalks.push({
         id: `${crossId}:${arm}`,
+        crossId,
         ...offsetPoint(centre, arm, half + CROSSWALK_DEPTH / 2, 0),
         axis: axisOf(arm) === 'ns' ? 'ew' : 'ns',
         halfLength: lanes * LANE_WIDTH,

@@ -3,6 +3,8 @@ import type { RouteDef } from '@/lib/simLevels/types';
 import { crossIdOf, type Movement, type RoadMap } from './buildMap';
 import {
   boxHalf,
+  CROSSWALK_DEPTH,
+  STOP_GAP,
   cellCentre,
   cellKey,
   laneOffset,
@@ -14,7 +16,14 @@ import {
   type Point,
 } from './geometry';
 
-export type RouteCrossing = { movement: Movement; fromLane: number; startM: number; endM: number };
+export type RouteCrossing = {
+  movement: Movement;
+  connectorId: string;
+  fromLane: number;
+  stopM: number; // where the front stops: the stop line
+  startM: number; // entering the junction box
+  endM: number; // leaving it
+};
 
 export type RoutePath = {
   points: Point[];
@@ -82,9 +91,12 @@ export function routePath(map: RoadMap, route: RouteDef): RoutePath {
       if (!connector) break; // no road that way: the route ends at the junction
       const startM = along();
       connector.points.forEach(push);
+      const lineGap = tile.crosswalks ? CROSSWALK_DEPTH + STOP_GAP : STOP_GAP;
       crossings.push({
         movement: { crossId, from: dir, turn },
+        connectorId: connector.id,
         fromLane: lane,
+        stopM: startM - lineGap,
         startM,
         endM: along(),
       });
@@ -114,14 +126,17 @@ export function pointAlong(path: RoutePath, distance: number): Point & { heading
   };
 }
 
-/** Closest point of the path to (x, z): how far from it and how far along it. */
+/** Closest point of the path to (x, z), searching only between `fromM` and `toM` along it. */
 export function projectOnPath(
   path: RoutePath,
   x: number,
   z: number,
+  fromM = 0,
+  toM = Infinity,
 ): { distance: number; along: number } {
   let best = { distance: Infinity, along: 0 };
   for (let i = 1; i < path.points.length; i++) {
+    if (path.cumulative[i] < fromM || path.cumulative[i - 1] > toM) continue;
     const a = path.points[i - 1];
     const b = path.points[i];
     const dx = b.x - a.x;
@@ -129,9 +144,8 @@ export function projectOnPath(
     const lengthSq = dx * dx + dz * dz || 1;
     const t = Math.max(0, Math.min(1, ((x - a.x) * dx + (z - a.z) * dz) / lengthSq));
     const distance = Math.hypot(x - (a.x + dx * t), z - (a.z + dz * t));
-    if (distance < best.distance) {
-      best = { distance, along: path.cumulative[i - 1] + t * Math.sqrt(lengthSq) };
-    }
+    const along = path.cumulative[i - 1] + t * Math.sqrt(lengthSq);
+    if (distance < best.distance && along >= fromM && along <= toM) best = { distance, along };
   }
   return best;
 }
