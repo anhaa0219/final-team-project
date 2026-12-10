@@ -22,6 +22,10 @@ function styleFor(level: SimLevel, flaw?: GhostFlaw): DriverStyle {
       return { ...careful, yields: false };
     case 'runRed':
       return { ...careful, obeysLights: false };
+    case 'ignoreOfficer':
+      return { ...careful, obeysOfficer: false, obeysLights: false };
+    case 'followsLight':
+      return { ...careful, obeysOfficer: false };
     case 'tailgate':
       return { ...careful, timeGapS: 0.4, minGapM: 1 };
     default:

@@ -79,12 +79,15 @@ export function signSpots(map: RoadMap): SignSpot[] {
   });
 }
 
-export function lightPosts(map: RoadMap): LightPost[] {
+/** Light posts of signalled junctions; an officer junction has them only if the level has lights. */
+export function lightPosts(map: RoadMap, hasLight = true): LightPost[] {
   return map.stopLines.flatMap((line) => {
     const tile = map.tiles.find(
       (t) => t.kind === 'cross' && `x${t.at[0]},${t.at[1]}` === line.crossId,
     );
-    if (!tile || tile.kind !== 'cross' || tile.control !== 'light') return [];
+    if (tile?.kind !== 'cross') return [];
+    const isSignalled = tile.control === 'light' || (tile.control === 'officer' && hasLight);
+    if (!isSignalled) return [];
     const lanes = lanesOf(tile);
     const face = faceTowards(line.dir);
     const near = offsetPoint(line, line.dir, 0, (lanes * LANE_WIDTH) / 2 + KERB_M);
