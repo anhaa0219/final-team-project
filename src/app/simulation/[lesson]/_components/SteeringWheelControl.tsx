@@ -6,6 +6,7 @@ type Props = { input: InputReader };
 
 export function SteeringWheelControl({ input }: Props) {
   const pointerId = useRef<number | null>(null);
+  const control = useRef<HTMLDivElement>(null);
   const startX = useRef(0);
   const inputRef = useRef(input);
   const [steer, setSteer] = useState(0);
@@ -16,7 +17,11 @@ export function SteeringWheelControl({ input }: Props) {
 
   useEffect(() => {
     const clear = () => {
+      const activePointer = pointerId.current;
       pointerId.current = null;
+      if (activePointer !== null && control.current?.hasPointerCapture(activePointer)) {
+        control.current.releasePointerCapture(activePointer);
+      }
       setSteer(0);
       inputRef.current.setTouchSteer(0);
     };
@@ -39,7 +44,8 @@ export function SteeringWheelControl({ input }: Props) {
 
   return (
     <div
-      className="pointer-events-auto relative h-28 w-28 select-none rounded-full border-2 border-white/20 bg-slate-950/70 shadow-2xl sm:h-32 sm:w-32"
+      ref={control}
+      className={`pointer-events-auto relative h-[clamp(4.5rem,20vw,7rem)] w-[clamp(4.5rem,20vw,7rem)] select-none rounded-full border-2 ${Math.abs(steer) > 0.02 ? 'border-amber-300 bg-slate-900/90' : 'border-white/25 bg-slate-950/80'} shadow-2xl`}
       style={{ touchAction: 'none' }}
       onPointerDown={(event) => {
         if (pointerId.current !== null) return;
@@ -53,7 +59,8 @@ export function SteeringWheelControl({ input }: Props) {
       }}
       onPointerUp={(event) => {
         if (pointerId.current !== event.pointerId) return;
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+        if (event.currentTarget.hasPointerCapture(event.pointerId))
+          event.currentTarget.releasePointerCapture(event.pointerId);
         pointerId.current = null;
         apply(0);
       }}
@@ -68,18 +75,37 @@ export function SteeringWheelControl({ input }: Props) {
           apply(0);
         }
       }}
-      aria-label="Жолооны хүрд"
+      onKeyDown={(event) => {
+        if (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight') return;
+        event.preventDefault();
+        event.stopPropagation();
+        apply(steer + (event.code === 'ArrowLeft' ? -0.1 : 0.1));
+      }}
+      onKeyUp={(event) => {
+        if (event.code !== 'ArrowLeft' && event.code !== 'ArrowRight') return;
+        event.preventDefault();
+        event.stopPropagation();
+        apply(0);
+      }}
+      aria-label="Жолооны хүрд. Зүүн эсвэл баруун тийш чирж жолоодно."
       role="slider"
+      tabIndex={0}
       aria-valuemin={-100}
       aria-valuemax={100}
       aria-valuenow={Math.round(steer * 100)}
+      aria-valuetext={`${Math.round(Math.abs(steer) * 100)}% ${steer < 0 ? 'зүүн' : steer > 0 ? 'баруун' : 'төв'}`}
     >
-      <div className="absolute inset-3 rounded-full border border-white/15" style={{ transform: `rotate(${steer * 70}deg)` }}>
+      <div
+        className="absolute inset-2 rounded-full border border-white/20"
+        style={{ transform: `rotate(${steer * 70}deg)` }}
+      >
         <div className="absolute left-1/2 top-2 h-5 w-1 -translate-x-1/2 rounded-full bg-amber-300" />
         <div className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-slate-800" />
         <div className="absolute left-3 right-3 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/15" />
       </div>
-      <div className="absolute inset-x-0 bottom-2 text-center text-[10px] font-semibold text-white/60">STEER</div>
+      <div className="absolute inset-x-0 bottom-1 text-center text-[9px] font-bold text-white/75">
+        STEER
+      </div>
     </div>
   );
 }
