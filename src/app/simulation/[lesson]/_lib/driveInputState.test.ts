@@ -1,0 +1,48 @@
+import { describe, expect, it } from 'vitest';
+import { createDriveInputState } from './driveInputState';
+import type { DriveInput } from './vehicle';
+
+const NO_INPUT: DriveInput = { steer: 0, throttle: 0, brake: 0, handbrake: false };
+
+describe('drive input state', () => {
+  it('combines steering and held pedals from separate touch controls', () => {
+    const input = createDriveInputState();
+    input.setTouchSteer(-1);
+    input.setTouchThrottle(true);
+
+    expect(input.read(1)).toMatchObject({ steer: -1, throttle: 1, brake: 0 });
+
+    input.setTouchBrake(true);
+    expect(input.read(1)).toMatchObject({ throttle: 0, brake: 1 });
+    input.setTouchBrake(false);
+    input.setTouchThrottle(false);
+    expect(input.read(1)).toMatchObject({ throttle: 0, brake: 0 });
+  });
+
+  it('keeps keyboard and gamepad input available alongside touch', () => {
+    const input = createDriveInputState();
+    input.keyDown('ArrowLeft', false);
+    input.setTouchThrottle(true);
+
+    expect(input.read(1, { steer: 0.5, throttle: 0.4, brake: 0, handbrake: true })).toEqual({
+      steer: -0.5,
+      throttle: 1,
+      brake: 0,
+      handbrake: true,
+    });
+  });
+
+  it('fully clears held, queued, and smoothed input after interruption', () => {
+    const input = createDriveInputState();
+    input.keyDown('KeyR', false);
+    input.keyDown('KeyQ', false);
+    input.keyDown('KeyW', false);
+    input.setTouchSteer(1);
+    input.setTouchBrake(true);
+    input.reset();
+
+    expect(input.read(1)).toEqual(NO_INPUT);
+    expect(input.consumeReverseToggle()).toBe(false);
+    expect(input.consumeCabinKeys()).toEqual([]);
+  });
+});
