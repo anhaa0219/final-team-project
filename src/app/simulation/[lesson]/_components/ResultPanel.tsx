@@ -21,32 +21,36 @@ export function ResultPanel({
 }: ResultPanelProps) {
   const next = saveResult?.nextLevelId ?? null;
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
-      <div className={`${PANEL} flex flex-col items-center gap-6 px-14 py-12`}>
+    <div
+      className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-black/50 px-4 py-6 text-white"
+      style={{
+        paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+      }}
+    >
+      <div className={`${PANEL} my-auto flex w-full max-w-lg flex-col items-center gap-4 px-5 py-8 sm:gap-6 sm:px-14 sm:py-12`}>
         <p
-          className={`text-6xl font-bold ${isPassed ? 'font-display text-brand' : 'font-display text-rose-400'}`}
+          className={`text-center text-4xl font-bold sm:text-6xl ${isPassed ? 'font-display text-brand' : 'font-display text-rose-400'}`}
         >
-          {isPassed ? 'Тэнцлээ' : 'Тэнцсэнгүй'}
+          {isPassed ? 'Тэнцлээ' : 'Унасан'}
         </p>
-        <p className="max-w-md text-center text-lg text-white/80">{reason}</p>
+        <p className="max-w-md text-center text-base text-white/80 sm:text-lg">{reason}</p>
         <p className="text-sm text-white/50">{timeSeconds.toFixed(1)} секунд</p>
-        {isPassed && (
-          <p className="text-sm text-white/60">{saveResult?.message ?? 'Хадгалж байна…'}</p>
-        )}
-        <div className="mt-4 flex gap-4">
-          <button type="button" onClick={onRetry} className={OUTLINE_BUTTON}>
+        {isPassed && <p className="text-sm text-white/60">{saveResult?.message ?? 'Үргэлжлүүлж болно.'}</p>}
+        <div className="mt-2 flex w-full flex-col gap-3 sm:mt-4 sm:w-auto sm:flex-row sm:gap-4">
+          <button type="button" onClick={onRetry} className={`${OUTLINE_BUTTON} w-full sm:w-auto`}>
             Дахин оролдох
           </button>
           {isPassed && next && saveResult?.saved && (
-            <Link href={`/simulation/${next}`} className={PRIMARY_BUTTON}>
-              Дараагийн хичээл →
+            <Link href={`/simulation/${next}`} className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}>
+              Дараагийн шат →
             </Link>
           )}
           <Link
             href="/simulation?chapter=0"
-            className={`${OUTLINE_BUTTON} text-white/70 hover:text-white`}
+            className={`${OUTLINE_BUTTON} w-full text-center text-white/70 hover:text-white sm:w-auto`}
           >
-            Бүх хичээл
+            Бүх шат
           </Link>
         </div>
       </div>

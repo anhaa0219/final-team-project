@@ -27,14 +27,20 @@ export function LevelResult({
 }: LevelResultProps) {
   const next = saveResult?.saved ? saveResult.nextLevelId : null;
   return (
-    <div className="absolute inset-0 flex items-center justify-center bg-black/50 text-white">
-      <div className={`${PANEL} flex max-w-xl flex-col items-center gap-5 px-14 py-12`}>
+    <div
+      className="absolute inset-0 flex items-center justify-center overflow-y-auto bg-black/50 px-4 py-6 text-white"
+      style={{
+        paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
+        paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
+      }}
+    >
+      <div className={`${PANEL} my-auto flex w-full max-w-xl flex-col items-center gap-4 px-5 py-8 sm:gap-5 sm:px-14 sm:py-12`}>
         <p
-          className={`font-display text-6xl font-bold ${isPassed ? 'text-brand' : 'text-rose-400'}`}
+          className={`font-display text-center text-4xl font-bold sm:text-6xl ${isPassed ? 'text-brand' : 'text-rose-400'}`}
         >
-          {isPassed ? 'Тэнцлээ' : 'Тэнцсэнгүй'}
+          {isPassed ? 'Тэнцлээ' : 'Унасан'}
         </p>
-        <p className="text-center text-lg text-white/80">{reason}</p>
+        <p className="text-center text-base text-white/80 sm:text-lg">{reason}</p>
         <p className="text-sm text-white/50">{timeSeconds.toFixed(1)} секунд</p>
         <div className="w-full rounded-2xl border border-white/10 bg-black/30 p-4 text-sm text-white/70">
           <a
@@ -43,25 +49,23 @@ export function LevelResult({
             rel="noreferrer"
             className="font-semibold text-brand hover:underline"
           >
-            {sim.law.clause ? `ЗХД ${sim.law.clause}` : chapterTitle}
+            {sim.law.clause ? `Заавал ${sim.law.clause}` : chapterTitle}
           </a>
           <p className="mt-1">{sim.law.text}</p>
         </div>
-        {isPassed && (
-          <p className="text-sm text-white/60">{saveResult?.message ?? 'Хадгалж байна…'}</p>
-        )}
-        <div className="mt-2 flex gap-4">
-          <button type="button" onClick={onRetry} className={OUTLINE_BUTTON}>
+        {isPassed && <p className="text-sm text-white/60">{saveResult?.message ?? 'Үргэлжлүүлж болно.'}</p>}
+        <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
+          <button type="button" onClick={onRetry} className={`${OUTLINE_BUTTON} w-full sm:w-auto`}>
             Дахин оролдох
           </button>
           {next && (
-            <Link href={`/simulation/${next}`} className={PRIMARY_BUTTON}>
+            <Link href={`/simulation/${next}`} className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}>
               Дараагийн түвшин →
             </Link>
           )}
           <Link
             href={`/simulation?chapter=${sim.chapter}`}
-            className={`${OUTLINE_BUTTON} text-white/70 hover:text-white`}
+            className={`${OUTLINE_BUTTON} w-full text-center text-white/70 hover:text-white sm:w-auto`}
           >
             Бүх түвшин
           </Link>

@@ -1,7 +1,9 @@
 'use client';
-import { useMemo, useState } from 'react';
+
+import { useMemo, useState, useSyncExternalStore } from 'react';
 import type { SimLevel } from '@/lib/simLevels/types';
 import { useDrive } from '../_hooks/useDrive';
+import { useMobileViewport } from '../_hooks/useMobileViewport';
 import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { levelCourse } from '../_lib/levelCourse';
 import { buildMap } from '../_lib/map/buildMap';
@@ -11,6 +13,9 @@ import { Hud } from './Hud';
 import { LevelBriefing } from './LevelBriefing';
 import { LevelResult } from './LevelResult';
 import { LevelScene } from './LevelScene';
+import { MobileDrivingHud } from './MobileDrivingHud';
+import { PedalControls } from './PedalControls';
+import { SteeringWheelControl } from './SteeringWheelControl';
 
 type LevelSessionProps = {
   sim: SimLevel;
@@ -22,10 +27,11 @@ type LevelSessionProps = {
 const SAVE_FAILED: LevelPassResult = {
   saved: false,
   nextLevelId: null,
-  message: 'Хадгалж чадсангүй. Дахин оролдоно уу.',
+  message: 'Үр дүнг хадгалж чадсангүй. Дахин оролдоно уу.',
 };
 
-/** One chapter level: briefing, the 3D drive judged by the level's rules, then the result. */
+const emptySubscribe = () => () => {};
+
 export function LevelSession({
   sim,
   levelNumber,
@@ -35,6 +41,9 @@ export function LevelSession({
   const sketch = useMemo(() => routeSketch(sim), [sim]);
   const map = useMemo(() => buildMap(sim.tiles, sim.limitKmh), [sim]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const { isMobile, isPortrait } = useMobileViewport();
+  const showMobileUi = mounted && isMobile;
   const drive = useDrive(
     () => levelCourse(sim),
     (timeMs) => {
@@ -48,6 +57,7 @@ export function LevelSession({
   );
 
   const retry = () => {
+    drive.input.clearTouchInput();
     drive.retry();
     setSaveResult(null);
   };
@@ -65,7 +75,16 @@ export function LevelSession({
           view={drive.view}
         />
       </DriveCanvas>
-      {!drive.isBriefing && drive.status === 'driving' && <Hud hud={drive.hud} />}
+      {!drive.isBriefing && drive.status === 'driving' && !showMobileUi && <Hud hud={drive.hud} />}
+      {!drive.isBriefing && drive.status === 'driving' && showMobileUi && (
+        <>
+          <MobileDrivingHud hud={drive.hud} isPortrait={isPortrait} />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+            <SteeringWheelControl input={drive.input} />
+            <PedalControls input={drive.input} />
+          </div>
+        </>
+      )}
       {drive.isBriefing && (
         <LevelBriefing
           sim={sim}
