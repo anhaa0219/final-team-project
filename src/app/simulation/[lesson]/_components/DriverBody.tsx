@@ -1,11 +1,5 @@
 import { MeshStandardMaterial } from 'three';
-import {
-  HIP_POSITION,
-  SEAT_X,
-  SHOULDER_HALF_WIDTH,
-  SHOULDER_HEIGHT,
-  SHOULDER_Z,
-} from '../_lib/carLayout';
+import type { CarLayout } from '../_lib/carLayout';
 
 // Seen from outside (chase view): a seated driver in a race suit and helmet. Same car frame as
 // the cockpit; the arms and hands are drawn by DriverArms / RealCar.
@@ -13,22 +7,25 @@ const SUIT = new MeshStandardMaterial({ color: '#27313f', roughness: 0.85 });
 const HELMET = new MeshStandardMaterial({ color: '#eceff2', roughness: 0.28, metalness: 0.1 });
 const VISOR = new MeshStandardMaterial({ color: '#0a0e13', roughness: 0.05, metalness: 0.7 });
 
-const HIPS = HIP_POSITION;
-const TORSO_LEAN = Math.atan2(SHOULDER_Z - HIPS[2], SHOULDER_HEIGHT - HIPS[1]);
-const TORSO_CENTRE: [number, number, number] = [
-  0,
-  (HIPS[1] + SHOULDER_HEIGHT) / 2,
-  (HIPS[2] + SHOULDER_Z) / 2,
-];
-const HEAD: [number, number, number] = [0, SHOULDER_HEIGHT + 0.15, SHOULDER_Z + 0.02];
 const VISOR_ARC = 1.9;
 
-export function DriverBody() {
+/** Torso and head from where this car seats its driver. */
+function bodyOf({ hip, shoulderHeight, shoulderZ }: CarLayout) {
+  return {
+    torsoLean: Math.atan2(shoulderZ - hip[2], shoulderHeight - hip[1]),
+    torsoCentre: [0, (hip[1] + shoulderHeight) / 2, (hip[2] + shoulderZ) / 2] as const,
+    head: [0, shoulderHeight + 0.15, shoulderZ + 0.02] as const,
+  };
+}
+
+export function DriverBody({ layout }: { layout: CarLayout }) {
+  const { seatX, shoulderHalfWidth, shoulderHeight, shoulderZ } = layout;
+  const { torsoLean, torsoCentre, head } = bodyOf(layout);
   return (
-    <group position={[SEAT_X, 0, 0]}>
+    <group position={[seatX, 0, 0]}>
       <mesh
-        position={TORSO_CENTRE}
-        rotation={[TORSO_LEAN, 0, 0]}
+        position={torsoCentre}
+        rotation={[torsoLean, 0, 0]}
         scale={[1.25, 1, 0.85]}
         material={SUIT}
         castShadow
@@ -38,16 +35,16 @@ export function DriverBody() {
       {[-1, 1].map((side) => (
         <mesh
           key={side}
-          position={[side * SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z]}
+          position={[side * shoulderHalfWidth, shoulderHeight, shoulderZ]}
           material={SUIT}
         >
           <sphereGeometry args={[0.075, 14, 10]} />
         </mesh>
       ))}
-      <mesh position={[0, SHOULDER_HEIGHT + 0.04, SHOULDER_Z + 0.01]} material={SUIT}>
+      <mesh position={[0, shoulderHeight + 0.04, shoulderZ + 0.01]} material={SUIT}>
         <cylinderGeometry args={[0.055, 0.07, 0.08, 14]} />
       </mesh>
-      <group position={HEAD}>
+      <group position={head}>
         <mesh scale={[0.95, 1.02, 1.1]} material={HELMET} castShadow>
           <sphereGeometry args={[0.125, 28, 20]} />
         </mesh>

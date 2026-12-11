@@ -1,16 +1,20 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
-import { useRef, type RefObject } from 'react';
+import { useMemo, useRef, type RefObject } from 'react';
 import { Quaternion, Vector3, type Group, type Mesh } from 'three';
-import { SEAT_X, SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z } from '../_lib/carLayout';
+import type { CarLayout } from '../_lib/carLayout';
 
 const UPPER_ARM = 0.34;
 const FOREARM = 0.33;
 const UP = new Vector3(0, 1, 0);
-const SHOULDERS = {
-  left: new Vector3(SEAT_X - SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z),
-  right: new Vector3(SEAT_X + SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z),
-};
+
+function shouldersOf(layout: CarLayout): Record<'left' | 'right', Vector3> {
+  const { seatX, shoulderHalfWidth, shoulderHeight, shoulderZ } = layout;
+  return {
+    left: new Vector3(seatX - shoulderHalfWidth, shoulderHeight, shoulderZ),
+    right: new Vector3(seatX + shoulderHalfWidth, shoulderHeight, shoulderZ),
+  };
+}
 
 type Side = 'left' | 'right';
 type Bones = { upper: Mesh | null; lower: Mesh | null };
@@ -32,8 +36,7 @@ function placeBone(bone: Mesh | null, from: Vector3, to: Vector3) {
 }
 
 /** Two-bone IK: shoulder → elbow → hand, elbow pointing down and out like a relaxed driver. */
-function solveArm(side: Side, hand: Group, cabin: Group, bones: Bones) {
-  const shoulder = SHOULDERS[side];
+function solveArm(shoulder: Vector3, side: Side, hand: Group, cabin: Group, bones: Bones) {
   const cuff = hand.getObjectByName('cuff');
   if (!cuff) return; // hand model still loading
   const target = cuff.getWorldPosition(scratch.hand);
@@ -55,9 +58,11 @@ function solveArm(side: Side, hand: Group, cabin: Group, bones: Bones) {
 type DriverArmsProps = {
   cabinRef: RefObject<Group | null>;
   handRefs: RefObject<{ left: Group | null; right: Group | null }>;
+  layout: CarLayout;
 };
 
-export function DriverArms({ cabinRef, handRefs }: DriverArmsProps) {
+export function DriverArms({ cabinRef, handRefs, layout }: DriverArmsProps) {
+  const shoulders = useMemo(() => shouldersOf(layout), [layout]);
   const bones = useRef<Record<Side, Bones>>({
     left: { upper: null, lower: null },
     right: { upper: null, lower: null },
@@ -69,7 +74,7 @@ export function DriverArms({ cabinRef, handRefs }: DriverArmsProps) {
     cabin.updateWorldMatrix(true, true);
     (['left', 'right'] as const).forEach((side) => {
       const hand = handRefs.current[side];
-      if (hand) solveArm(side, hand, cabin, bones.current[side]);
+      if (hand) solveArm(shoulders[side], side, hand, cabin, bones.current[side]);
     });
   });
 

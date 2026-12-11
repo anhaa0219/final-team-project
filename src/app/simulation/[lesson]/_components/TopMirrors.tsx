@@ -3,10 +3,10 @@ import { RoundedBox, useFBO } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
 import { MeshBasicMaterial, type Group, type PerspectiveCamera } from 'three';
-import { EYE_POSITION, EYE_ROTATION, MIRROR_CAMERAS } from '../_lib/carLayout';
+import type { CarLayout } from '../_lib/carLayout';
 
 type MirrorSpec = {
-  camera: [number, number, number]; // where the mirror "looks from", car frame
+  camera: keyof CarLayout['mirrors']; // where the mirror "looks from"
   turn: number; // camera yaw; π looks straight back
   fov: number;
   size: [number, number]; // on-screen glass size, metres at STRIP_DISTANCE
@@ -18,15 +18,15 @@ const BEZEL = new MeshBasicMaterial({ color: '#0a0a0b', depthTest: false });
 // Left wing, rear-view, right wing — side mirrors look back and slightly outward.
 const MIRRORS: MirrorSpec[] = [
   {
-    camera: MIRROR_CAMERAS.left,
+    camera: 'left',
     turn: Math.PI - 0.2,
     fov: 30,
     size: [0.092, 0.054],
     at: [-0.24, 0.17],
   },
-  { camera: MIRROR_CAMERAS.rear, turn: Math.PI, fov: 19, size: [0.18, 0.046], at: [0, 0.176] },
+  { camera: 'rear', turn: Math.PI, fov: 19, size: [0.18, 0.046], at: [0, 0.176] },
   {
-    camera: MIRROR_CAMERAS.right,
+    camera: 'right',
     turn: Math.PI + 0.2,
     fov: 30,
     size: [0.092, 0.054],
@@ -38,7 +38,7 @@ const MIRRORS: MirrorSpec[] = [
  * Three live mirrors along the top of the view. Each frame one mirror camera renders the world
  * behind the car into a small texture, so each mirror refreshes every third frame.
  */
-export function TopMirrors() {
+export function TopMirrors({ layout }: { layout: CarLayout }) {
   const left = useFBO(200, 116);
   const rear = useFBO(400, 106);
   const right = useFBO(200, 116);
@@ -71,11 +71,11 @@ export function TopMirrors() {
             cameras.current[i] = camera;
           }}
           args={[mirror.fov, mirror.size[0] / mirror.size[1], 0.1, 450]}
-          position={mirror.camera}
+          position={layout.mirrors[mirror.camera]}
           rotation={[0, mirror.turn, 0]}
         />
       ))}
-      <group ref={strip} position={EYE_POSITION} rotation={EYE_ROTATION}>
+      <group ref={strip} position={layout.eye} rotation={layout.eyeRotation}>
         {MIRRORS.map((mirror, i) => (
           <group key={i} position={[mirror.at[0], mirror.at[1], -STRIP_DISTANCE]}>
             <RoundedBox
