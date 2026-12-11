@@ -9,6 +9,7 @@ import { crossIdOf, type RoadMap } from '../_lib/map/buildMap';
 import { cellCentre } from '../_lib/map/geometry';
 import type { Session } from '../_lib/session';
 import { CitySky } from './CitySky';
+import { DirectionBoards } from './DirectionBoards';
 import { GoalMarker } from './GoalMarker';
 import { JunctionLights } from './JunctionLights';
 import { LevelCity } from './LevelCity';
@@ -47,6 +48,7 @@ export function LevelScene({ map, sim, seed, sessionRef, input, hud, view }: Lev
       <RoadPaint map={map} />
       <RailTracks map={map} />
       <MapSigns map={map} />
+      <DirectionBoards map={map} />
       {sim.goal && <GoalMarker map={map} route={sim.player} goal={sim.goal} />}
       <JunctionLights map={map} hasLight={sim.light !== undefined} sessionRef={sessionRef} />
       {map.tiles.map((tile) =>

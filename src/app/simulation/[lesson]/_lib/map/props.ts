@@ -1,11 +1,15 @@
 // Where signs and traffic-light posts stand: on the right-hand pavement, facing the traffic.
 import type { Axis, Dir } from '@/lib/simLevels/types';
 import type { Face, SignType } from '@/lib/questions/types';
+import { mergedSigns } from './autoSigns';
 import type { RoadMap } from './buildMap';
 import {
   boxHalf,
+  cellAt,
   cellCentre,
+  cellKey,
   CROSSWALK_DEPTH,
+  DIR_VECTOR,
   LANE_WIDTH,
   lanesOf,
   offsetPoint,
@@ -48,18 +52,26 @@ function tileSigns(map: RoadMap): SignSpot[] {
       tile.kind === 'cross'
         ? -(boxHalf(lanes) + (tile.crosswalks ? CROSSWALK_DEPTH : 0) + 6)
         : -TILE / 2 + 4;
-    return (tile.signs ?? []).map((sign, i) => {
+    return (mergedSigns(map).get(cellKey(tile.at)) ?? []).map((sign, i) => {
       const spot = offsetPoint(centre, sign.dir, ahead + i * 1.2, lanes * LANE_WIDTH + KERB_M);
       return { type: sign.type, ...spot, face: faceTowards(sign.dir) };
     });
   });
 }
 
-/** "Явган хүний гарц" (5.19) on the right of each traffic stream, 1 m before every zebra. */
+/** "Явган хүний гарц" (5.19) on the right of each traffic stream, 1 m before every zebra. At a
+ *  junction only traffic coming in reads it: the one leaving would have it inside the junction. */
 function crosswalkSigns(map: RoadMap): SignSpot[] {
   return map.crosswalks.flatMap((zebra) => {
-    const travels: Dir[] = zebra.axis === 'ew' ? ['n', 's'] : ['e', 'w'];
-    return travels.map((dir) => ({
+    const centre = cellCentre(cellAt(zebra.x, zebra.z));
+    const travels = (zebra.axis === 'ew' ? ['n', 's'] : ['e', 'w']) as Dir[];
+    const readers = zebra.crossId
+      ? travels.filter((dir) => {
+          const towards = DIR_VECTOR[dir];
+          return towards.x * (centre.x - zebra.x) + towards.z * (centre.z - zebra.z) > 0;
+        })
+      : travels;
+    return readers.map((dir) => ({
       type: 'crosswalk' as const,
       ...offsetPoint(zebra, dir, -(zebra.depth / 2 + 1), zebra.halfLength + KERB_M),
       face: faceTowards(dir),

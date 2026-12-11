@@ -1,5 +1,7 @@
-// White paint as axis-aligned rectangles: lane lines, stop lines and zebra stripes.
-import type { Dir } from '@/lib/simLevels/types';
+// White paint as axis-aligned rectangles: lane lines (long dashes on the approach to a junction),
+// edge lines, stop lines and zebra stripes.
+import type { Dir, RoadTile } from '@/lib/simLevels/types';
+import { mergedSigns } from './autoSigns';
 import type { RoadMap } from './buildMap';
 import {
   axisOf,
@@ -26,8 +28,9 @@ export type MarkRect = {
 };
 
 const LINE_WIDTH = 0.15;
-const DASH_M = 3;
-const DASH_GAP_M = 6;
+const NORMAL = { dash: 3, gap: 6 };
+const LONG = { dash: 6, gap: 2 }; // approach line: the last 20 m before a junction
+const EDGE_IN_M = 0.25; // edge line centre, inside the asphalt edge
 const STOP_DEPTH = 0.4;
 const STRIPE_WIDTH = 0.5;
 const STRIPE_PITCH = 1;
@@ -54,37 +57,78 @@ function dashes(
   from: number,
   to: number,
   skip: [number, number] | null,
+  { dash, gap } = NORMAL,
 ) {
   const out: MarkRect[] = [];
-  for (let s = from; s + DASH_M <= to; s += DASH_M + DASH_GAP_M) {
-    if (skip && s + DASH_M > skip[0] && s < skip[1]) continue;
-    out.push(strip(axis, centre, offset, s, s + DASH_M));
+  for (let s = from; s + dash <= to; s += dash + gap) {
+    if (skip && s + dash > skip[0] && s < skip[1]) continue;
+    out.push(strip(axis, centre, offset, s, s + dash));
   }
   return out;
 }
 
-/** Lane lines along one stretch of road (both directions), from `from` to `to` along its axis. */
-function laneLines(
+/** Solid edge lines just inside both asphalt edges, broken over a zebra. */
+function edgeLines(
   axis: 'ns' | 'ew',
   centre: { x: number; z: number },
   lanes: number,
   from: number,
   to: number,
   skip: [number, number] | null,
-  solid: boolean,
 ) {
-  const out: MarkRect[] = [];
-  if (lanes === 1) {
-    out.push(
-      ...(solid ? [strip(axis, centre, 0, from, to)] : dashes(axis, centre, 0, from, to, skip)),
+  const offset = lanes * LANE_WIDTH - EDGE_IN_M;
+  const spans: [number, number][] = skip
+    ? [
+        [from, skip[0]],
+        [skip[1], to],
+      ]
+    : [[from, to]];
+  return [-1, 1].flatMap((side) => spans.map(([a, b]) => strip(axis, centre, side * offset, a, b)));
+}
+
+/** Lane lines of a plain road tile: a road user heading into a junction sees long dashes on the
+ *  last half of the tile (on two-lane roads only their own lane line changes). */
+function roadLines(map: RoadMap, tile: RoadTile, skip: [number, number] | null) {
+  const centre = cellCentre(tile.at);
+  const halves: [number, number][] = [
+    [-TILE / 2, 0],
+    [0, TILE / 2],
+  ];
+  const ends: Dir[] = tile.axis === 'ns' ? ['n', 's'] : ['w', 'e']; // towards -axis, towards +axis
+  const intoJunction = (dir: Dir) =>
+    map.byCell.get(cellKey(neighbour(tile.at, dir)))?.kind === 'cross';
+  const line = (offset: number, readers: Dir[]) => {
+    const longFrom = readers.filter(intoJunction).map((dir) => (dir === ends[0] ? -TILE / 2 : 0));
+    if (longFrom.length === 0) return dashes(tile.axis, centre, offset, -TILE / 2, TILE / 2, skip);
+    return halves.flatMap(([from, to]) =>
+      dashes(tile.axis, centre, offset, from, to, skip, longFrom.includes(from) ? LONG : NORMAL),
     );
-    return out;
-  }
-  for (const side of [-1, 1]) {
-    out.push(strip(axis, centre, side * 0.15, from, to)); // double solid centre line
-    out.push(...dashes(axis, centre, side * LANE_WIDTH, from, to, skip));
-  }
-  return out;
+  };
+  if (lanesOf(tile) === 1) return line(0, ends);
+  return ends.flatMap((dir) => {
+    const divider = offsetPoint(centre, dir, 0, LANE_WIDTH);
+    const offset = tile.axis === 'ns' ? divider.x - centre.x : divider.z - centre.z;
+    // one half of the double solid centre line, then this direction's lane line
+    return [
+      strip(tile.axis, centre, Math.sign(offset) * 0.15, -TILE / 2, TILE / 2),
+      ...line(offset, [dir]),
+    ];
+  });
+}
+
+/** Lane lines on a junction arm, from `from` to `to` along its axis: solid up to the junction. */
+function laneLines(
+  axis: 'ns' | 'ew',
+  centre: { x: number; z: number },
+  lanes: number,
+  from: number,
+  to: number,
+) {
+  if (lanes === 1) return [strip(axis, centre, 0, from, to)];
+  return [-1, 1].flatMap((side) => [
+    strip(axis, centre, side * 0.15, from, to), // double solid centre line
+    ...dashes(axis, centre, side * LANE_WIDTH, from, to, null),
+  ]);
 }
 
 function armStretch(dir: Dir, half: number, zebra: number): [number, number] {
@@ -100,17 +144,22 @@ export function markingRects(map: RoadMap): MarkRect[] {
     const centre = cellCentre(tile.at);
     const lanes = lanesOf(tile);
     if (tile.kind === 'road') {
-      const skip: [number, number] | null = tile.crosswalk
+      const hasZebra = map.crosswalks.some(
+        (zebra) => !zebra.crossId && zebra.x === centre.x && zebra.z === centre.z,
+      );
+      const skip: [number, number] | null = hasZebra
         ? [-CROSSWALK_DEPTH / 2 - 1, CROSSWALK_DEPTH / 2 + 1]
         : null;
-      rects.push(...laneLines(tile.axis, centre, lanes, -TILE / 2, TILE / 2, skip, false));
+      rects.push(...roadLines(map, tile, skip));
+      rects.push(...edgeLines(tile.axis, centre, lanes, -TILE / 2, TILE / 2, skip));
       continue;
     }
     const half = boxHalf(lanes);
     for (const dir of ['n', 'e', 's', 'w'] as Dir[]) {
       if (!map.byCell.has(cellKey(neighbour(tile.at, dir)))) continue;
       const [from, to] = armStretch(dir, half, tile.crosswalks ? CROSSWALK_DEPTH : 0);
-      rects.push(...laneLines(axisOf(dir), centre, lanes, from, to, null, true));
+      rects.push(...laneLines(axisOf(dir), centre, lanes, from, to));
+      rects.push(...edgeLines(axisOf(dir), centre, lanes, from, to, null));
     }
   }
   for (const line of map.stopLines) {
@@ -150,9 +199,8 @@ export function yieldTeeth(map: RoadMap): TeethMark[] {
     const cross = map.tiles.find(
       (t) => t.kind === 'cross' && `x${t.at[0]},${t.at[1]}` === line.crossId,
     );
-    const isGiveWay = cross?.signs?.some(
-      (sign) => sign.type === 'giveWay' && sign.dir === line.dir,
-    );
+    const signs = cross ? (mergedSigns(map).get(cellKey(cross.at)) ?? []) : [];
+    const isGiveWay = signs.some((sign) => sign.type === 'giveWay' && sign.dir === line.dir);
     if (!cross || !isGiveWay) return [];
     const width = lanesOf(cross) * LANE_WIDTH;
     const count = Math.floor(width / (TOOTH_M * 1.5));

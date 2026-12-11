@@ -5,6 +5,7 @@ import { seeded, STYLE_COUNT, type Spot } from '@/components/backdrop/city/cityP
 import type { UbBuilding } from '@/components/backdrop/city/ubCity';
 import type { RoadMap } from './buildMap';
 import { boxHalf, cellCentre, cellKey, LANE_WIDTH, lanesOf, TILE } from './geometry';
+import { directionBoards } from './directionBoards';
 import { lightPosts, signSpots, walkerPosts } from './props';
 import { onAsphalt } from './surface';
 
@@ -86,7 +87,7 @@ function overlaps(a: Lot, b: Lot): boolean {
 }
 
 function posts(map: RoadMap) {
-  return [...signSpots(map), ...lightPosts(map), ...walkerPosts(map)];
+  return [...signSpots(map), ...lightPosts(map), ...walkerPosts(map), ...directionBoards(map)];
 }
 
 export function cityLots(map: RoadMap, seed: number): UbBuilding[] {

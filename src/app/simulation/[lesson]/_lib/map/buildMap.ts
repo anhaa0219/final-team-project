@@ -1,6 +1,6 @@
 // Turns a level's tiles into what traffic and rules need: lanes, junction connectors, stop lines,
 // crosswalks and the asphalt area.
-import type { Axis, CrossTile, Dir, RoadTile, Tile, Turn } from '@/lib/simLevels/types';
+import type { Axis, Cell, CrossTile, Dir, RoadTile, Tile, Turn } from '@/lib/simLevels/types';
 import {
   axisOf,
   boxHalf,
@@ -43,6 +43,7 @@ export type RoadMap = {
   tiles: Tile[];
   byCell: Map<string, Tile>;
   defaultLimitKmh: number;
+  hasLight: boolean; // the level has traffic lights (officer junctions show them only then)
   lanes: Lane[];
   connectors: Connector[];
   stopLines: StopLine[];
@@ -103,16 +104,19 @@ function addRoad(map: RoadMap, tile: RoadTile) {
     offsetPoint(centre, dirs[0], TILE / 2, 0),
   ];
   map.asphalt.push(rectAround(a, b, lanes * LANE_WIDTH));
-  if (tile.crosswalk) {
-    map.crosswalks.push({
-      id: `z${cellKey(tile.at)}`,
-      crossId: null,
-      ...centre,
-      axis: tile.axis === 'ns' ? 'ew' : 'ns',
-      halfLength: lanes * LANE_WIDTH,
-      depth: CROSSWALK_DEPTH,
-    });
-  }
+  if (tile.crosswalk) map.crosswalks.push(midBlockZebra(tile));
+}
+
+/** A zebra across the middle of a plain road tile. */
+function midBlockZebra(tile: RoadTile): Crosswalk {
+  return {
+    id: `z${cellKey(tile.at)}`,
+    crossId: null,
+    ...cellCentre(tile.at),
+    axis: tile.axis === 'ns' ? 'ew' : 'ns',
+    halfLength: lanesOf(tile) * LANE_WIDTH,
+    depth: CROSSWALK_DEPTH,
+  };
 }
 
 function addConnectors(map: RoadMap, tile: CrossTile, arms: Dir[]) {
@@ -205,11 +209,19 @@ function addCross(map: RoadMap, tile: CrossTile) {
   addConnectors(map, tile, arms);
 }
 
-export function buildMap(tiles: Tile[], defaultLimitKmh: number): RoadMap {
+/** `extraCrosswalks`: plain road cells that get a zebra after the level's own (their indices stay). */
+export type BuildOptions = { hasLight?: boolean; extraCrosswalks?: Cell[] };
+
+export function buildMap(
+  tiles: Tile[],
+  defaultLimitKmh: number,
+  { hasLight = true, extraCrosswalks = [] }: BuildOptions = {},
+): RoadMap {
   const map: RoadMap = {
     tiles,
     byCell: new Map(tiles.map((tile) => [cellKey(tile.at), tile])),
     defaultLimitKmh,
+    hasLight,
     lanes: [],
     connectors: [],
     stopLines: [],
@@ -219,6 +231,10 @@ export function buildMap(tiles: Tile[], defaultLimitKmh: number): RoadMap {
   for (const tile of tiles) {
     if (tile.kind === 'road') addRoad(map, tile);
     else addCross(map, tile);
+  }
+  for (const cell of extraCrosswalks) {
+    const tile = map.byCell.get(cellKey(cell));
+    if (tile?.kind === 'road' && !tile.crosswalk) map.crosswalks.push(midBlockZebra(tile));
   }
   return map;
 }
