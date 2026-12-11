@@ -4,27 +4,28 @@ import { useFrame } from '@react-three/fiber';
 import { Suspense, useMemo, useRef, type RefObject } from 'react';
 import type { Group } from 'three';
 import { animateCar } from '../_lib/carMotion';
-import { CAR_URL, prepareCar } from '@/components/scene/carModel';
+import { prepareCar } from '@/components/scene/carModel';
+import { STREET_CARS, type StreetCarModel } from '@/components/scene/streetCars';
 import type { Session } from '../_lib/session';
 import { RiggedHand } from './RiggedHand';
 
 type RealCarProps = {
   sessionRef: RefObject<Session>;
   handRefs: RefObject<{ left: Group | null; right: Group | null }>;
+  model: StreetCarModel;
 };
 
 /**
- * The player's car: the hatchback glTF (CC-BY 4.0, see public/CREDITS.md) with a working steering
+ * The player's car: the chosen street car (CC-BY 4.0, see public/CREDITS.md) with a working steering
  * wheel, steered and rolling road wheels, and the driver's hands on the yoke.
  */
-export function RealCar({ sessionRef, handRefs }: RealCarProps) {
-  const { scene } = useGLTF(CAR_URL);
-  const car = useMemo(() => prepareCar(scene), [scene]);
-  const carRef = useRef(car);
+export function RealCar({ sessionRef, handRefs, model }: RealCarProps) {
+  const { scene } = useGLTF(STREET_CARS[model].url);
+  const car = useMemo(() => prepareCar(scene, model), [scene, model]);
   const handsPivot = useRef<Group>(null);
 
   useFrame((_, delta) => {
-    animateCar(carRef.current, sessionRef.current, Math.min(delta, 0.1), handsPivot.current);
+    animateCar(car, sessionRef.current, Math.min(delta, 0.1), handsPivot.current);
   });
 
   return (
@@ -51,5 +52,3 @@ export function RealCar({ sessionRef, handRefs }: RealCarProps) {
     </group>
   );
 }
-
-useGLTF.preload(CAR_URL);

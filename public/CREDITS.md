@@ -53,14 +53,14 @@ Full text: https://github.com/immersive-web/webxr-input-profiles/blob/main/LICEN
 
 ## Sketchfab — CC BY 4.0 (attribution required)
 
-| File                       | Asset                                                                                                                                                                                                       |
-| -------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `models/car/Hatchback.glb` | Based on "Toyota Prius 2012" (https://sketchfab.com/3d-models/toyota-prius-2012-04eaf6b288cc466785365b7d985e3b29) by [Doz3](https://sketchfab.com/Doz3), licensed under CC-BY-4.0.                          |
-| `models/car/Jeep.glb`      | Based on "Toyota_land_cruiser" (https://sketchfab.com/3d-models/toyota-land-cruiser-5d9786f638b24c8ead09bb158dc8812d) by [Jean-llace cars™](https://sketchfab.com/JeanWallace10), licensed under CC-BY-4.0. |
-| `models/car/Sedan.glb`     | Based on "2015 Lexus GS" (https://sketchfab.com/3d-models/2015-lexus-gs-5a1cb47a136d45a3a760f33711eb3bef) by [DisneyCars](https://sketchfab.com/supercarmodels), licensed under CC-BY-4.0.                  |
+| File                       | Asset                                                                                                                                                                                              |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `models/car/Hatchback.glb` | Based on "Toyota Prius 2012" (https://sketchfab.com/3d-models/toyota-prius-2012-04eaf6b288cc466785365b7d985e3b29) by [Doz3](https://sketchfab.com/Doz3), licensed under CC-BY-4.0.                 |
+| `models/car/Crossover.glb` | Based on "2023 Lexus RX450h" (https://sketchfab.com/3d-models/2023-lexus-rx450h-13ddc257995b4e3fa6be35af690251c8) by [tonielpro520](https://sketchfab.com/tonielpro520), licensed under CC-BY-4.0. |
+| `models/car/Sedan.glb`     | Based on "2015 Lexus GS" (https://sketchfab.com/3d-models/2015-lexus-gs-5a1cb47a136d45a3a760f33711eb3bef) by [DisneyCars](https://sketchfab.com/supercarmodels), licensed under CC-BY-4.0.         |
 
 Licence: [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/). Changes made:
 emblems and lettering removed, wheel-cap logos replaced with plain silver, scaled to metres, turned
 to face -z and re-centred, wheels and the hatchback's steering wheel split into parts of their own, meshes merged and simplified, textures
-resized to 1k WebP, meshopt-compressed; body paint recoloured at runtime. Toyota, Prius, Land Cruiser
-and Lexus are trademarks of Toyota Motor Corporation; the app shows no brand.
+resized to 1k WebP, meshopt-compressed; body paint recoloured at runtime. Toyota, Prius and Lexus
+are trademarks of Toyota Motor Corporation; the app shows no brand.

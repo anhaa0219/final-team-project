@@ -7,7 +7,8 @@ import type { HudStore } from '../_lib/hudStore';
 import { pressCabin } from '../_lib/cabin';
 import { advanceSession, shiftDirection, type Session } from '../_lib/session';
 import { speedKmh } from '../_lib/vehicle';
-import type { CameraView } from '../_lib/carLayout';
+import { carLayout, type CameraView } from '../_lib/carLayout';
+import type { StreetCarModel } from '@/components/scene/streetCars';
 import { ChaseCamera } from './ChaseCamera';
 import { Cockpit } from './Cockpit';
 import { Headlamps } from './Headlamps';
@@ -27,6 +28,7 @@ type PlayerCarProps = {
 
 /** Runs the simulation every frame and moves the player's car, cabin sway and the sun with it. */
 export function PlayerCar({ sessionRef, input, hud, view, night = false }: PlayerCarProps) {
+  const model: StreetCarModel = 'hatchback'; // the car picker comes next
   const hands = useRef<{ left: Group | null; right: Group | null }>({ left: null, right: null });
   const car = useRef<Group>(null);
   const body = useRef<Group>(null);
@@ -103,9 +105,9 @@ export function PlayerCar({ sessionRef, input, hud, view, night = false }: Playe
       <group ref={car}>
         <group ref={body}>
           <Suspense fallback={null}>
-            <RealCar sessionRef={sessionRef} handRefs={hands} />
+            <RealCar sessionRef={sessionRef} handRefs={hands} model={model} />
           </Suspense>
-          <Cockpit handRefs={hands} view={view} />
+          <Cockpit handRefs={hands} view={view} layout={carLayout(model)} />
         </group>
         <Headlamps sessionRef={sessionRef} />
       </group>

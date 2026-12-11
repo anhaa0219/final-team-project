@@ -1,21 +1,52 @@
+import { STREET_CARS, type StreetCarModel } from '@/components/scene/streetCars';
+
 // Where things sit in the player's car, in the simulation's car frame:
 // origin on the ground at the middle of the wheelbase, +x = driver's right, front = -z.
-// Measured from public/models/car/Hatchback.glb: left-hand drive, steering wheel centre at
-// (-0.36, 0.94, -0.46), wing mirrors at x = ±0.98, roof lining about 1.40 m up.
+// Everything follows the car's steering wheel (the offsets below were tuned in the hatchback).
 
 export type CameraView = 'cockpit' | 'chase';
+type Point = [number, number, number];
 
-export const SEAT_X = -0.36; // the driver's seat, straight behind the steering wheel
-export const EYE_POSITION: [number, number, number] = [SEAT_X, 1.22, 0];
-export const EYE_ROTATION: [number, number, number] = [-0.15, 0, 0];
-export const SHOULDER_HEIGHT = 1.03;
-export const SHOULDER_Z = 0.03;
-export const SHOULDER_HALF_WIDTH = 0.19;
-export const HIP_POSITION: [number, number, number] = [0, 0.61, -0.05]; // x is relative to SEAT_X
-
-// Mirror cameras: just behind each wing-mirror glass, and inside the cabin looking out the back.
-export const MIRROR_CAMERAS = {
-  left: [-1.02, 1.04, -0.6] as [number, number, number],
-  rear: [0, 1.22, 0.9] as [number, number, number],
-  right: [1.02, 1.04, -0.6] as [number, number, number],
+export type CarLayout = {
+  seatX: number; // the driver's seat, straight behind the steering wheel
+  eye: Point;
+  eyeRotation: Point;
+  shoulderHeight: number;
+  shoulderZ: number;
+  shoulderHalfWidth: number;
+  hip: Point; // x is relative to seatX
+  // Mirror cameras: just behind each wing-mirror glass, and inside the cabin looking out the back.
+  mirrors: { left: Point; rear: Point; right: Point };
 };
+
+const EYE_ABOVE_RIM = 0.29;
+const EYE_BEHIND_RIM = 0.46;
+
+function layoutFor(model: StreetCarModel): CarLayout {
+  const { steeringCentre, wingMirror } = STREET_CARS[model];
+  const [seatX, rimY, rimZ] = steeringCentre;
+  const eye: Point = [seatX, rimY + EYE_ABOVE_RIM, rimZ + EYE_BEHIND_RIM];
+  const [mirrorX, mirrorY, mirrorZ] = wingMirror;
+  return {
+    seatX,
+    eye,
+    eyeRotation: [-0.15, 0, 0],
+    shoulderHeight: eye[1] - 0.19,
+    shoulderZ: eye[2] + 0.03,
+    shoulderHalfWidth: 0.19,
+    hip: [0, eye[1] - 0.61, eye[2] - 0.05],
+    mirrors: {
+      left: [mirrorX, mirrorY, mirrorZ],
+      rear: [0, eye[1], eye[2] + 0.9],
+      right: [-mirrorX, mirrorY, mirrorZ],
+    },
+  };
+}
+
+const LAYOUTS = Object.fromEntries(
+  (Object.keys(STREET_CARS) as StreetCarModel[]).map((model) => [model, layoutFor(model)]),
+) as Record<StreetCarModel, CarLayout>;
+
+export function carLayout(model: StreetCarModel): CarLayout {
+  return LAYOUTS[model];
+}
