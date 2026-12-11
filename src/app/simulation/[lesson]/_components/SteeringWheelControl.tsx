@@ -1,10 +1,11 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { InputReader } from '../_hooks/useDrivingInput';
+import type { MobileControlMetrics } from '../_lib/mobileCockpitLayout';
 
-type Props = { input: InputReader };
+type Props = { input: InputReader; metrics: MobileControlMetrics };
 
-export function SteeringWheelControl({ input }: Props) {
+export function SteeringWheelControl({ input, metrics }: Props) {
   const pointerId = useRef<number | null>(null);
   const control = useRef<HTMLDivElement>(null);
   const startX = useRef(0);
@@ -45,8 +46,12 @@ export function SteeringWheelControl({ input }: Props) {
   return (
     <div
       ref={control}
-      className={`pointer-events-auto relative h-[clamp(4.5rem,20vw,7rem)] w-[clamp(4.5rem,20vw,7rem)] select-none rounded-full border-2 ${Math.abs(steer) > 0.02 ? 'border-amber-300 bg-slate-900/90' : 'border-white/25 bg-slate-950/80'} shadow-2xl`}
-      style={{ touchAction: 'none' }}
+      className={`pointer-events-auto relative shrink-0 select-none rounded-full border-2 ${Math.abs(steer) > 0.02 ? 'border-amber-300 bg-slate-900/90' : 'border-white/25 bg-slate-950/80'} shadow-2xl`}
+      style={{
+        touchAction: 'none',
+        width: metrics.steeringDiameter,
+        height: metrics.steeringDiameter,
+      }}
       onPointerDown={(event) => {
         if (pointerId.current !== null) return;
         pointerId.current = event.pointerId;
@@ -55,7 +60,7 @@ export function SteeringWheelControl({ input }: Props) {
       }}
       onPointerMove={(event) => {
         if (pointerId.current !== event.pointerId) return;
-        apply((event.clientX - startX.current) / 70);
+        apply((event.clientX - startX.current) / metrics.steeringTravel);
       }}
       onPointerUp={(event) => {
         if (pointerId.current !== event.pointerId) return;

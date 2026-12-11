@@ -7,6 +7,7 @@ import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { scenarioCourse } from '../_lib/scenarioCourse';
 import { lessonScenario } from '../_lib/scenarios';
 import { drawSpeedLimit } from '../_lib/signFaces';
+import { getMobileControlMetrics } from '../_lib/mobileCockpitLayout';
 import { Briefing } from './Briefing';
 import { DriveCanvas } from './DriveCanvas';
 import { DrivingScene } from './DrivingScene';
@@ -20,7 +21,8 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
   const scenario = useMemo(() => lessonScenario(lessonNumber), [lessonNumber]);
   const drawLimit = useMemo(() => drawSpeedLimit(scenario.speedLimit), [scenario.speedLimit]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
-  const { isMobile, isPortrait } = useMobileViewport();
+  const { isMobile, isPortrait, width, height } = useMobileViewport();
+  const controlMetrics = useMemo(() => getMobileControlMetrics(width, height), [width, height]);
   const drive = useDrive(
     () => scenarioCourse(scenario),
     (timeMs) => {
@@ -45,7 +47,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-black">
-      <DriveCanvas>
+      <DriveCanvas paused={drive.isPaused}>
         <DrivingScene
           scenario={scenario}
           sessionRef={drive.sessionRef}
@@ -76,10 +78,14 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
           {!drive.isPaused && (
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-2 px-2 sm:px-6"
-              style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+              style={{
+                paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+                paddingLeft: 'max(1.5rem, env(safe-area-inset-left))',
+                paddingRight: 'max(1.5rem, env(safe-area-inset-right))',
+              }}
             >
-              <SteeringWheelControl input={drive.input} />
-              <PedalControls input={drive.input} />
+              <SteeringWheelControl input={drive.input} metrics={controlMetrics} />
+              <PedalControls input={drive.input} metrics={controlMetrics} />
             </div>
           )}
         </>

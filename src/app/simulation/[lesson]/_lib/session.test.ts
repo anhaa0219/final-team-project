@@ -5,6 +5,7 @@ import { advanceSession, createSession, type Session } from './session';
 import type { DriveInput } from './vehicle';
 
 const FLOOR_IT: DriveInput = { throttle: 1, brake: 0, steer: 0, handbrake: false };
+const NO_INPUT: DriveInput = { throttle: 0, brake: 0, steer: 0, handbrake: false };
 
 function drive(session: Session, input: DriveInput, seconds: number) {
   session.running = true;
@@ -37,5 +38,20 @@ describe('a session on the first-chapter lesson course', () => {
   it('reports the traffic light phase through the course', () => {
     const course = scenarioCourse(lessonScenario(3));
     expect(course.light(0)).toBe('green');
+  });
+
+  it('pauses elapsed simulation time and resumes the same session', () => {
+    const session = createSession(scenarioCourse(lessonScenario(1)));
+    session.running = true;
+    advanceSession(session, FLOOR_IT, 0.2);
+    const pausedAt = session.time;
+
+    session.running = false;
+    advanceSession(session, FLOOR_IT, 0.2);
+    expect(session.time).toBe(pausedAt);
+
+    session.running = true;
+    advanceSession(session, NO_INPUT, 0.1);
+    expect(session.time).toBeGreaterThan(pausedAt);
   });
 });

@@ -8,6 +8,7 @@ import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { levelCourse } from '../_lib/levelCourse';
 import { buildMap } from '../_lib/map/buildMap';
 import { routeSketch } from '../_lib/routeSketch';
+import { getMobileControlMetrics } from '../_lib/mobileCockpitLayout';
 import { DriveCanvas } from './DriveCanvas';
 import { Hud } from './Hud';
 import { LevelBriefing } from './LevelBriefing';
@@ -46,7 +47,8 @@ export function LevelSession({
     () => true,
     () => false,
   );
-  const { isMobile, isPortrait } = useMobileViewport();
+  const { isMobile, isPortrait, width, height } = useMobileViewport();
+  const controlMetrics = useMemo(() => getMobileControlMetrics(width, height), [width, height]);
   const showMobileUi = mounted && isMobile;
   const drive = useDrive(
     () => levelCourse(sim),
@@ -68,7 +70,7 @@ export function LevelSession({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-black">
-      <DriveCanvas>
+      <DriveCanvas paused={drive.isPaused}>
         <LevelScene
           map={map}
           hasLight={sim.light !== undefined}
@@ -99,10 +101,14 @@ export function LevelSession({
           {!drive.isPaused && (
             <div
               className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-2 px-2 sm:px-6"
-              style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+              style={{
+                paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
+                paddingLeft: 'max(1.5rem, env(safe-area-inset-left))',
+                paddingRight: 'max(1.5rem, env(safe-area-inset-right))',
+              }}
             >
-              <SteeringWheelControl input={drive.input} />
-              <PedalControls input={drive.input} />
+              <SteeringWheelControl input={drive.input} metrics={controlMetrics} />
+              <PedalControls input={drive.input} metrics={controlMetrics} />
             </div>
           )}
         </>
