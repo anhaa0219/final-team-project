@@ -39,6 +39,44 @@ describe('markingRects', () => {
   });
 });
 
+describe('approach and edge lines', () => {
+  const lines = (map: ReturnType<typeof buildMap>) =>
+    markingRects(map).filter((r) => r.kind === 'line');
+  const onTile1 = (r: { z: number }, from: number, to: number) => r.z > from && r.z < to;
+
+  it('lengthens the dashes over the last 20 m before a junction', () => {
+    const map = buildMap(plus(2, { control: 'none' }), 60);
+    const centre = lines(map).filter((r) => Math.abs(r.x) < 0.01);
+    expect(centre.some((r) => onTile1(r, -60, -40) && r.sz === 6)).toBe(true);
+    expect(centre.filter((r) => onTile1(r, -40, -20)).every((r) => r.sz === 3)).toBe(true);
+  });
+
+  it('lengthens only the lane line of the traffic heading into the junction', () => {
+    const map = buildMap(plus(2, { control: 'none' }, { lanes: 2 }), 60);
+    const near = lines(map).filter((r) => onTile1(r, -60, -40));
+    expect(near.filter((r) => Math.abs(r.x - 3.5) < 0.01).some((r) => r.sz === 6)).toBe(true);
+    expect(near.filter((r) => Math.abs(r.x + 3.5) < 0.01).every((r) => r.sz === 3)).toBe(true);
+  });
+
+  it('runs a solid edge line inside both edges of a road', () => {
+    const edges = lines(buildMap(column([0]), 60)).filter(
+      (r) => Math.abs(Math.abs(r.x) - 3.25) < 0.01,
+    );
+    expect(edges.map((r) => r.sz)).toEqual([40, 40]);
+    const wide = lines(buildMap(column([0], { lanes: 2 }), 60));
+    expect(wide.filter((r) => Math.abs(Math.abs(r.x) - 6.75) < 0.01)).toHaveLength(2);
+  });
+
+  it('edges the junction arms but not the junction mouth', () => {
+    const map = buildMap(plus(2, { control: 'light' }), 60);
+    const armEdges = lines(map).filter(
+      (r) => Math.abs(Math.abs(r.x) - 3.25) < 0.01 && r.z < -60 && r.z > -100,
+    );
+    expect(armEdges.length).toBeGreaterThan(0);
+    for (const r of armEdges) expect(Math.abs(r.z + 80) - r.sz / 2).toBeGreaterThanOrEqual(4.49);
+  });
+});
+
 describe('city around the level', () => {
   const maps = [junction, avenue, buildMap(CHAPTER_14[1].tiles, 60)];
   const ring = (lot: { p: number[] }) =>
@@ -157,6 +195,11 @@ describe('yieldTeeth', () => {
     const teeth = yieldTeeth(buildMap(CHAPTER_14[1].tiles, 60));
     expect(new Set(teeth.map((t) => t.dir))).toEqual(new Set(['n', 's']));
     expect(yieldTeeth(junction)).toEqual([]);
+  });
+
+  it('follows the automatic give-way signs too', () => {
+    const teeth = yieldTeeth(buildMap(plus(2, { control: 'main', mainAxis: 'ns' }), 60));
+    expect(new Set(teeth.map((t) => t.dir))).toEqual(new Set(['e', 'w']));
   });
 });
 

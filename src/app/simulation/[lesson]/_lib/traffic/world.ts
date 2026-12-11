@@ -1,6 +1,7 @@
 // Everything around the player in a chapter level, as pure state advanced in fixed steps.
 import type { SimLevel, TrafficDef } from '@/lib/simLevels/types';
-import { buildMap, type RoadMap } from '../map/buildMap';
+import type { RoadMap } from '../map/buildMap';
+import { buildLevelMap } from '../map/levelMap';
 import { projectOnPath } from '../map/route';
 import { createAgent, driveAgent, TRAFFIC_STYLE, type Agent, type DriverStyle } from './driver';
 import { createOfficers, stepOfficers, type OfficerState } from './officer';
@@ -32,7 +33,7 @@ function styleOf(def: TrafficDef): DriverStyle {
 }
 
 export function createWorld(level: SimLevel): World {
-  const map = buildMap(level.tiles, level.limitKmh);
+  const map = buildLevelMap(level);
   const player = createAgent(map, {
     id: 'player',
     kind: 'player',

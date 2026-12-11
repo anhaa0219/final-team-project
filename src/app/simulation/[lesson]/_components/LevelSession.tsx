@@ -6,7 +6,7 @@ import { useDrive } from '../_hooks/useDrive';
 import { useMobileViewport } from '../_hooks/useMobileViewport';
 import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { levelCourse } from '../_lib/levelCourse';
-import { buildMap } from '../_lib/map/buildMap';
+import { buildLevelMap } from '../_lib/map/levelMap';
 import { routeSketch } from '../_lib/routeSketch';
 import { DriveCanvas } from './DriveCanvas';
 import { Hud } from './Hud';
@@ -39,7 +39,7 @@ export function LevelSession({
   levelsInChapter,
 }: LevelSessionProps) {
   const sketch = useMemo(() => routeSketch(sim), [sim]);
-  const map = useMemo(() => buildMap(sim.tiles, sim.limitKmh), [sim]);
+  const map = useMemo(() => buildLevelMap(sim), [sim]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
   const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
   const { isMobile, isPortrait } = useMobileViewport();
