@@ -57,13 +57,13 @@ export function MobileDrivingHud({
   const canShift = snapshot.speedKmh <= 1.08;
   const actions: MobileAction[] = [
     {
-      label: snapshot.cabin.signal === 'left' ? 'L ✓' : 'L',
+      label: 'L',
       name: 'Зүүн дохио',
       pressed: snapshot.cabin.signal === 'left',
       action: () => input.queueCabinKey('signalLeft'),
     },
     {
-      label: snapshot.cabin.signal === 'right' ? 'R ✓' : 'R',
+      label: 'R',
       name: 'Баруун дохио',
       pressed: snapshot.cabin.signal === 'right',
       action: () => input.queueCabinKey('signalRight'),

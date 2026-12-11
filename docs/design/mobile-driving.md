@@ -1,17 +1,16 @@
-# Mobile driving
+# Mobile driving PR1 (foundation)
 
-## Current implementation
+## Scope (PR1 only)
+- Mobile foundation on latest `main` simulation architecture (`DrivingSession` + `LevelSession`).
+- No PR2/PR3: no touch steering/pedals, no gear/signal/camera/quality controls, no vehicle/input logic changes.
 
-- `DrivingSession` and `LevelSession` share `useDrive`; mobile UI is layered over the existing vehicle/session pipeline.
-- `useMobileViewport` detects coarse-pointer screens and orientation. `GameFrame` uses the dynamic viewport height; overlays honor safe-area insets.
-- Mobile rendering starts at medium quality, caps DPR, disables shadows, and adapts quality using `PerformanceMonitor`. Desktop quality defaults are unchanged.
-- `MobileDrivingHud` reads the existing `HudStore` for speed, gear, RPM, elapsed time, speed limit, and active signal. Its camera, signal, direction, pause, and retry actions call existing simulation state.
-- Steering, accelerator, and brake remain held pointer controls. Pointer cancellation, capture loss, blur, hidden tabs, session completion, and restart clear their live input.
-- Desktop keyboard and gamepad input remain supported and can be combined with touch input.
+## Architecture
+- `useMobileViewport.ts`: SSR-safe `useSyncExternalStore` media-query detection (`pointer: coarse` + `max-width: 1200px`, portrait). Handles resize/orientation changes; cleans listeners.
+- `DriveCanvas.tsx`: keeps desktop quality path; mobile uses separate quality state, lower DPR cap (`0.75/1/1.25`), shadows off, antialias by quality. `touch-action: none` only on canvas wrapper when mobile.
+- `Briefing.tsx` / `ResultPanel.tsx` / `LevelBriefing.tsx` / `LevelResult.tsx`: responsive spacing/typography, safe-area padding, scrollable overlays; existing actions/content preserved.
+- `MobileDrivingHud.tsx`: display-only overlay. Reads existing `HudStore` snapshot (`speedKmh`, `gear`, `rpm`, `timeSeconds`, `limitKmh`) and shows portrait hint. No new simulation state/mutations.
+- `DrivingSession.tsx` / `LevelSession.tsx`: minimal wiring to show mobile HUD on mobile viewport; desktop HUD unchanged.
 
-## Supported gear and quality controls
-
-- The vehicle supports reverse and automatic forward gears (`R` and `D1`–`D5`); it has no park or neutral state. Direction changes are rejected above the vehicle's stop threshold.
-- Turn signals use the existing cabin state and lesson scoring rules.
-- Camera switching uses the existing cockpit/chase camera.
-- Mobile quality is automatically adjusted by the renderer. There is no user-facing quality selector; manual selection is deferred until the renderer exposes a stable user preference.
+## Boundaries / next
+- PR2: touch steering + pedals, pointer capture/cancel/blur/visibility cleanup.
+- PR3: P/R/N/D, signals, camera/quality UI, vehicle-mode integration.
