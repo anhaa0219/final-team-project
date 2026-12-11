@@ -2,7 +2,8 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useRef, type RefObject } from 'react';
 import type { Group } from 'three';
-import { ConceptCar } from '@/components/scene/ConceptCar';
+import { StreetCar } from '@/components/scene/StreetCar';
+import { trafficModel } from '@/components/scene/streetCars';
 import type { Scenario } from '../_lib/scenarios';
 import type { Session } from '../_lib/session';
 import { oncomingCar } from '../_lib/world';
@@ -34,7 +35,8 @@ export function OncomingTraffic({
   return (
     <Suspense fallback={null}>
       {Array.from({ length: count }, (_, i) => (
-        <ConceptCar
+        <StreetCar
+          model={trafficModel(i)}
           key={i}
           paint={COLORS[i % COLORS.length]}
           rotation={[0, Math.PI, 0]}

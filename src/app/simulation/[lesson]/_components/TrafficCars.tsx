@@ -2,7 +2,8 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useRef, type RefObject } from 'react';
 import type { Group, Mesh } from 'three';
-import { ConceptCar } from '@/components/scene/ConceptCar';
+import { StreetCar } from '@/components/scene/StreetCar';
+import { trafficModel } from '@/components/scene/streetCars';
 import type { TrafficDef } from '@/lib/simLevels/types';
 import type { LevelCourse } from '../_lib/levelCourse';
 import type { Session } from '../_lib/session';
@@ -54,7 +55,10 @@ export function TrafficCars({ traffic, sessionRef }: TrafficCarsProps) {
           {def.kind === 'train' ? (
             <TrainCars />
           ) : (
-            <ConceptCar paint={def.siren ? SIREN_PAINT : PAINTS[i % PAINTS.length]} />
+            <StreetCar
+              model={def.siren ? 'hatchback' : trafficModel(i)}
+              paint={def.siren ? SIREN_PAINT : PAINTS[i % PAINTS.length]}
+            />
           )}
           {def.siren && def.kind !== 'train' && <Beacons sessionRef={sessionRef} />}
           {LAMP_SPOTS.map((spot, l) => (

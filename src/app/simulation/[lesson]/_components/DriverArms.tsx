@@ -2,14 +2,14 @@
 import { useFrame } from '@react-three/fiber';
 import { useRef, type RefObject } from 'react';
 import { Quaternion, Vector3, type Group, type Mesh } from 'three';
-import { SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z } from '../_lib/carLayout';
+import { SEAT_X, SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z } from '../_lib/carLayout';
 
 const UPPER_ARM = 0.34;
 const FOREARM = 0.33;
 const UP = new Vector3(0, 1, 0);
 const SHOULDERS = {
-  left: new Vector3(-SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z),
-  right: new Vector3(SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z),
+  left: new Vector3(SEAT_X - SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z),
+  right: new Vector3(SEAT_X + SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z),
 };
 
 type Side = 'left' | 'right';

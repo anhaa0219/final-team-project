@@ -2,7 +2,7 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useMemo, useRef, type RefObject } from 'react';
 import { CanvasTexture, type Group } from 'three';
-import { ConceptCar } from '@/components/scene/ConceptCar';
+import { StreetCar } from '@/components/scene/StreetCar';
 import type { BackdropControls } from './controls';
 import { CarLights } from './life/CarLights';
 
@@ -57,7 +57,7 @@ export function HeroCar({ color, controlsRef }: HeroCarProps) {
       </mesh>
       <group ref={body}>
         <Suspense fallback={null}>
-          <ConceptCar paint={color} speedRef={speed} />
+          <StreetCar paint={color} speedRef={speed} />
         </Suspense>
         <CarLights beam />
       </group>

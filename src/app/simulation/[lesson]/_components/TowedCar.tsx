@@ -2,7 +2,7 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useRef, type RefObject } from 'react';
 import type { Group, Mesh } from 'three';
-import { ConceptCar } from '@/components/scene/ConceptCar';
+import { StreetCar } from '@/components/scene/StreetCar';
 import type { Session } from '../_lib/session';
 
 const TOW_GAP_M = 9; // centre to centre: two 4.4 m cars and a 4.5 m rope
@@ -31,7 +31,7 @@ export function TowedCar({ sessionRef }: { sessionRef: RefObject<Session> }) {
     <>
       <group ref={car}>
         <Suspense fallback={null}>
-          <ConceptCar paint="#95a5a6" />
+          <StreetCar paint="#95a5a6" />
         </Suspense>
       </group>
       <mesh ref={rope}>

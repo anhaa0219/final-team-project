@@ -4,7 +4,7 @@ import { useFrame } from '@react-three/fiber';
 import { Suspense, useMemo, useRef, type RefObject } from 'react';
 import type { Group } from 'three';
 import { animateCar } from '../_lib/carMotion';
-import { CAR_URL, MODEL_POSITION, prepareCar } from '@/components/scene/carModel';
+import { CAR_URL, prepareCar } from '@/components/scene/carModel';
 import type { Session } from '../_lib/session';
 import { RiggedHand } from './RiggedHand';
 
@@ -14,7 +14,7 @@ type RealCarProps = {
 };
 
 /**
- * The player's car: CarConcept glTF (CC-BY 4.0, see public/CREDITS.md) with a working steering
+ * The player's car: the hatchback glTF (CC-BY 4.0, see public/CREDITS.md) with a working steering
  * wheel, steered and rolling road wheels, and the driver's hands on the yoke.
  */
 export function RealCar({ sessionRef, handRefs }: RealCarProps) {
@@ -28,7 +28,7 @@ export function RealCar({ sessionRef, handRefs }: RealCarProps) {
   });
 
   return (
-    <group rotation={[0, Math.PI, 0]} position={MODEL_POSITION}>
+    <group>
       <primitive object={car.model} />
       <group position={car.column.position} quaternion={car.column.quaternion}>
         <group ref={handsPivot}>
