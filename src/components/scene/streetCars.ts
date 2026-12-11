@@ -59,6 +59,12 @@ export const STREET_CARS: Record<StreetCarModel, StreetCarSpec> = {
   },
 };
 
+export const STREET_CAR_MODELS = Object.keys(STREET_CARS) as StreetCarModel[];
+
+export function isStreetCarModel(value: unknown): value is StreetCarModel {
+  return typeof value === 'string' && Object.hasOwn(STREET_CARS, value);
+}
+
 /** A mix for traffic: mostly hatchbacks, as on Ulaanbaatar's streets. */
 const TRAFFIC_MIX: StreetCarModel[] = ['hatchback', 'crossover', 'hatchback', 'sedan', 'hatchback'];
 
