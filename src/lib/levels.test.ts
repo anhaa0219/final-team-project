@@ -17,12 +17,12 @@ describe('chapters', () => {
     expect(CHAPTERS[14].title).toBe('Уулзвар нэвтрэх');
   });
 
-  it('hold the five kept lessons and the first phase of driving levels', () => {
+  it('hold the five kept lessons and five driving levels per chapter', () => {
     expect(chapterLevels(0).map((l) => l.id)).toEqual(['1', '2', '3', '4', '5']);
-    expect(chapterLevels(14).map((l) => l.id)).toEqual(['14.1', '14.2', '14.3']);
-    expect(chapterLevels(3)).toEqual([]);
-    expect(TOTAL_LEVELS).toBe(24);
-    expect(chapterLevels(7).map((level) => level.id)).toEqual(['7.1', '7.2', '7.3', '7.4']);
+    expect(chapterLevels(14).map((l) => l.id)).toEqual(['14.1', '14.2', '14.3', '14.4', '14.5']);
+    expect(chapterLevels(3)).toHaveLength(5);
+    expect(TOTAL_LEVELS).toBe(125); // 5 lessons + 24 chapters × 5 levels
+    expect(chapterLevels(7).map((level) => level.id)).toEqual(['7.1', '7.2', '7.3', '7.4', '7.5']);
   });
 });
 

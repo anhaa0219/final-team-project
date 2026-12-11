@@ -6,13 +6,25 @@ describe('buildChapters', () => {
     const chapters = buildChapters(new Set());
     expect(chapters).toHaveLength(25);
     expect(chapters[0].title).toBe('Ерөнхий ойлголт');
-    expect(chapters[14].tiles.map((t) => t.state)).toEqual(['open', 'locked', 'locked']);
-    expect(chapters[3].tiles).toEqual([]); // not built yet → "Удахгүй"
+    expect(chapters[14].tiles.map((t) => t.state)).toEqual([
+      'open',
+      'locked',
+      'locked',
+      'locked',
+      'locked',
+    ]);
+    expect(chapters[3].tiles).toHaveLength(5); // every chapter is built now
   });
 
   it('opens the next level once the one before is passed', () => {
     const chapters = buildChapters(new Set([14001]));
-    expect(chapters[14].tiles.map((t) => t.state)).toEqual(['passed', 'open', 'locked']);
+    expect(chapters[14].tiles.map((t) => t.state)).toEqual([
+      'passed',
+      'open',
+      'locked',
+      'locked',
+      'locked',
+    ]);
     expect(chapters[14].done).toBe(1);
     expect(chapters[14].tiles[1].id).toBe('14.2');
   });
