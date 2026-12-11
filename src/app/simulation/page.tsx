@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { GRADIENT_TEXT } from '@/lib/ui';
+import { CarPicker } from './_components/CarPicker';
 import { LevelMapFeature } from './_features/LevelMapFeature';
 
 export default function SimulationPage({ searchParams }: PageProps<'/simulation'>) {
@@ -15,6 +16,7 @@ export default function SimulationPage({ searchParams }: PageProps<'/simulation'
           <h1 className="font-display text-5xl font-black md:text-6xl">
             Хичээлээ <span className={GRADIENT_TEXT}>сонго</span>
           </h1>
+          <CarPicker />
           <Suspense fallback={<p className="text-white/40">Ачаалж байна…</p>}>
             <LevelMapFeature searchParams={searchParams} />
           </Suspense>
