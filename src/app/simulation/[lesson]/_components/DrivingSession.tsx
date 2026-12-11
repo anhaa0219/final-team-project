@@ -12,7 +12,9 @@ import { DriveCanvas } from './DriveCanvas';
 import { DrivingScene } from './DrivingScene';
 import { Hud } from './Hud';
 import { MobileDrivingHud } from './MobileDrivingHud';
+import { PedalControls } from './PedalControls';
 import { ResultPanel } from './ResultPanel';
+import { SteeringWheelControl } from './SteeringWheelControl';
 
 export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
   const scenario = useMemo(() => lessonScenario(lessonNumber), [lessonNumber]);
@@ -36,6 +38,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
   );
 
   const retry = () => {
+    drive.input.clearTouchInput();
     drive.retry();
     setSaveResult(null);
   };
@@ -56,7 +59,13 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
         <Hud hud={drive.hud} speedLimit={scenario.speedLimit} />
       )}
       {!drive.isBriefing && drive.status === 'driving' && isMobile && (
-        <MobileDrivingHud hud={drive.hud} speedLimit={scenario.speedLimit} isPortrait={isPortrait} />
+        <>
+          <MobileDrivingHud hud={drive.hud} speedLimit={scenario.speedLimit} isPortrait={isPortrait} />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+            <SteeringWheelControl input={drive.input} />
+            <PedalControls input={drive.input} />
+          </div>
+        </>
       )}
       {drive.isBriefing && <Briefing scenario={scenario} onStart={drive.start} />}
       {drive.status !== 'driving' && (
