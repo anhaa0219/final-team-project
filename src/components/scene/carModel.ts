@@ -1,23 +1,26 @@
 import {
   Matrix4,
-  type MeshStandardMaterial,
   Quaternion,
   Vector3,
   type Material,
   type Mesh,
-  type MeshPhysicalMaterial,
+  type MeshStandardMaterial,
   type Object3D,
 } from 'three';
 
 import { wheelPart, type RollingWheels } from './carWheels';
+import { STREET_CARS } from './streetCars';
 
-export const CAR_URL = '/models/car/CarConcept.glb';
-// Model space has the front at +z; this puts the wheelbase centre on the car-frame origin
-// (used together with a half-turn about y), and the tyres on the ground.
-export const MODEL_POSITION: [number, number, number] = [0, -0.023, 0.086];
+// The player's car: the hatchback, driven from its left seat. The file is in the car frame
+// (metres, origin on the ground at the wheelbase centre, front toward -z). Its "SteeringWheel"
+// node sits at the rim centre with local +y along the column toward the driver and +z up the rim.
+export const CAR_URL = STREET_CARS.hatchback.url;
+const RIM_GRIP = 0.17; // where the hands hold the rim, from its centre (rim radius 0.19 m)
+const GLASS_OPACITY = 0.12; // the street cars' dark tint would hide the road from the seat
+const GLASS_MATERIALS = ['Windows.002', 'Glass0031Mtl'];
 
-// Yoke grips, in the steering column's own frame (column axis = +y, pointing at the driver).
-const GRIP = { left: new Vector3(0.159, 0.25, 0.011), right: new Vector3(-0.159, 0.25, 0.011) };
+// Rim grips at "quarter to three", in the steering wheel's own frame (+x = the car's left).
+const GRIP = { left: new Vector3(RIM_GRIP, 0, 0), right: new Vector3(-RIM_GRIP, 0, 0) };
 // Hand frame on a grip: rim runs along +y (up the grip), +z toward the driver.
 const GRIP_ROTATION = new Quaternion().setFromRotationMatrix(
   new Matrix4().makeBasis(new Vector3(-1, 0, 0), new Vector3(0, 0, 1), new Vector3(0, 1, 0)),
@@ -29,7 +32,6 @@ export type PreparedCar = RollingWheels & {
   steeringRest: Quaternion;
   column: { position: Vector3; quaternion: Quaternion };
   grips: Record<'left' | 'right', { position: Vector3; quaternion: Quaternion }>;
-  paints: MeshStandardMaterial[]; // this car's own main body paint, safe to recolour
 };
 
 function part(model: Object3D, name: string): Object3D {
@@ -38,39 +40,29 @@ function part(model: Object3D, name: string): Object3D {
   return node;
 }
 
-/** Real-time friendly glass: plain transparency instead of the costly transmission pass. */
-function simplifyGlass(material: Material) {
-  const glass = material as MeshPhysicalMaterial;
-  if (!(glass.transmission > 0)) return;
-  glass.transmission = 0;
-  glass.transparent = true;
-  glass.opacity = 0.16;
-  glass.depthWrite = false;
-  glass.needsUpdate = true;
+/** Clear glass, so the driver sees out; each player car gets its own copy. */
+function clearGlass(material: Material, copies: Map<Material, Material>): Material {
+  if (!GLASS_MATERIALS.includes(material.name)) return material;
+  const own = copies.get(material) ?? material.clone();
+  Object.assign(own as MeshStandardMaterial, { opacity: GLASS_OPACITY, depthWrite: false });
+  copies.set(material, own);
+  return own;
 }
 
 /** Clones the loaded glTF and finds the parts the simulation moves. */
 export function prepareCar(scene: Object3D): PreparedCar {
   const model = scene.clone(true);
   model.updateMatrixWorld(true);
-  const paints = new Map<Material, MeshStandardMaterial>();
+  const glass = new Map<Material, Material>();
   model.traverse((node) => {
     const mesh = node as Mesh;
-    if (!mesh.isMesh) return;
+    if (!mesh.isMesh || Array.isArray(mesh.material)) return;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
-    [mesh.material].flat().forEach(simplifyGlass);
-    const material = mesh.material as MeshStandardMaterial;
-    if (!Array.isArray(mesh.material) && material.name.startsWith('Paint 1')) {
-      const own = paints.get(material) ?? material.clone();
-      paints.set(material, own);
-      mesh.material = own;
-    }
+    mesh.material = clearGlass(mesh.material, glass);
   });
-  const plate = model.getObjectByName('License_Plate'); // carries a third-party logo
-  if (plate) plate.visible = false;
 
-  const steering = part(model, 'InteriorSteeringCylinder');
+  const steering = part(model, 'SteeringWheel');
   const column = {
     position: steering.getWorldPosition(new Vector3()),
     quaternion: steering.getWorldQuaternion(new Quaternion()),
@@ -90,6 +82,6 @@ export function prepareCar(scene: Object3D): PreparedCar {
     grips,
     wheels,
     spin: 0,
-    paints: [...paints.values()],
+    tyreRadius: STREET_CARS.hatchback.tyreRadius,
   };
 }

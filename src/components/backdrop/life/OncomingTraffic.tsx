@@ -2,7 +2,8 @@
 import { useFrame } from '@react-three/fiber';
 import { Suspense, useRef, type RefObject } from 'react';
 import type { Group } from 'three';
-import { ConceptCar } from '@/components/scene/ConceptCar';
+import { StreetCar } from '@/components/scene/StreetCar';
+import { trafficModel } from '@/components/scene/streetCars';
 import { ROAD } from '../city/cityPlan';
 import type { BackdropControls } from '../controls';
 import { CarLights } from './CarLights';
@@ -44,7 +45,7 @@ export function OncomingTraffic({ controlsRef }: { controlsRef: RefObject<Backdr
           rotation-y={Math.PI}
         >
           <Suspense fallback={null}>
-            <ConceptCar paint={PAINTS[i % PAINTS.length]} />
+            <StreetCar model={trafficModel(i)} paint={PAINTS[i % PAINTS.length]} />
           </Suspense>
           <CarLights />
         </group>

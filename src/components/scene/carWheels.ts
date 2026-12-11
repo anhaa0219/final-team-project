@@ -10,7 +10,7 @@ export type WheelPart = {
   isFront: boolean;
 };
 
-export type RollingWheels = { wheels: WheelPart[]; spin: number };
+export type RollingWheels = { wheels: WheelPart[]; spin: number; tyreRadius?: number };
 
 /** Finds how a wheel node can spin about its axle and steer about the vertical. */
 export function wheelPart(node: Object3D, isFront: boolean): WheelPart {
@@ -38,7 +38,7 @@ const scratch = { steer: new Quaternion(), spin: new Quaternion() };
  * positive = right turn, as in the vehicle model).
  */
 export function rollWheels(car: RollingWheels, frontAngle: number, metres: number) {
-  car.spin = (car.spin + metres / TYRE_RADIUS) % (Math.PI * 2);
+  car.spin = (car.spin + metres / (car.tyreRadius ?? TYRE_RADIUS)) % (Math.PI * 2);
   car.wheels.forEach((wheel) => {
     scratch.spin.setFromAxisAngle(wheel.spinAxis, car.spin);
     scratch.steer.setFromAxisAngle(wheel.steerAxis, wheel.isFront ? -frontAngle : 0);

@@ -1,5 +1,11 @@
 import { MeshStandardMaterial } from 'three';
-import { SHOULDER_HALF_WIDTH, SHOULDER_HEIGHT, SHOULDER_Z } from '../_lib/carLayout';
+import {
+  HIP_POSITION,
+  SEAT_X,
+  SHOULDER_HALF_WIDTH,
+  SHOULDER_HEIGHT,
+  SHOULDER_Z,
+} from '../_lib/carLayout';
 
 // Seen from outside (chase view): a seated driver in a race suit and helmet. Same car frame as
 // the cockpit; the arms and hands are drawn by DriverArms / RealCar.
@@ -7,7 +13,7 @@ const SUIT = new MeshStandardMaterial({ color: '#27313f', roughness: 0.85 });
 const HELMET = new MeshStandardMaterial({ color: '#eceff2', roughness: 0.28, metalness: 0.1 });
 const VISOR = new MeshStandardMaterial({ color: '#0a0e13', roughness: 0.05, metalness: 0.7 });
 
-const HIPS: [number, number, number] = [0, 0.38, -0.47];
+const HIPS = HIP_POSITION;
 const TORSO_LEAN = Math.atan2(SHOULDER_Z - HIPS[2], SHOULDER_HEIGHT - HIPS[1]);
 const TORSO_CENTRE: [number, number, number] = [
   0,
@@ -19,7 +25,7 @@ const VISOR_ARC = 1.9;
 
 export function DriverBody() {
   return (
-    <group>
+    <group position={[SEAT_X, 0, 0]}>
       <mesh
         position={TORSO_CENTRE}
         rotation={[TORSO_LEAN, 0, 0]}
