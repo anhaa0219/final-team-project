@@ -7,10 +7,11 @@ import { useMobileViewport } from '../_hooks/useMobileViewport';
 
 type DriveCanvasProps = {
   children: ReactNode;
+  paused?: boolean;
 };
 
 /** The 3D canvas every drive renders into; quality adapts to FPS and mobile viewport. */
-export function DriveCanvas({ children }: DriveCanvasProps) {
+export function DriveCanvas({ children, paused = false }: DriveCanvasProps) {
   const [desktopQuality, setDesktopQuality] = useState(2); // 0 low A 1 medium A 2 high
   const [mobileQuality, setMobileQuality] = useState(1);
   const { isMobile } = useMobileViewport();
@@ -25,6 +26,7 @@ export function DriveCanvas({ children }: DriveCanvasProps) {
       data-mobile-canvas={isMobile ? 'true' : 'false'}
     >
       <Canvas
+        frameloop={paused ? 'demand' : 'always'}
         shadows={!isMobile && quality === 2 ? 'percentage' : false}
         dpr={isMobile ? mobileDpr : [0.5, 0.75, 1][quality]}
         gl={{ antialias: quality > 0, powerPreference: 'high-performance' }}

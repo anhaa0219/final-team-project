@@ -19,6 +19,41 @@ describe('drive input state', () => {
     expect(input.read(1)).toMatchObject({ throttle: 0, brake: 0 });
   });
 
+  it('releases touch accelerator and brake without a smoothing tail', () => {
+    const input = createDriveInputState();
+    input.setTouchThrottle(true);
+    input.setTouchBrake(true);
+    input.read(0.05);
+
+    input.setTouchThrottle(false);
+    input.setTouchBrake(false);
+
+    expect(input.read(0.016)).toMatchObject({ throttle: 0, brake: 0 });
+  });
+
+  it('preserves keyboard and gamepad pedals when matching touch is released', () => {
+    const keyboardInput = createDriveInputState();
+    keyboardInput.keyDown('KeyW', false);
+    keyboardInput.setTouchThrottle(true);
+    keyboardInput.read(0.05);
+    keyboardInput.setTouchThrottle(false);
+    expect(keyboardInput.read(0.016).throttle).toBe(1);
+
+    const combinedInput = createDriveInputState();
+    combinedInput.keyDown('KeyW', false);
+    combinedInput.setTouchBrake(true);
+    combinedInput.read(0.05);
+    combinedInput.setTouchBrake(false);
+    expect(combinedInput.read(0.016).throttle).toBe(1);
+
+    const gamepadInput = createDriveInputState();
+    const gamepad: DriveInput = { throttle: 0, brake: 1, steer: 0, handbrake: false };
+    gamepadInput.setTouchBrake(true);
+    gamepadInput.read(0.05, gamepad);
+    gamepadInput.setTouchBrake(false);
+    expect(gamepadInput.read(0.016, gamepad).brake).toBe(1);
+  });
+
   it('keeps keyboard and gamepad input available alongside touch', () => {
     const input = createDriveInputState();
     input.keyDown('ArrowLeft', false);
