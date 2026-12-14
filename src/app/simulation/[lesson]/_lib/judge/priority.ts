@@ -1,6 +1,7 @@
 // Rules about who goes first: lights, junction priority and pedestrians on a crosswalk.
+import { hasStopSign } from '../map/autoSigns';
 import { mustYield } from '../traffic/driver';
-import { lightFor } from '../traffic/lights';
+import { lightAllows, lightFor } from '../traffic/lights';
 import { isOfficerJunction, officerCall, officerCanStop } from '../traffic/officer';
 import { crossed, type Rule } from './context';
 
@@ -20,12 +21,29 @@ export const officerSignal: Rule = (ctx, state) => {
   return null;
 };
 
+const LINE_ZONE_M = 6;
+const STOPPED_MS = 0.3;
+
+/** At a "STOP" sign: stand still just before the line before entering the junction. */
+export const fullStop: Rule = (ctx, state) => {
+  for (const crossing of ctx.world.player.path.crossings) {
+    if (!hasStopSign(ctx.world.map, crossing.movement)) continue;
+    const isAtLine = ctx.front >= crossing.stopM - LINE_ZONE_M && ctx.front <= crossing.stopM + 1;
+    if (isAtLine && Math.abs(ctx.car.vLong) < STOPPED_MS) state.haltedAt = crossing.connectorId;
+    if (crossed(ctx, state, crossing.startM) && state.haltedAt !== crossing.connectorId) {
+      return 'Зогс тэмдгийн өмнө бүрэн зогссонгүй.';
+    }
+  }
+  return null;
+};
+
 export const redLight: Rule = (ctx, state) => {
   for (const crossing of ctx.world.player.path.crossings) {
     if (!crossed(ctx, state, crossing.stopM)) continue;
     if (isOfficerJunction(ctx.world.map, crossing.movement.crossId)) continue; // he overrides it
-    if (lightFor(ctx.level.light, crossing.movement.from, ctx.world.time) === 'red') {
-      return 'Улаан гэрлээр гарлаа.';
+    const { from, turn } = crossing.movement;
+    if (!lightAllows(ctx.level.light, from, turn, ctx.world.time)) {
+      if (lightFor(ctx.level.light, from, ctx.world.time) === 'red') return 'Улаан гэрлээр гарлаа.';
     }
   }
   return null;

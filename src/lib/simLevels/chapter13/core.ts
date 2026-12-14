@@ -1,11 +1,11 @@
 // Бүлэг 13 — Түр ба удаан зогсох: хаана, хэрхэн зогсох вэ. Ногоон хайрцагт бүрэн зогсоно.
-import { column, plus, signAt, tee, withRows } from './tiles';
-import type { SimLevel } from './types';
+import { column, plus, signAt, tee, withRows } from '../tiles';
+import type { SimLevel } from '../types';
 
 const BASE = { chapter: 13, limitKmh: 60, rules: [], flaw: 'noStop' } as const;
 const MISSED = 'Заасан газар зогссонгүй.';
 
-export const CHAPTER_13: SimLevel[] = [
+export const CORE: SimLevel[] = [
   {
     ...BASE,
     rules: [],
@@ -21,6 +21,7 @@ export const CHAPTER_13: SimLevel[] = [
     player: { at: [0, 0], dir: 'n' },
     goal: { atM: 130 },
     flawReason: MISSED,
+    questions: ['13.3'],
   },
   {
     ...BASE,
@@ -41,6 +42,7 @@ export const CHAPTER_13: SimLevel[] = [
     player: { at: [0, 0], dir: 'n' },
     goal: { atM: 110, withinM: 4 },
     flawReason: MISSED,
+    questions: ['13.41', '13.42', '13.43'],
   },
   {
     ...BASE,
@@ -57,6 +59,7 @@ export const CHAPTER_13: SimLevel[] = [
     goal: { atM: 150 },
     rules: ['signal'],
     flawReason: MISSED,
+    questions: ['13.31', '13.32', '13.34', '13.35', '13.75'],
   },
   {
     ...BASE,
@@ -91,5 +94,28 @@ export const CHAPTER_13: SimLevel[] = [
     player: { at: [0, 0], dir: 'n' },
     goal: { atM: 160 },
     flawReason: MISSED,
+    questions: ['13.37', '13.38'],
+  },
+  {
+    ...BASE,
+    rules: [],
+    id: '13.6',
+    position: 6,
+    title: '"Зогсохыг хориглоно" уулзвар хүртэл',
+    task: '"Зогсохыг хориглоно" тэмдэг уулзвар хүртэл үйлчилнэ: тэр хэсэгт (улаан) бүү зогс. Уулзварыг шулуун нэвтэрч, 20 м-ээс цаашхи ногоон хайрцагт зогс.',
+    law: {
+      clause: null,
+      text: '"Зогсохыг хориглоно" тэмдэг түр ба удаан зогсохыг хориглож, байрласан газраас хамгийн ойрын уулзвар хүртэл үйлчилнэ. Уулзвараас 20 м-ээс ойр зогсохыг хориглоно.',
+    },
+    tiles: signAt(
+      plus(2, { control: 'none' }, { arm: 3 }),
+      [0, 0],
+      [{ type: 'noStopping', dir: 'n' }],
+    ),
+    player: { at: [0, 0], dir: 'n' },
+    goal: { atM: 125, withinM: 7, bannedM: [[14, 92]] },
+    flaw: 'badStop',
+    flawReason: 'Зогсохыг хориглосон газар зогслоо.',
+    questions: ['5.36', '13.36', '5.37', '5.39', '5.104'],
   },
 ];

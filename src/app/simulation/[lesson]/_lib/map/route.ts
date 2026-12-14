@@ -1,5 +1,5 @@
 // The polyline a road user drives: lanes, junction connectors and an optional lane change.
-import type { RouteDef } from '@/lib/simLevels/types';
+import type { Dir, RouteDef } from '@/lib/simLevels/types';
 import { crossIdOf, type Movement, type RoadMap } from './buildMap';
 import {
   boxHalf,
@@ -11,6 +11,7 @@ import {
   lanesOf,
   neighbour,
   offsetPoint,
+  opposite,
   TILE,
   turnTo,
   type Point,
@@ -35,10 +36,24 @@ export type RoutePath = {
 const SAMPLE_M = 5;
 const LANE_CHANGE_M = 25;
 const MAX_CELLS = 200;
+const U_TURN_STEPS = 10;
 
 function smoothstep(t: number): number {
   const clamped = Math.max(0, Math.min(1, t));
   return clamped * clamped * (3 - 2 * clamped);
+}
+
+/** 0 in the own lane, 1 fully in the oncoming lane: pulls out at `from`, is back by `to`. */
+function passShare(along: number, [from, to]: [number, number]): number {
+  return smoothstep((along - from) / LANE_CHANGE_M) - smoothstep((along - to) / LANE_CHANGE_M + 1);
+}
+
+/** Half a circle round the centre line at `s`: from this lane to the same lane the other way. */
+function uTurnArc(centre: Point, dir: Dir, s: number, radius: number): Point[] {
+  return Array.from({ length: U_TURN_STEPS + 1 }, (_, i) => {
+    const angle = (Math.PI * i) / U_TURN_STEPS;
+    return offsetPoint(centre, dir, s + radius * Math.sin(angle), radius * Math.cos(angle));
+  });
 }
 
 export function routePath(map: RoadMap, route: RouteDef): RoutePath {
@@ -49,6 +64,8 @@ export function routePath(map: RoadMap, route: RouteDef): RoutePath {
   let change = route.laneChange ?? null;
   let { at: cell, dir } = route;
   let lane = route.lane ?? 0;
+  let uTurnAtM = route.uTurnAtM ?? null;
+  let resumeS: number | null = null;
 
   const along = () => cumulative.at(-1) ?? 0;
   const push = (point: Point) => {
@@ -67,18 +84,30 @@ export function routePath(map: RoadMap, route: RouteDef): RoutePath {
     lane = Math.min(lane, lanes - 1);
     if (tile.kind === 'road') {
       const tileStart = along();
-      for (let s = -TILE / 2; s <= TILE / 2 + 1e-6; s += SAMPLE_M) {
+      const first: number = resumeS ?? -TILE / 2;
+      resumeS = null;
+      for (let s: number = first; s <= TILE / 2 + 1e-6; s += SAMPLE_M) {
+        const at = tileStart + s - first;
+        if (uTurnAtM !== null && at >= uTurnAtM) {
+          uTurnArc(centre, dir, s, laneOffset(lanes, lane)).forEach(push);
+          uTurnAtM = null;
+          resumeS = -s;
+          dir = opposite(dir); // the arc ends in the same lane index, the other way
+          break;
+        }
         let offset = laneOffset(lanes, lane);
         if (change) {
-          const t = smoothstep((tileStart + s + TILE / 2 - change.afterM) / LANE_CHANGE_M);
+          const t = smoothstep((at - change.afterM) / LANE_CHANGE_M);
           offset += (laneOffset(lanes, change.lane) - offset) * t;
           if (t >= 1) {
             lane = change.lane;
             change = null;
           }
         }
+        if (route.pass) offset -= 2 * laneOffset(lanes, lane) * passShare(at, route.pass);
         push(offsetPoint(centre, dir, s, offset));
       }
+      if (resumeS !== null) continue; // turned back: the rest of this tile the other way
     } else {
       const half = boxHalf(lanes);
       push(offsetPoint(centre, dir, -TILE / 2, laneOffset(lanes, lane)));

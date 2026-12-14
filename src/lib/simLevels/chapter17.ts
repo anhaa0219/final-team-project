@@ -22,6 +22,7 @@ export const CHAPTER_17: SimLevel[] = [
     rules: ['headlights'],
     flaw: 'noLights',
     flawReason: DARK,
+    questions: ['17.1', '17.2'],
   },
   {
     ...BASE,
@@ -39,6 +40,7 @@ export const CHAPTER_17: SimLevel[] = [
     rules: ['headlights', 'dipBeam'],
     flaw: 'highBeam',
     flawReason: 'Эсрэг машинд холын гэрлээ унтраасангүй.',
+    questions: ['17.3', '17.4', '17.5'],
   },
   {
     ...BASE,
@@ -90,5 +92,6 @@ export const CHAPTER_17: SimLevel[] = [
     rules: ['headlights'],
     flaw: 'noHazard',
     flawReason: 'Зогсоод осол ослын дохио асаасангүй.',
+    questions: ['8.6'],
   },
 ];

@@ -1,6 +1,7 @@
 'use client';
 
 import { useMemo, useState, useSyncExternalStore } from 'react';
+import type { CoveredQuestion } from '@/lib/questionLinks';
 import type { SimLevel } from '@/lib/simLevels/types';
 import { useDrive } from '../_hooks/useDrive';
 import { useMobileViewport } from '../_hooks/useMobileViewport';
@@ -22,6 +23,8 @@ type LevelSessionProps = {
   levelNumber: number;
   chapterTitle: string;
   levelsInChapter: number;
+  questionId: string | null; // set when opened from a test question
+  questions: CoveredQuestion[]; // the test questions this level teaches
 };
 
 const SAVE_FAILED: LevelPassResult = {
@@ -37,17 +40,23 @@ export function LevelSession({
   levelNumber,
   chapterTitle,
   levelsInChapter,
+  questionId,
+  questions,
 }: LevelSessionProps) {
   const sketch = useMemo(() => routeSketch(sim), [sim]);
   const map = useMemo(() => buildLevelMap(sim), [sim]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
-  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const { isMobile, isPortrait } = useMobileViewport();
   const showMobileUi = mounted && isMobile;
   const drive = useDrive(
     () => levelCourse(sim),
     (timeMs) => {
-      recordLevelPass({ levelNumber, timeMs })
+      recordLevelPass({ levelNumber, timeMs, questionId })
         .then(setSaveResult)
         .catch((error: unknown) => {
           console.error('recordLevelPass failed', error);
@@ -79,7 +88,10 @@ export function LevelSession({
       {!drive.isBriefing && drive.status === 'driving' && showMobileUi && (
         <>
           <MobileDrivingHud hud={drive.hud} isPortrait={isPortrait} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6"
+            style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+          >
             <SteeringWheelControl input={drive.input} />
             <PedalControls input={drive.input} />
           </div>
@@ -91,12 +103,14 @@ export function LevelSession({
           chapterTitle={chapterTitle}
           levelsInChapter={levelsInChapter}
           sketch={sketch}
+          questions={questions}
           onStart={drive.start}
         />
       )}
       {drive.status !== 'driving' && (
         <LevelResult
           sim={sim}
+          questions={questions}
           chapterTitle={chapterTitle}
           isPassed={drive.status === 'passed'}
           reason={drive.finished.reason}

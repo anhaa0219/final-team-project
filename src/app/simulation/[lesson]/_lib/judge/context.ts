@@ -7,6 +7,7 @@ import type { VehicleState } from '../vehicle';
 
 export type RuleState = {
   overSpeedS: number;
+  slowS: number; // under the minimum speed
   wrongWayS: number;
   tailgateS: number;
   leftLaneS: number;
@@ -16,10 +17,13 @@ export type RuleState = {
   front: number; // front of the car along the planned route, last step
   lane: LaneSpot | null; // last lane the car was in outside a junction box
   inBox: string | null; // the junction box the car is in
+  turnedBack: boolean; // has faced against the way the level starts (a U-turn)
+  haltedAt: string | null; // the last connector whose "STOP" line the car stood at
 };
 
 export const START_RULES: RuleState = {
   overSpeedS: 0,
+  slowS: 0,
   wrongWayS: 0,
   tailgateS: 0,
   leftLaneS: 0,
@@ -29,6 +33,8 @@ export const START_RULES: RuleState = {
   front: 0,
   lane: null,
   inBox: null,
+  turnedBack: false,
+  haltedAt: null,
 };
 
 export type RuleContext = {

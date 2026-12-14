@@ -1,9 +1,10 @@
 // Бүлэг 12 — Гүйцэж түрүүлэх ба гүйцэх: хаана болох, хаана болохгүй, зайгаа хэрхэн барих.
 import { leader, oncoming, REASON } from './common';
-import { column, plus, signAt, withRows } from './tiles';
+import { column, plus, railAcross, signAt, withRows } from './tiles';
 import type { SimLevel } from './types';
 
 const BASE = { chapter: 12, limitKmh: 60 } as const;
+const ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
 export const CHAPTER_12: SimLevel[] = [
   {
@@ -39,6 +40,7 @@ export const CHAPTER_12: SimLevel[] = [
     rules: ['followDistance'],
     flaw: 'oncomingLane',
     flawReason: REASON.oncoming,
+    questions: ['5.31'],
   },
   {
     ...BASE,
@@ -69,6 +71,7 @@ export const CHAPTER_12: SimLevel[] = [
     rules: ['yieldPedestrian'],
     flaw: 'noYield',
     flawReason: REASON.yieldWalker,
+    questions: ['15.6', '12.10', '12.12'],
   },
   {
     ...BASE,
@@ -86,6 +89,7 @@ export const CHAPTER_12: SimLevel[] = [
     rules: ['followDistance'],
     flaw: 'tailgate',
     flawReason: REASON.distance,
+    questions: ['12.8'],
   },
   {
     ...BASE,
@@ -103,5 +107,138 @@ export const CHAPTER_12: SimLevel[] = [
     rules: ['signal'],
     flaw: 'noSignal',
     flawReason: REASON.signal,
+    questions: ['10.33', '10.60', '8.29', '12.2'],
+  },
+  {
+    ...BASE,
+    id: '12.6',
+    position: 6,
+    title: 'Эсрэг эгнээгээр гүйцэх',
+    task: 'Тасархай шугам, өөдөөс машин алга. Удаан ачааны машиныг эсрэг эгнээгээр гүйцээд өөрийн эгнээндээ буцаж ор.',
+    law: {
+      clause: null,
+      text: 'Гүйцэж түрүүлэхийн өмнө эсрэг эгнээ хангалттай зайд чөлөөтэй, араас гүйцэж эхлээгүй, урд яваа зүүн тийш дохио өгөөгүйг шалгана.',
+    },
+    tiles: column(ROWS),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [leader('truck', 25)],
+    passing: [{ fromM: 60, toM: 380, allowed: true }],
+    rules: [],
+    flaw: 'oncomingLane',
+    flawReason: REASON.oncoming,
+    questions: ['12.6'],
+  },
+  {
+    ...BASE,
+    id: '12.7',
+    position: 7,
+    title: 'Гарамын өмнө гүйцэхгүй',
+    task: 'Төмөр замын гарам дээр болон түүнээс өмнөх 100 м-т гүйцэж түрүүлэхийг хориглоно. Ачааны машины араас гарамыг гараад, дараа нь гүйц.',
+    law: {
+      clause: null,
+      text: 'Төмөр замын гарам дээр болон түүний өмнөх 100 м-т гүйцэж түрүүлэхийг хориглоно. Гарамыг гарсны дараа хориглоогүй.',
+    },
+    tiles: signAt(railAcross(ROWS, 3), [0, 1], [{ type: 'railNoBarrier', dir: 'n' }]),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [leader('truck', 25)],
+    passing: [
+      { fromM: 25, toM: 128, allowed: false },
+      { fromM: 150, toM: 380, allowed: true },
+    ],
+    rules: [],
+    flaw: 'badOvertake',
+    flawReason: REASON.pass,
+    questions: ['12.15', '12.16'],
+  },
+  {
+    ...BASE,
+    id: '12.8',
+    position: 8,
+    title: 'Хориглосон бүсийн төгсгөл',
+    task: '"Гүйцэж түрүүлэхийг хориглоно" тэмдгээс "Хориглосон бүсийн төгсгөл" хүртэл бүү гүйц. Төгсгөлийн тэмдгийн дараа ачааны машиныг гүйцэж болно.',
+    law: {
+      clause: null,
+      text: '"Гүйцэж түрүүлэхийг хориглосон бүсийн төгсгөл" тэмдгээс цааш бусад дүрмийг хангасан нөхцөлд гүйцэж түрүүлж болно.',
+    },
+    tiles: signAt(
+      signAt(column(ROWS), [0, 0], [{ type: 'noOvertake', dir: 'n' }]),
+      [0, 3],
+      [{ type: 'endNoOvertake', dir: 'n' }],
+    ),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [leader('truck', 25)],
+    passing: [
+      { fromM: 8, toM: 122, allowed: false },
+      { fromM: 126, toM: 380, allowed: true },
+    ],
+    rules: [],
+    flaw: 'badOvertake',
+    flawReason: REASON.pass,
+    questions: ['5.33'],
+  },
+  {
+    ...BASE,
+    id: '12.9',
+    position: 9,
+    title: 'Зүүн дохиотой машиныг гүйцэхгүй',
+    task: 'Урд яваа ачааны машин уулзварт зүүн тийш эргэх дохио өгч байна. Түүнийг бүү гүйц: араас нь хүлээгээд, уулзварыг чигээрээ нэвтэр.',
+    law: {
+      clause: null,
+      text: 'Урд яваа тээврийн хэрэгсэл зүүн тийш эргэх дохио өгсөн бол түүнийг гүйцэж түрүүлэхийг хориглоно.',
+    },
+    tiles: plus(4, { control: 'none' }, { arm: 3 }),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [{ ...leader('truck', 25), route: { at: [0, 1], dir: 'n', turns: ['left'] } }],
+    passing: [{ fromM: 100, toM: 172, allowed: false }],
+    rules: [],
+    flaw: 'badOvertake',
+    flawReason: REASON.pass,
+    questions: ['12.3'],
+  },
+  {
+    ...BASE,
+    id: '12.10',
+    position: 10,
+    title: 'Үргэлжилсэн шугам',
+    task: 'Үргэлжилсэн төвийн шугамыг давж гүйцэж болохгүй. Шугам тасархай болсны дараа ачааны машиныг гүйц.',
+    law: {
+      clause: null,
+      text: 'Эсрэг урсгалыг тусгаарласан үргэлжилсэн шугамыг давж гүйцэж түрүүлэхийг хориглоно. Гүйцэх үйлдлийн аль ч хэсэгт шугам давахаар бол гүйцэхгүй.',
+    },
+    tiles: withRows(column(ROWS), [2, 3, 4], { solidLine: true }),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [leader('truck', 25)],
+    passing: [
+      { fromM: 80, toM: 200, allowed: false },
+      { fromM: 202, toM: 380, allowed: true },
+    ],
+    rules: [],
+    flaw: 'badOvertake',
+    flawReason: REASON.pass,
+    questions: ['6.1', '6.5'],
+  },
+  {
+    ...BASE,
+    id: '12.11',
+    position: 11,
+    title: 'Гүүрэн дээр гүйцэхгүй',
+    task: 'Гүүрэн дээр болон түүний доор гүйцэж түрүүлэхийг хориглоно. Ачааны машины араас гүүрийг гараад, дараа нь гүйц.',
+    law: {
+      clause: null,
+      text: 'Гүүр, гүүрэн гарц, түүний доор болон хонгилд гүйцэж түрүүлэхийг хориглоно.',
+    },
+    tiles: column(ROWS).map((tile) =>
+      tile.at[1] === 2 || tile.at[1] === 3 ? { ...tile, feature: 'bridge' as const } : tile,
+    ),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [leader('truck', 25)],
+    passing: [
+      { fromM: 80, toM: 160, allowed: false },
+      { fromM: 165, toM: 380, allowed: true },
+    ],
+    rules: [],
+    flaw: 'badOvertake',
+    flawReason: REASON.pass,
+    questions: ['12.14'],
   },
 ];

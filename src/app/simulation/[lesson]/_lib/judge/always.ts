@@ -1,6 +1,6 @@
 // Rules checked on every level: crashes, leaving the road, speed, the oncoming lane, the route.
-import { cellCentre, opposite, turnTo } from '../map/geometry';
-import { onAsphalt, limitAt } from '../map/surface';
+import { cellCentre, DIR_HEADING, opposite, turnTo } from '../map/geometry';
+import { limitAt, minimumAt, onAsphalt } from '../map/surface';
 import { speedKmh } from '../vehicle';
 import { bodyOf, overlaps, PLAYER_BODY, WALKER_BODY } from './bodies';
 import type { Rule } from './context';
@@ -44,10 +44,38 @@ export const speeding: Rule = ({ world, car, dt }, state) => {
   return state.overSpeedS > OVER_SPEED_GRACE_S ? `Хурд хэтрүүллээ: ${limit} км/ц.` : null;
 };
 
-export const keepRight: Rule = ({ lane, routeDir, dt }, state) => {
-  const isWrongWay = lane !== null && lane.dir === opposite(routeDir);
+export const PASS_BANNED = 'Гүйцэж түрүүлэхийг хориглосон газар гүйцлээ.';
+
+const TURNING_COS = Math.cos(Math.PI / 4);
+
+/** Turning back counts where the car first faces against the start direction. */
+export const uTurnPlace: Rule = ({ level, car, front }, state) => {
+  if (!level.noUTurnM || state.turnedBack) return null;
+  if (Math.cos(car.heading - DIR_HEADING[level.player.dir]) >= 0) return null;
+  state.turnedBack = true;
+  const isBanned = level.noUTurnM.some(([from, to]) => front >= from && front <= to);
+  return isBanned ? 'Буцаж эргэхийг хориглосон газар эргэлээ.' : null;
+};
+
+/** The oncoming lane is wrong (not while turning across it), except to pass where allowed. */
+const SLOW_GRACE_S = 4;
+
+/** Level rule: not slower than a blue "minimum speed" sign asks. */
+export const minSpeed: Rule = ({ world, car, dt }, state) => {
+  const minimum = minimumAt(world.map, car.x, car.z);
+  const isSlow = minimum !== null && speedKmh(car) < minimum - SPEED_TOLERANCE_KMH;
+  state.slowS = isSlow ? state.slowS + dt : 0;
+  return state.slowS > SLOW_GRACE_S ? 'Хурдны доод хязгаараас удаан явлаа.' : null;
+};
+
+export const keepRight: Rule = ({ level, car, lane, routeDir, front, dt }, state) => {
+  const isAcross = Math.cos(car.heading - DIR_HEADING[routeDir]) < TURNING_COS;
+  const isWrongWay = lane !== null && lane.dir === opposite(routeDir) && !isAcross;
   state.wrongWayS = isWrongWay ? state.wrongWayS + dt : 0;
-  return state.wrongWayS > WRONG_WAY_GRACE_S ? 'Эсрэг урсгалын эгнээнд орлоо.' : null;
+  if (state.wrongWayS <= WRONG_WAY_GRACE_S) return null;
+  const zone = level.passing?.find(({ fromM, toM }) => front >= fromM && front <= toM);
+  if (!zone) return 'Эсрэг урсгалын эгнээнд орлоо.';
+  return zone.allowed ? null : PASS_BANNED;
 };
 
 function exitSide(dx: number, dz: number): Dir {
@@ -56,13 +84,16 @@ function exitSide(dx: number, dz: number): Dir {
 }
 
 /** Checked as the car leaves a junction box: it must leave on the arm the route planned. */
-export const route: Rule = ({ world, car }, state) => {
+export const route: Rule = ({ world, car, front }, state) => {
   const leaving = state.inBox;
   if (!leaving) return null;
   const tile = world.map.tiles.find(
     (t) => t.kind === 'cross' && `x${t.at[0]},${t.at[1]}` === leaving,
   );
-  const crossing = world.player.path.crossings.find((c) => c.movement.crossId === leaving);
+  // A route may cross the same box twice (out and back): judge the nearer crossing.
+  const crossing = world.player.path.crossings
+    .filter((c) => c.movement.crossId === leaving)
+    .sort((a, b) => Math.abs(a.endM - front) - Math.abs(b.endM - front))[0];
   if (!tile || !crossing) return null;
   const centre = cellCentre(tile.at);
   const planned = turnTo(crossing.movement.from, crossing.movement.turn);

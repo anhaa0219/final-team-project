@@ -21,6 +21,7 @@ export const CHAPTER_15: SimLevel[] = [
     player: { at: [0, 0], dir: 'n' },
     walkers: [{ id: 'walker', crosswalk: 0, fromSide: 'right', triggerM: 35 }],
     flawReason: FLAW_REASON,
+    questions: ['15.3'],
   },
   {
     ...BASE,
@@ -54,6 +55,7 @@ export const CHAPTER_15: SimLevel[] = [
     walkers: [{ id: 'walker', crosswalk: 1, fromSide: 'right', triggerM: 30 }],
     rules: ['yieldPedestrian', 'signal', 'redLight'],
     flawReason: FLAW_REASON,
+    questions: ['14.1'],
   },
   {
     ...BASE,
@@ -79,6 +81,7 @@ export const CHAPTER_15: SimLevel[] = [
     ],
     walkers: [{ id: 'walker', crosswalk: 0, fromSide: 'left', triggerM: 62 }],
     flawReason: FLAW_REASON,
+    questions: ['15.5'],
   },
   {
     ...BASE,
@@ -98,5 +101,6 @@ export const CHAPTER_15: SimLevel[] = [
       { id: 'right', crosswalk: 0, fromSide: 'right', triggerM: 38 },
     ],
     flawReason: FLAW_REASON,
+    questions: ['15.1'],
   },
 ];

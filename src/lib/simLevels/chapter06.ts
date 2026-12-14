@@ -45,6 +45,7 @@ export const CHAPTER_6: SimLevel[] = [
     rules: ['laneForTurn', 'signal', 'redLight'],
     flaw: 'wrongLane',
     flawReason: REASON.turnLane,
+    questions: ['9.36', '9.45', '9.51'],
   },
   {
     ...BASE,
@@ -62,6 +63,7 @@ export const CHAPTER_6: SimLevel[] = [
     rules: ['redLight'],
     flaw: 'runRed',
     flawReason: REASON.red,
+    questions: ['7.5', '7.6', '6.11'],
   },
   {
     ...BASE,
@@ -108,5 +110,27 @@ export const CHAPTER_6: SimLevel[] = [
     rules: ['signal'],
     flaw: 'noSignal',
     flawReason: REASON.signal,
+  },
+  {
+    ...BASE,
+    id: '6.6',
+    position: 6,
+    title: 'Үргэлжилсэн шугам давж эргэхгүй',
+    task: 'Буцаад гэр лүүгээ явна. Үргэлжилсэн төвийн шугамыг давж буцаж эргэж болохгүй: шугам тасархай болсны дараа эргэ.',
+    law: {
+      clause: null,
+      text: 'Үргэлжилсэн шугамыг давж буцаж эргэхийг хориглоно. Тасархай шугамыг аюулгүй байдлыг хангаж давж болно.',
+    },
+    tiles: signAt(
+      withRows(column([0, 1, 2, 3, 4, 5]), [1, 2], { solidLine: true }),
+      [0, 3],
+      [{ type: 'twoWay', dir: 'n' }],
+    ),
+    player: { at: [0, 0], dir: 'n', uTurnAtM: 170 },
+    noUTurnM: [[40, 120]],
+    rules: [],
+    flaw: 'badUTurn',
+    flawReason: REASON.uTurn,
+    questions: ['6.3', '6.8', '6.12', '5.12'],
   },
 ];

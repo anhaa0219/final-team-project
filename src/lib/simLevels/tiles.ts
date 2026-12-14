@@ -10,7 +10,7 @@ export function column(rows: number[], extra: Partial<RoadTile> = {}): RoadTile[
 export function plus(
   row: number,
   cross: Omit<CrossTile, 'kind' | 'at'>,
-  { arm = 2, lanes }: { arm?: number; lanes?: 1 | 2 } = {},
+  { arm = 2, lanes }: { arm?: number; lanes?: 1 | 2 | 3 } = {},
 ): Tile[] {
   const range = (from: number, to: number) =>
     Array.from({ length: to - from + 1 }, (_, i) => from + i);
@@ -32,7 +32,7 @@ export function tee(
   row: number,
   cross: Omit<CrossTile, 'kind' | 'at'>,
   missing: 'n' | 'e' | 'w',
-  options: { arm?: number; lanes?: 1 | 2 } = {},
+  options: { arm?: number; lanes?: 1 | 2 | 3 } = {},
 ): Tile[] {
   const keep = (tile: Tile) => {
     const [col, r] = tile.at;
@@ -58,4 +58,19 @@ export function withRows(tiles: Tile[], rows: number[], extra: Partial<RoadTile>
       ? { ...tile, ...extra }
       : tile,
   );
+}
+
+/** Column 0 over `rows`, crossing a railway that runs east–west at `railRow`. */
+export function railAcross(rows: number[], railRow: number): Tile[] {
+  const rails = [-3, -2, -1, 1, 2, 3].map((col): Tile => ({
+    kind: 'road',
+    at: [col, railRow],
+    axis: 'ew',
+    rail: true,
+  }));
+  return [
+    ...column(rows.filter((row) => row !== railRow)),
+    { kind: 'cross', at: [0, railRow], control: 'main', mainAxis: 'ew' },
+    ...rails,
+  ];
 }

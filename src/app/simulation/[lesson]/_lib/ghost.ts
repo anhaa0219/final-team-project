@@ -13,6 +13,13 @@ const STEP = 1 / 60;
 const MAX_SECONDS = 180;
 const START_ALONG_M = 4;
 
+function lowestMinimum(level: SimLevel): number {
+  const minimums = level.tiles.flatMap((tile) =>
+    tile.kind === 'road' && tile.minKmh ? [tile.minKmh] : [],
+  );
+  return Math.min(level.limitKmh, ...minimums);
+}
+
 function styleFor(level: SimLevel, flaw?: GhostFlaw): DriverStyle {
   const careful = carefulStyle(level);
   switch (flaw) {
@@ -26,6 +33,10 @@ function styleFor(level: SimLevel, flaw?: GhostFlaw): DriverStyle {
       return { ...careful, obeysOfficer: false, obeysLights: false };
     case 'followsLight':
       return { ...careful, obeysOfficer: false };
+    case 'rollStop':
+      return { ...careful, haltsAtStop: false };
+    case 'crawl': // 15 km/h under the lowest minimum on the map
+      return { ...careful, speedKmh: lowestMinimum(level) - 15 };
     case 'tailgate':
       return { ...careful, timeGapS: 0.4, minGapM: 1 };
     default:
@@ -56,8 +67,21 @@ function signalFor(
 
 const WRONG_TURN: Record<Turn, Turn> = { straight: 'right', left: 'right', right: 'left' };
 
+/** The careful ghost passes in the first allowed zone; the badOvertake one in a forbidden one. */
+function withPass(level: SimLevel, route: RouteDef, flaw?: GhostFlaw): RouteDef {
+  const zone = level.passing?.find(({ allowed }) => allowed === (flaw !== 'badOvertake'));
+  return zone ? { ...route, pass: [zone.fromM, zone.toM] } : route;
+}
+
+/** The badUTurn ghost turns back in the middle of the first stretch where that is forbidden. */
+function withUTurn(level: SimLevel, route: RouteDef, flaw?: GhostFlaw): RouteDef {
+  const banned = level.noUTurnM?.[0];
+  if (flaw !== 'badUTurn' || !banned) return route;
+  return { ...route, uTurnAtM: (banned[0] + banned[1]) / 2 };
+}
+
 function routeFor(level: SimLevel, flaw?: GhostFlaw): RouteDef {
-  const { player } = level;
+  const player = withUTurn(level, withPass(level, level.player, flaw), flaw);
   if (flaw === 'wrongLane') return { ...player, laneChange: undefined };
   if (flaw !== 'wrongTurn' || !player.turns?.length) return player;
   const [first, ...rest] = player.turns;
@@ -77,6 +101,14 @@ function wantsHazard(level: SimLevel, flaw: GhostFlaw | undefined, ghost: Agent)
   return level.goal?.hazard === true && flaw !== 'noHazard' && ghost.speed < 1 && ghost.along > 10;
 }
 
+/** Where the ghost stops: the goal, the middle of the first no-stopping stretch, or nowhere. */
+function stopFor(level: SimLevel, flaw?: GhostFlaw): number | undefined {
+  const { goal } = level;
+  if (!goal || flaw === 'noStop') return undefined;
+  const banned = goal.bannedM?.[0];
+  return flaw === 'badStop' && banned ? (banned[0] + banned[1]) / 2 : goal.atM;
+}
+
 export function ghostDrive(level: SimLevel, flaw?: GhostFlaw): Verdict {
   const course = levelCourse(level);
   const { world } = course;
@@ -86,7 +118,7 @@ export function ghostDrive(level: SimLevel, flaw?: GhostFlaw): Verdict {
     kind: 'player',
     route,
     style: styleFor(level, flaw),
-    stopAtM: level.goal && flaw !== 'noStop' ? level.goal.atM : undefined,
+    stopAtM: stopFor(level, flaw),
   });
   ghost.active = true;
   ghost.along = START_ALONG_M;

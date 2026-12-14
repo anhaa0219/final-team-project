@@ -1,8 +1,10 @@
 import { ArrowCircle } from '@/components/game/ArrowCircle';
+import type { CoveredQuestion } from '@/lib/questionLinks';
 import type { SimLevel } from '@/lib/simLevels/types';
 import { GRADIENT_TEXT, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { RouteSketch as Sketch } from '../_lib/routeSketch';
 import { ControlsHint } from './ControlsHint';
+import { CoveredQuestions } from './CoveredQuestions';
 import { RouteSketch } from './RouteSketch';
 
 type LevelBriefingProps = {
@@ -10,6 +12,7 @@ type LevelBriefingProps = {
   chapterTitle: string;
   levelsInChapter: number;
   sketch: Sketch;
+  questions: CoveredQuestion[];
   onStart: () => void;
 };
 
@@ -19,6 +22,7 @@ export function LevelBriefing({
   chapterTitle,
   levelsInChapter,
   sketch,
+  questions,
   onStart,
 }: LevelBriefingProps) {
   return (
@@ -33,11 +37,14 @@ export function LevelBriefing({
         <p className="text-xs uppercase tracking-[0.3em] text-brand sm:text-sm">
           {chapterTitle} • {sim.position}/{levelsInChapter}
         </p>
-        <h1 className={`font-display text-3xl font-black sm:text-5xl ${GRADIENT_TEXT}`}>{sim.title}</h1>
+        <h1 className={`font-display text-3xl font-black sm:text-5xl ${GRADIENT_TEXT}`}>
+          {sim.title}
+        </h1>
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
           <p className="flex-1 text-base text-white/80 sm:text-lg">{sim.task}</p>
           <RouteSketch sketch={sketch} />
         </div>
+        <CoveredQuestions questions={questions} showAnswers={false} />
         <ControlsHint />
         <button
           type="button"

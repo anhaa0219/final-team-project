@@ -6,10 +6,11 @@ type ResultCardProps = {
   results: (boolean | undefined)[];
   onRestart: () => void;
   simHref: string | null; // the same chapter in the driving simulation
+  simLinks: Record<string, string>; // question id → its simulation level
 };
 
 // Зөвхөн хариулсан асуултуудыг дүгнэнэ (дундаас нь эхэлсэн эсвэл эрт дуусгасан байж болно)
-export function ResultCard({ questions, results, onRestart, simHref }: ResultCardProps) {
+export function ResultCard({ questions, results, onRestart, simHref, simLinks }: ResultCardProps) {
   const answered = questions.flatMap((question, i) => {
     const isCorrect = results[i];
     return isCorrect === undefined ? [] : [{ question, number: i + 1, isCorrect }];
@@ -41,6 +42,16 @@ export function ResultCard({ questions, results, onRestart, simHref }: ResultCar
               className={`rounded-xl px-3 py-2 text-sm ${isCorrect ? 'bg-green-500/10 text-green-300' : 'bg-red-500/10 text-red-300'}`}
             >
               {isCorrect ? '✅' : '❌'} № {number}: {question.options[question.answer]}
+              {simLinks[question.id] && (
+                <Link
+                  href={simLinks[question.id]}
+                  aria-label="Жолоодож үз"
+                  title="Жолоодож үз"
+                  className="ml-2 whitespace-nowrap text-brand hover:underline"
+                >
+                  🚗 →
+                </Link>
+              )}
             </li>
           ))}
         </ul>

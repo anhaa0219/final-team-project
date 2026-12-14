@@ -67,6 +67,11 @@ function dashes(
   return out;
 }
 
+/** Lane boundaries counted from the centre line: 1 … lanes - 1. */
+function boundaries(lanes: number): number[] {
+  return Array.from({ length: lanes - 1 }, (_, i) => i + 1);
+}
+
 /** Solid edge lines just inside both asphalt edges, broken over a zebra. */
 function edgeLines(
   axis: 'ns' | 'ew',
@@ -104,14 +109,18 @@ function roadLines(map: RoadMap, tile: RoadTile, skip: [number, number] | null) 
       dashes(tile.axis, centre, offset, from, to, skip, longFrom.includes(from) ? LONG : NORMAL),
     );
   };
-  if (lanesOf(tile) === 1) return line(0, ends);
+  if (lanesOf(tile) === 1) {
+    return tile.solidLine ? [strip(tile.axis, centre, 0, -TILE / 2, TILE / 2)] : line(0, ends);
+  }
   return ends.flatMap((dir) => {
-    const divider = offsetPoint(centre, dir, 0, LANE_WIDTH);
-    const offset = tile.axis === 'ns' ? divider.x - centre.x : divider.z - centre.z;
-    // one half of the double solid centre line, then this direction's lane line
+    const offsets = boundaries(lanesOf(tile)).map((k) => {
+      const divider = offsetPoint(centre, dir, 0, k * LANE_WIDTH);
+      return tile.axis === 'ns' ? divider.x - centre.x : divider.z - centre.z;
+    });
+    // one half of the double solid centre line, then this direction's lane lines
     return [
-      strip(tile.axis, centre, Math.sign(offset) * 0.15, -TILE / 2, TILE / 2),
-      ...line(offset, [dir]),
+      strip(tile.axis, centre, Math.sign(offsets[0]) * 0.15, -TILE / 2, TILE / 2),
+      ...offsets.flatMap((offset) => line(offset, [dir])),
     ];
   });
 }
@@ -127,7 +136,9 @@ function laneLines(
   if (lanes === 1) return [strip(axis, centre, 0, from, to)];
   return [-1, 1].flatMap((side) => [
     strip(axis, centre, side * 0.15, from, to), // double solid centre line
-    ...dashes(axis, centre, side * LANE_WIDTH, from, to, null),
+    ...boundaries(lanes).flatMap((k) =>
+      dashes(axis, centre, side * k * LANE_WIDTH, from, to, null),
+    ),
   ]);
 }
 

@@ -22,6 +22,7 @@ export const CHAPTER_18: SimLevel[] = [
     rules: [],
     flaw: 'speed',
     flawReason: REASON.speed(20),
+    questions: ['5.84', '11.16', '18.2'],
   },
   {
     ...BASE,
@@ -46,6 +47,7 @@ export const CHAPTER_18: SimLevel[] = [
     rules: ['yieldPedestrian'],
     flaw: 'noYield',
     flawReason: REASON.yieldWalker,
+    questions: ['18.1'],
   },
   {
     ...BASE,
@@ -84,6 +86,7 @@ export const CHAPTER_18: SimLevel[] = [
     rules: ['yieldVehicle', 'signal'],
     flaw: 'noYield',
     flawReason: REASON.yieldCar,
+    questions: ['18.9'],
   },
   {
     ...BASE,
@@ -102,6 +105,7 @@ export const CHAPTER_18: SimLevel[] = [
     rules: ['yieldPedestrian', 'signal'],
     flaw: 'noYield',
     flawReason: REASON.yieldWalker,
+    questions: ['18.10'],
   },
   {
     ...BASE,
@@ -129,5 +133,24 @@ export const CHAPTER_18: SimLevel[] = [
     rules: ['signal'],
     flaw: 'speed',
     flawReason: REASON.speed(20),
+  },
+  {
+    ...BASE,
+    id: '18.6',
+    position: 6,
+    title: 'Хороололд гүйцэхгүй',
+    task: 'Хорооллын дотор урд удаан ачааны машин явж байна. Хорооллын дотор гүйцэж түрүүлэхийг хориглоно: араас нь зайтай яв.',
+    law: {
+      clause: null,
+      text: 'Хороолол, сургууль орчмын бүсэд гүйцэж түрүүлэхийг хориглоно.',
+    },
+    tiles: signAt(column([0, 1, 2, 3, 4, 5], YARD), [0, 0], [{ type: 'speed20', dir: 'n' }]),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [{ id: 'lead', kind: 'truck', route: { at: [0, 1], dir: 'n' }, speedKmh: 12 }],
+    passing: [{ fromM: 10, toM: 230, allowed: false }],
+    rules: [],
+    flaw: 'badOvertake',
+    flawReason: REASON.pass,
+    questions: ['18.3'],
   },
 ];

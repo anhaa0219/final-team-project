@@ -1,11 +1,11 @@
 // Бүлэг 5 — Замын тэмдэг: тэмдгийг уншаад түүний дагуу жолоодох.
-import { column, plus, signAt, tee, withRows } from './tiles';
-import type { SimLevel } from './types';
+import { column, plus, signAt, tee, withRows } from '../tiles';
+import type { SimLevel } from '../types';
 
 const BASE = { chapter: 5, limitKmh: 60 } as const;
 const WRONG_TURN = 'Буруу тийш эргэлээ.';
 
-export const CHAPTER_5: SimLevel[] = [
+export const CORE: SimLevel[] = [
   {
     ...BASE,
     id: '5.1',
@@ -58,6 +58,7 @@ export const CHAPTER_5: SimLevel[] = [
     rules: ['yieldVehicle', 'signal'],
     flaw: 'noYield',
     flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
+    questions: ['5.44', '6.26'],
   },
   {
     ...BASE,
@@ -94,6 +95,7 @@ export const CHAPTER_5: SimLevel[] = [
     rules: ['yieldPedestrian'],
     flaw: 'speed',
     flawReason: 'Хурд хэтрүүллээ: 20 км/ц.',
+    questions: ['11.15'],
   },
   {
     ...BASE,
@@ -150,5 +152,6 @@ export const CHAPTER_5: SimLevel[] = [
     rules: [],
     flaw: 'wrongTurn',
     flawReason: WRONG_TURN,
+    questions: ['5.51', '5.57', '6.35'],
   },
 ];

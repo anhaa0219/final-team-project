@@ -37,6 +37,12 @@ export function laneAt(map: RoadMap, x: number, z: number): LaneSpot | null {
   return { dir, index: lanes - 1 - fromAxis, lanes };
 }
 
+/** The minimum speed here, if the tile has one. */
+export function minimumAt(map: RoadMap, x: number, z: number): number | null {
+  const tile = map.byCell.get(cellKey(cellAt(x, z)));
+  return (tile?.kind === 'road' && tile.minKmh) || null;
+}
+
 export function limitAt(map: RoadMap, x: number, z: number): number {
   const tile = map.byCell.get(cellKey(cellAt(x, z)));
   return (tile?.kind === 'road' && tile.limitKmh) || map.defaultLimitKmh;

@@ -53,7 +53,8 @@ export function SteeringWheelControl({ input }: Props) {
       }}
       onPointerUp={(event) => {
         if (pointerId.current !== event.pointerId) return;
-        if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+        if (event.currentTarget.hasPointerCapture(event.pointerId))
+          event.currentTarget.releasePointerCapture(event.pointerId);
         pointerId.current = null;
         apply(0);
       }}
@@ -74,12 +75,17 @@ export function SteeringWheelControl({ input }: Props) {
       aria-valuemax={100}
       aria-valuenow={Math.round(steer * 100)}
     >
-      <div className="absolute inset-3 rounded-full border border-white/15" style={{ transform: `rotate(${steer * 70}deg)` }}>
+      <div
+        className="absolute inset-3 rounded-full border border-white/15"
+        style={{ transform: `rotate(${steer * 70}deg)` }}
+      >
         <div className="absolute left-1/2 top-2 h-5 w-1 -translate-x-1/2 rounded-full bg-amber-300" />
         <div className="absolute left-1/2 top-1/2 h-8 w-8 -translate-x-1/2 -translate-y-1/2 rounded-full border border-white/20 bg-slate-800" />
         <div className="absolute left-3 right-3 top-1/2 h-1 -translate-y-1/2 rounded-full bg-white/15" />
       </div>
-      <div className="absolute inset-x-0 bottom-2 text-center text-[10px] font-semibold text-white/60">STEER</div>
+      <div className="absolute inset-x-0 bottom-2 text-center text-[10px] font-semibold text-white/60">
+        STEER
+      </div>
     </div>
   );
 }

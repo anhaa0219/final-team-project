@@ -92,7 +92,11 @@ export function useDrivingInput(): InputReader {
       const state = smooth.current;
       const steerRate = steerTarget === 0 && touch.current.steer === 0 ? RETURN_SPEED : STEER_SPEED;
       state.steer = approach(state.steer, clamp(steerTarget, -1, 1), steerRate * dt);
-      state.throttle = approach(state.throttle, throttleTarget > 0 && brakeTarget > 0 ? 0 : throttleTarget, PEDAL_SPEED * dt);
+      state.throttle = approach(
+        state.throttle,
+        throttleTarget > 0 && brakeTarget > 0 ? 0 : throttleTarget,
+        PEDAL_SPEED * dt,
+      );
       state.brake = approach(state.brake, brakeTarget, PEDAL_SPEED * dt);
       return { ...state, handbrake: held('Space') };
     },

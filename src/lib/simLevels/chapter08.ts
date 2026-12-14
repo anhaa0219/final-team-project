@@ -21,6 +21,7 @@ export const CHAPTER_8: SimLevel[] = [
     tiles: plus(2, { control: 'none' }),
     player: { at: [0, 0], dir: 'n', turns: ['right'] },
     flawReason: REASON.signal,
+    questions: ['8.22'],
   },
   {
     ...BASE,
@@ -34,6 +35,7 @@ export const CHAPTER_8: SimLevel[] = [
     light: GREEN_WAVE,
     rules: ['signal', 'redLight'],
     flawReason: REASON.signal,
+    questions: ['8.23'],
   },
   {
     ...BASE,

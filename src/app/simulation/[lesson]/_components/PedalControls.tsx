@@ -29,7 +29,10 @@ export function PedalControls({ input }: Props) {
   }, [input]);
 
   return (
-    <div className="pointer-events-auto flex items-end gap-3 select-none" style={{ touchAction: 'none' }}>
+    <div
+      className="pointer-events-auto flex items-end gap-3 select-none"
+      style={{ touchAction: 'none' }}
+    >
       <button
         type="button"
         aria-label="Тоормос"
@@ -42,7 +45,8 @@ export function PedalControls({ input }: Props) {
         }}
         onPointerUp={(event) => {
           if (brakeId !== event.pointerId) return;
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+          if (event.currentTarget.hasPointerCapture(event.pointerId))
+            event.currentTarget.releasePointerCapture(event.pointerId);
           setBrakeId(null);
           input.setTouchBrake(false);
         }}
@@ -73,7 +77,8 @@ export function PedalControls({ input }: Props) {
         }}
         onPointerUp={(event) => {
           if (accelId !== event.pointerId) return;
-          if (event.currentTarget.hasPointerCapture(event.pointerId)) event.currentTarget.releasePointerCapture(event.pointerId);
+          if (event.currentTarget.hasPointerCapture(event.pointerId))
+            event.currentTarget.releasePointerCapture(event.pointerId);
           setAccelId(null);
           input.setTouchThrottle(false);
         }}

@@ -10,8 +10,9 @@ import {
   type RouteCrossing,
   type RoutePath,
 } from '../map/route';
+import { hasStopSign } from '../map/autoSigns';
 import { limitAt } from '../map/surface';
-import { lightFor } from './lights';
+import { arrowFor, lightAllows, lightFor } from './lights';
 import { officerCall } from './officer';
 import { conflictBetween, yieldsTo } from './priority';
 import { walkerBlocks } from './walkers';
@@ -27,6 +28,7 @@ export type DriverStyle = {
   obeysLights: boolean;
   obeysOfficer: boolean;
   yields: boolean; // gives way at junctions and to pedestrians
+  haltsAtStop: boolean; // full stop at a "STOP" sign's line
 };
 
 export type CrosswalkOnPath = { index: number; along: number };
@@ -52,6 +54,7 @@ export type Agent = {
   halfLength: number;
   siren: boolean; // beacons on: every other road user gives way to it
   hazard: boolean;
+  halted: string[]; // connectors whose "STOP" line it has stopped at
 };
 
 export const HALF_LENGTH: Record<AgentKind, number> = {
@@ -68,6 +71,7 @@ export const TRAFFIC_STYLE: Omit<DriverStyle, 'speedKmh'> = {
   obeysLights: true,
   obeysOfficer: true,
   yields: true,
+  haltsAtStop: true,
 };
 
 const MAX_ACCEL = 1.5;
@@ -126,6 +130,7 @@ export function createAgent(
     halfLength: HALF_LENGTH[init.kind],
     siren: init.siren ?? false,
     hazard: init.hazard ?? false,
+    halted: [],
   };
 }
 
@@ -165,8 +170,15 @@ export function mustYield(
         c.movement.crossId === next.movement.crossId && other.along - other.halfLength < c.endM,
     );
     if (!theirs) continue;
+    // On a green arrow (main light red) everyone else on the move goes first.
+    const isOnArrow =
+      tile.control === 'light' &&
+      lightFor(world.level.light, next.movement.from, world.time) === 'red' &&
+      arrowFor(world.level.light, next.movement.from, world.time) === next.movement.turn;
     const hasPriority =
-      other.siren || yieldsTo(next.movement, theirs.movement, tile.control, tile.mainAxis);
+      other.siren ||
+      isOnArrow ||
+      yieldsTo(next.movement, theirs.movement, tile.control, tile.mainAxis);
     if (!hasPriority) continue;
     if (
       !other.siren &&
@@ -253,10 +265,16 @@ function nearestObstacle(world: World, agent: Agent, others: Agent[]): [number, 
     if (call) {
       if (call === 'stop' || (call === 'amber' && canStop)) stopAt(next.stopM - front);
     } else if (lights && agent.style.obeysLights) {
-      const phase = lightFor(world.level.light, next.movement.from, world.time);
-      if (phase === 'red' || (phase === 'yellow' && canStop)) stopAt(next.stopM - front);
+      const { from, turn } = next.movement;
+      const phase = lightFor(world.level.light, from, world.time);
+      const isOnArrow = lightAllows(world.level.light, from, turn, world.time) && phase === 'red';
+      if ((phase === 'red' && !isOnArrow) || (phase === 'yellow' && canStop)) {
+        stopAt(next.stopM - front);
+      }
     }
     if (agent.style.yields && mustYield(world, agent, next)) stopAt(next.stopM - front);
+    const mustHalt = agent.style.haltsAtStop && !agent.halted.includes(next.connectorId);
+    if (mustHalt && hasStopSign(world.map, next.movement)) stopAt(next.stopM - front);
   }
   if (agent.style.yields) {
     for (const zebra of agent.crosswalks) {
@@ -288,7 +306,12 @@ export function driveAgent(world: World, agent: Agent, others: Agent[], dt: numb
   const accel = Math.max(-9, MAX_ACCEL * (free - interaction));
   agent.speed = Math.max(0, v + accel * dt);
   const isHeldAtStop = leadSpeed === 0 && gap < minGapM + 0.2 && agent.speed < 0.5;
-  if (isHeldAtStop) agent.speed = 0; // the driving model only creeps towards a stop
+  if (isHeldAtStop) {
+    agent.speed = 0; // the driving model only creeps towards a stop
+    const front = agent.along + agent.halfLength;
+    const line = agent.path.crossings.find((c) => Math.abs(c.stopM - front) < 2);
+    if (line && !agent.halted.includes(line.connectorId)) agent.halted.push(line.connectorId);
+  }
   agent.along = Math.min(agent.path.length, agent.along + agent.speed * dt);
   const pose = pointAlong(agent.path, agent.along);
   [agent.x, agent.z, agent.heading] = [pose.x, pose.z, pose.heading];

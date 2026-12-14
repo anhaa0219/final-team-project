@@ -1,6 +1,7 @@
 // Бүлэг 9 — Хөдөлгөөн эхлэх болон чиг өөрчлөх: эргэх, эгнээ солихдоо бусдад зам тавих.
-import { GREEN_WAVE, REASON } from './common';
-import { column, plus, signAt } from './tiles';
+import { comes } from './actors';
+import { GREEN_WAVE, RED_ON_ARRIVAL, REASON } from './common';
+import { column, plus, railAcross, signAt, withRows } from './tiles';
 import type { SimLevel } from './types';
 
 const BASE = { chapter: 9, limitKmh: 60 } as const;
@@ -30,6 +31,7 @@ export const CHAPTER_9: SimLevel[] = [
     rules: ['yieldVehicle', 'signal'],
     flaw: 'noYield',
     flawReason: REASON.yieldCar,
+    questions: ['9.33', '10.1'],
   },
   {
     ...BASE,
@@ -67,6 +69,7 @@ export const CHAPTER_9: SimLevel[] = [
     rules: ['laneForTurn', 'signal'],
     flaw: 'wrongLane',
     flawReason: REASON.turnLane,
+    questions: ['9.32', '9.35', '9.37', '9.49'],
   },
   {
     ...BASE,
@@ -135,5 +138,147 @@ export const CHAPTER_9: SimLevel[] = [
     rules: ['signal'],
     flaw: 'noSignal',
     flawReason: REASON.signal,
+  },
+  {
+    ...BASE,
+    id: '9.6',
+    position: 6,
+    title: 'Аль ч эгнээнээс шулуун',
+    task: 'Эгнээний сум, тэмдэг өөрөөр заагаагүй тул зүүн эгнээнээс ч шулуун явж болно. Улаан гэрэлд зогсоод, ногоон гэрлээр шулуун гар.',
+    law: {
+      clause: null,
+      text: 'Эгнээний чиглэлийг тэмдэг, тэмдэглэлээр заагаагүй бол аль ч эгнээнээс чигээрээ явж болно.',
+    },
+    tiles: plus(2, { control: 'light' }, { lanes: 2 }),
+    player: { at: [0, 0], dir: 'n', lane: 1 },
+    light: RED_ON_ARRIVAL,
+    traffic: [
+      { id: 'beside', kind: 'car', route: { at: [0, 0], dir: 'n', lane: 0 }, speedKmh: 40 },
+    ],
+    rules: ['redLight'],
+    flaw: 'runRed',
+    flawReason: REASON.red,
+    questions: ['9.31'],
+  },
+  {
+    ...BASE,
+    id: '9.7',
+    position: 7,
+    title: 'Дараалалд хүлээ',
+    task: 'Гэрлэн дохионы өмнө машинууд дараалан зогсчээ. Эсрэг урсгалын эгнээгээр тойрохгүй, араас нь зайтай зогсоод ногоон гэрлээр яв.',
+    law: {
+      clause: null,
+      text: 'Дараалалд зогссон тээврийн хэрэгслийг эсрэг урсгалын эгнээгээр тойрч уулзвар руу орохыг хориглоно.',
+    },
+    tiles: plus(2, { control: 'light' }),
+    player: { at: [0, 0], dir: 'n' },
+    light: RED_ON_ARRIVAL,
+    traffic: [
+      { id: 'first', kind: 'car', route: { at: [0, 1], dir: 'n' }, speedKmh: 40 },
+      { id: 'second', kind: 'truck', route: { at: [0, 1], dir: 'n' }, speedKmh: 40, delayS: 3 },
+    ],
+    rules: ['redLight', 'followDistance'],
+    flaw: 'oncomingLane',
+    flawReason: REASON.oncoming,
+    questions: ['9.47', '10.6'],
+  },
+  {
+    ...BASE,
+    id: '9.8',
+    position: 8,
+    title: 'Эргээд баруун талдаа',
+    task: 'Зүүн дохио (Q) асааж, уулзвараас зүүн тийш эргэ. Эргэсний дараа эсрэг урсгалын тал руу бүү гар: замын баруун талаар яв.',
+    law: {
+      clause: null,
+      text: 'Эргэлтийн дараа эсрэг урсгалын зорчих хэсэг рүү гарахыг хориглоно. Замын баруун талаар явна.',
+    },
+    tiles: plus(2, { control: 'none' }),
+    player: { at: [0, 0], dir: 'n', turns: ['left'] },
+    rules: ['signal'],
+    flaw: 'oncomingLane',
+    flawReason: REASON.oncoming,
+    questions: ['9.53'],
+  },
+  {
+    ...BASE,
+    id: '9.9',
+    position: 9,
+    title: 'Эсрэгээс зүүн эргэгчтэй зөрөх',
+    task: 'Зүүн дохио (Q) асааж, ногоон гэрлээр зүүн тийш эргэ. Эсрэгээс машин мөн зүүн тийш эргэж байна: хоёулаа зэрэг эргэж болно.',
+    law: {
+      clause: null,
+      text: 'Өөдөөс ирж буй хоёр машин зэрэг зүүн тийш эргэхдээ уулзварын зохион байгуулалтаар заагаагүй бол аль ч замналаар зөрж болно.',
+    },
+    tiles: plus(2, { control: 'light' }),
+    player: { at: [0, 0], dir: 'n', turns: ['left'] },
+    light: GREEN_WAVE,
+    traffic: [comes('ahead', 'oncoming', 20, { turns: ['left'] })],
+    rules: ['signal', 'redLight', 'yieldVehicle'],
+    flaw: 'noSignal',
+    flawReason: REASON.signal,
+    questions: ['9.55'],
+  },
+  {
+    ...BASE,
+    id: '9.10',
+    position: 10,
+    title: 'Гарц дээр буцаж эргэхгүй',
+    task: 'Буцаад гэр лүүгээ явна. Явган хүний гарц дээр буцаж эргэж болохгүй: гарцыг өнгөрөөд буцаж эргэ.',
+    law: {
+      clause: null,
+      text: 'Явган хүний гарц, гүүр, хонгил, төмөр замын гарам дээр болон түүний ойр, хараа хязгаарлагдмал газар буцаж эргэхийг хориглоно.',
+    },
+    tiles: withRows(column([0, 1, 2, 3, 4, 5]), [2], { crosswalk: true }),
+    player: { at: [0, 0], dir: 'n', uTurnAtM: 150 },
+    noUTurnM: [[92, 108]],
+    rules: [],
+    flaw: 'badUTurn',
+    flawReason: REASON.uTurn,
+    questions: ['9.63', '9.64'],
+  },
+  {
+    ...BASE,
+    id: '9.11',
+    position: 11,
+    title: 'Гарамын ойролцоо буцаж эргэхгүй',
+    task: 'Буцаад гэр лүүгээ явна. Төмөр замын гарам дээр болон түүний ойр буцаж эргэж болохгүй: гарамыг гараад холдсоны дараа эргэ.',
+    law: {
+      clause: null,
+      text: 'Явган хүний гарц, гүүр, хонгил, төмөр замын гарам дээр болон түүний ойр, хараа хязгаарлагдмал газар буцаж эргэхийг хориглоно.',
+    },
+    tiles: signAt(railAcross([0, 1, 2, 3, 4, 5], 2), [0, 1], [{ type: 'railNoBarrier', dir: 'n' }]),
+    player: { at: [0, 0], dir: 'n', uTurnAtM: 190 },
+    noUTurnM: [[60, 140]],
+    rules: [],
+    flaw: 'badUTurn',
+    flawReason: REASON.uTurn,
+    questions: ['9.67'],
+  },
+  {
+    ...BASE,
+    id: '9.12',
+    position: 12,
+    title: 'Гүүр, хонгилд буцаж эргэхгүй',
+    task: 'Буцаад гэр лүүгээ явна. Гүүрэн дээр болон хонгил дотор буцаж эргэж болохгүй: хонгилоос гарсны дараа эргэ.',
+    law: {
+      clause: null,
+      text: 'Гүүр, гүүрэн гарц, хонгилд буцаж эргэхийг ямар ч тохиолдолд хориглоно.',
+    },
+    tiles: column([0, 1, 2, 3, 4, 5]).map((tile) =>
+      tile.at[1] === 1
+        ? { ...tile, feature: 'bridge' as const }
+        : tile.at[1] === 3
+          ? { ...tile, feature: 'tunnel' as const }
+          : tile,
+    ),
+    player: { at: [0, 0], dir: 'n', uTurnAtM: 205 },
+    noUTurnM: [
+      [40, 80],
+      [120, 160],
+    ],
+    rules: [],
+    flaw: 'badUTurn',
+    flawReason: REASON.uTurn,
+    questions: ['9.68', '9.69'],
   },
 ];

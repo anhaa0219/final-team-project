@@ -41,6 +41,7 @@ export const CHAPTER_19: SimLevel[] = [
     rules: ['rightLane', 'signal'],
     flaw: 'wrongLane',
     flawReason: REASON.rightLane,
+    questions: ['10.38', '19.7'],
   },
   {
     ...BASE,
@@ -98,5 +99,23 @@ export const CHAPTER_19: SimLevel[] = [
     rules: ['laneForTurn', 'signal'],
     flaw: 'wrongLane',
     flawReason: REASON.turnLane,
+  },
+  {
+    ...BASE,
+    id: '19.6',
+    position: 6,
+    title: 'Тууш замд буцаж эргэхгүй',
+    task: 'Тууш замд буцаж эргэх, ухрахыг хориглоно. Буцах шаардлагатай байсан ч замын төгсгөл хүртэл чигээрээ яв.',
+    law: {
+      clause: null,
+      text: 'Тууш замд буцаж эргэх, ухрах, тусгаарлах зурвасын завсараар эргэхийг бүх тээврийн хэрэгсэлд хориглоно.',
+    },
+    tiles: column(rows(8), ROAD),
+    player: { at: [0, 0], dir: 'n' },
+    noUTurnM: [[10, 310]],
+    rules: [],
+    flaw: 'badUTurn',
+    flawReason: REASON.uTurn,
+    questions: ['19.5', '19.6'],
   },
 ];

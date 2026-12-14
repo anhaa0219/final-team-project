@@ -1,7 +1,7 @@
 'use server';
 import { auth } from '@clerk/nextjs/server';
 import { z } from 'zod';
-import { isLevelUnlocked, levelByNumber, nextLevel } from '@/lib/levels';
+import { canOpenLevel, levelByNumber, nextLevel, QuestionId } from '@/lib/levels';
 import { getPassedLessons, savePass } from '@/lib/progress';
 
 const PassInput = z.object({
@@ -11,6 +11,7 @@ const PassInput = z.object({
     .int()
     .min(5_000)
     .max(30 * 60_000),
+  questionId: QuestionId.nullish(), // the test question it was opened from: may be locked on the map
 });
 
 export type LevelPassResult = { saved: boolean; nextLevelId: string | null; message: string };
@@ -25,7 +26,7 @@ export async function recordLevelPass(input: unknown): Promise<LevelPassResult> 
   if (!userId) return { saved: false, nextLevelId: null, message: 'Нэвтэрнэ үү.' };
 
   const passed = await getPassedLessons(userId);
-  if (!isLevelUnlocked(level, passed)) {
+  if (!canOpenLevel(level, passed, parsed.data.questionId ?? null)) {
     return { saved: false, nextLevelId: null, message: 'Энэ түвшин түгжээтэй байна.' };
   }
   const saved = await savePass(userId, level.number, parsed.data.timeMs);

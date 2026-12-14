@@ -213,6 +213,37 @@ describe('lane rules', () => {
       'Баруун эгнээ чөлөөтэй байхад зүүн эгнээгээр явлаа.',
     );
   });
+
+  it('on three lanes fails in the leftmost lane and passes in the middle one', () => {
+    const lvl = (lane: number) =>
+      level({
+        tiles: road([0, 1, 2, 3, 4, 5], { lanes: 3 }),
+        player: { at: [0, 0], dir: 'n', lane },
+        rules: ['rightLane'],
+      });
+    expect(drive(lvl(2), { speed: steady(40) }).reason).toBe(
+      'Баруун эгнээ чөлөөтэй байхад зүүн эгнээгээр явлаа.',
+    );
+    expect(drive(lvl(1), { speed: steady(40) }).status).toBe('passed');
+  });
+});
+
+describe('minimum speed', () => {
+  const slowZone = level({
+    limitKmh: 80,
+    tiles: road([0, 1, 2, 3, 4, 5], { minKmh: 50 }),
+    rules: ['minSpeed'],
+  });
+
+  it('fails for crawling under the minimum', () => {
+    expect(drive(slowZone, { speed: steady(30) }).reason).toBe(
+      'Хурдны доод хязгаараас удаан явлаа.',
+    );
+  });
+
+  it('passes above the minimum', () => {
+    expect(drive(slowZone, { speed: steady(60) }).status).toBe('passed');
+  });
 });
 
 describe('level course', () => {
