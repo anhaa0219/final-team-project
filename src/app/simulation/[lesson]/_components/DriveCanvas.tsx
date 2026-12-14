@@ -5,16 +5,21 @@ import { Canvas } from '@react-three/fiber';
 import { useState, type ReactNode } from 'react';
 import { useMobileViewport } from '../_hooks/useMobileViewport';
 
+/** 'auto' follows the frame rate; 0 low, 1 medium, 2 high is a fixed choice (mobile menu). */
+export type QualityChoice = 'auto' | 0 | 1 | 2;
+
 type DriveCanvasProps = {
   children: ReactNode;
+  quality?: QualityChoice;
 };
 
 /** The 3D canvas every drive renders into; quality adapts to FPS and mobile viewport. */
-export function DriveCanvas({ children }: DriveCanvasProps) {
+export function DriveCanvas({ children, quality: choice = 'auto' }: DriveCanvasProps) {
   const [desktopQuality, setDesktopQuality] = useState(2); // 0 low A 1 medium A 2 high
   const [mobileQuality, setMobileQuality] = useState(1);
   const { isMobile } = useMobileViewport();
-  const quality = isMobile ? mobileQuality : desktopQuality;
+  const autoQuality = isMobile ? mobileQuality : desktopQuality;
+  const quality = choice === 'auto' ? autoQuality : choice;
   const setQuality = isMobile ? setMobileQuality : setDesktopQuality;
   const mobileDpr = [0.75, 1, 1.25][quality];
 

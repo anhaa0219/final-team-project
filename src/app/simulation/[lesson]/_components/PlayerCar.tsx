@@ -5,7 +5,7 @@ import type { DirectionalLight, Group } from 'three';
 import type { InputReader } from '../_hooks/useDrivingInput';
 import type { HudStore } from '../_lib/hudStore';
 import { pressCabin } from '../_lib/cabin';
-import { advanceSession, shiftDirection, type Session } from '../_lib/session';
+import { advanceSession, selectGear, shiftDirection, type Session } from '../_lib/session';
 import { speedKmh } from '../_lib/vehicle';
 import { carLayout, type CameraView } from '../_lib/carLayout';
 import { useMyCar } from '@/lib/myCar';
@@ -39,6 +39,8 @@ export function PlayerCar({ sessionRef, input, hud, view, night = false }: Playe
     const session = sessionRef.current;
     const controls = input.read(delta);
     if (input.consumeReverseToggle()) shiftDirection(session, session.car.gear > 0);
+    const wantedGear = input.consumeSelector();
+    if (wantedGear && selectGear(session, wantedGear)) motion.current.sinceHud = HUD_INTERVAL;
     for (const key of input.consumeCabinKeys()) {
       session.cabin = pressCabin(session.cabin, key, session.time, session.car.heading);
       motion.current.sinceHud = HUD_INTERVAL; // show the lamp at once
@@ -78,6 +80,7 @@ export function PlayerCar({ sessionRef, input, hud, view, night = false }: Playe
     hud.set({
       speedKmh: speedKmh(session.car),
       gear: session.car.gear,
+      selector: session.selector,
       rpm: session.car.rpm,
       timeSeconds: session.time,
       status: session.verdict.status,

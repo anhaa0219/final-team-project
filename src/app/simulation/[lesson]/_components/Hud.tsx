@@ -1,13 +1,10 @@
 'use client';
 import { useSyncExternalStore } from 'react';
 import { PANEL } from '@/lib/ui';
+import { selectorLabel } from '../_lib/gearbox';
 import { START_HUD, type HudStore } from '../_lib/hudStore';
 import { BeltWarning } from './BeltWarning';
 import { CabinLamps } from './CabinLamps';
-
-function gearLabel(gear: number): string {
-  return gear < 0 ? 'R' : `D${gear}`;
-}
 
 /** Two bordered glass panels: speed + limit on the left, gear, rpm and time on the right. */
 export function Hud({ hud, speedLimit }: { hud: HudStore; speedLimit?: number }) {
@@ -29,7 +26,7 @@ export function Hud({ hud, speedLimit }: { hud: HudStore; speedLimit?: number })
         <div className={`${PANEL} px-8 py-5 text-right`}>
           <CabinLamps cabin={snapshot.cabin} timeSeconds={snapshot.timeSeconds} />
           <p className="font-display text-4xl font-black tabular-nums text-brand">
-            {gearLabel(snapshot.gear)}
+            {selectorLabel(snapshot.selector, snapshot.gear)}
           </p>
           <p className="text-sm tabular-nums text-white/60">
             {Math.round(snapshot.rpm)} rpm · {snapshot.timeSeconds.toFixed(1)} с

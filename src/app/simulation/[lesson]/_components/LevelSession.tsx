@@ -9,14 +9,13 @@ import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { levelCourse } from '../_lib/levelCourse';
 import { buildLevelMap } from '../_lib/map/levelMap';
 import { routeSketch } from '../_lib/routeSketch';
-import { DriveCanvas } from './DriveCanvas';
+import { DriveCanvas, type QualityChoice } from './DriveCanvas';
 import { Hud } from './Hud';
 import { LevelBriefing } from './LevelBriefing';
 import { LevelResult } from './LevelResult';
 import { LevelScene } from './LevelScene';
+import { MobileDriveControls } from './MobileDriveControls';
 import { MobileDrivingHud } from './MobileDrivingHud';
-import { PedalControls } from './PedalControls';
-import { SteeringWheelControl } from './SteeringWheelControl';
 
 type LevelSessionProps = {
   sim: SimLevel;
@@ -46,12 +45,13 @@ export function LevelSession({
   const sketch = useMemo(() => routeSketch(sim), [sim]);
   const map = useMemo(() => buildLevelMap(sim), [sim]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
+  const [quality, setQuality] = useState<QualityChoice>('auto');
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
     () => false,
   );
-  const { isMobile, isPortrait } = useMobileViewport();
+  const { isMobile } = useMobileViewport();
   const showMobileUi = mounted && isMobile;
   const drive = useDrive(
     () => levelCourse(sim),
@@ -73,7 +73,7 @@ export function LevelSession({
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-black">
-      <DriveCanvas>
+      <DriveCanvas quality={quality}>
         <LevelScene
           map={map}
           sim={sim}
@@ -87,14 +87,15 @@ export function LevelSession({
       {!drive.isBriefing && drive.status === 'driving' && !showMobileUi && <Hud hud={drive.hud} />}
       {!drive.isBriefing && drive.status === 'driving' && showMobileUi && (
         <>
-          <MobileDrivingHud hud={drive.hud} isPortrait={isPortrait} />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6"
-            style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
-          >
-            <SteeringWheelControl input={drive.input} />
-            <PedalControls input={drive.input} />
-          </div>
+          <MobileDrivingHud hud={drive.hud} />
+          <MobileDriveControls
+            input={drive.input}
+            hud={drive.hud}
+            view={drive.view}
+            quality={quality}
+            onToggleView={drive.toggleView}
+            onQualityChange={setQuality}
+          />
         </>
       )}
       {drive.isBriefing && (

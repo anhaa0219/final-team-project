@@ -8,19 +8,19 @@ import { scenarioCourse } from '../_lib/scenarioCourse';
 import { lessonScenario } from '../_lib/scenarios';
 import { drawSpeedLimit } from '../_lib/signFaces';
 import { Briefing } from './Briefing';
-import { DriveCanvas } from './DriveCanvas';
+import { DriveCanvas, type QualityChoice } from './DriveCanvas';
 import { DrivingScene } from './DrivingScene';
 import { Hud } from './Hud';
+import { MobileDriveControls } from './MobileDriveControls';
 import { MobileDrivingHud } from './MobileDrivingHud';
-import { PedalControls } from './PedalControls';
 import { ResultPanel } from './ResultPanel';
-import { SteeringWheelControl } from './SteeringWheelControl';
 
 export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
   const scenario = useMemo(() => lessonScenario(lessonNumber), [lessonNumber]);
   const drawLimit = useMemo(() => drawSpeedLimit(scenario.speedLimit), [scenario.speedLimit]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
-  const { isMobile, isPortrait } = useMobileViewport();
+  const [quality, setQuality] = useState<QualityChoice>('auto');
+  const { isMobile } = useMobileViewport();
   const drive = useDrive(
     () => scenarioCourse(scenario),
     (timeMs) => {
@@ -45,7 +45,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
 
   return (
     <div className="relative h-full w-full overflow-hidden bg-black">
-      <DriveCanvas>
+      <DriveCanvas quality={quality}>
         <DrivingScene
           scenario={scenario}
           sessionRef={drive.sessionRef}
@@ -60,18 +60,15 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
       )}
       {!drive.isBriefing && drive.status === 'driving' && isMobile && (
         <>
-          <MobileDrivingHud
+          <MobileDrivingHud hud={drive.hud} speedLimit={scenario.speedLimit} />
+          <MobileDriveControls
+            input={drive.input}
             hud={drive.hud}
-            speedLimit={scenario.speedLimit}
-            isPortrait={isPortrait}
+            view={drive.view}
+            quality={quality}
+            onToggleView={drive.toggleView}
+            onQualityChange={setQuality}
           />
-          <div
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6"
-            style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
-          >
-            <SteeringWheelControl input={drive.input} />
-            <PedalControls input={drive.input} />
-          </div>
         </>
       )}
       {drive.isBriefing && <Briefing scenario={scenario} onStart={drive.start} />}

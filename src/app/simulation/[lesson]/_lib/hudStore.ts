@@ -1,11 +1,13 @@
 // Tiny external store: the 3D loop writes ~10×/s, the HTML HUD reads with useSyncExternalStore.
 import { START_CABIN, type Cabin } from './cabin';
+import type { Selector } from './gearbox';
 import type { LessonStatus } from './rules';
 import type { LightPhase } from './world';
 
 export type HudSnapshot = {
   speedKmh: number;
   gear: number;
+  selector: Selector;
   rpm: number;
   timeSeconds: number;
   status: LessonStatus;
@@ -24,6 +26,7 @@ export type HudStore = {
 export const START_HUD: HudSnapshot = {
   speedKmh: 0,
   gear: 1,
+  selector: 'D',
   rpm: 850,
   timeSeconds: 0,
   status: 'driving',

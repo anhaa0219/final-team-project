@@ -30,6 +30,8 @@ export function useDrive<C extends Course>(
   const finished = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
   useEngineSound(sessionRef, !isBriefing && status === 'driving');
 
+  const toggleView = () => setView((current) => (current === 'cockpit' ? 'chase' : 'cockpit'));
+
   useEffect(() => {
     const switchView = (event: KeyboardEvent) => {
       if (event.code !== 'KeyC' || event.repeat) return;
@@ -57,5 +59,16 @@ export function useDrive<C extends Course>(
     setIsBriefing(true);
   };
 
-  return { sessionRef, hud, input, status, finished, isBriefing, view, start, retry };
+  return {
+    sessionRef,
+    hud,
+    input,
+    status,
+    finished,
+    isBriefing,
+    view,
+    toggleView,
+    start,
+    retry,
+  };
 }
