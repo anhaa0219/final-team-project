@@ -35,6 +35,7 @@ export const CHAPTER_24: SimLevel[] = [
     rules: [],
     flaw: 'noHazard',
     flawReason: NO_HAZARD,
+    questions: ['8.1', '24.1'],
   },
   {
     ...BASE,

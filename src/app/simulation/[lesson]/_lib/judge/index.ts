@@ -8,12 +8,21 @@ import { laneAt } from '../map/surface';
 import { HALF_LENGTH } from '../traffic/driver';
 import type { World } from '../traffic/world';
 import type { VehicleState } from '../vehicle';
-import { collision, keepRight, offRoad, route, speeding, timeout } from './always';
+import {
+  collision,
+  keepRight,
+  minSpeed,
+  offRoad,
+  route,
+  speeding,
+  timeout,
+  uTurnPlace,
+} from './always';
 import type { Rule, RuleContext, RuleState } from './context';
 import { belt, dipBeam, headlights } from './cabinRules';
 import { judgeGoal } from './goal';
 import { followDistance, laneForTurn, rightLane, signal } from './lanes';
-import { officerSignal, redLight, yieldPedestrian, yieldVehicle } from './priority';
+import { fullStop, officerSignal, redLight, yieldPedestrian, yieldVehicle } from './priority';
 
 export { START_RULES, type RuleState } from './context';
 
@@ -30,6 +39,8 @@ const LEVEL_RULES: Record<RuleId, Rule> = {
   belt,
   headlights,
   dipBeam,
+  minSpeed,
+  fullStop,
 };
 
 function nearestDir(heading: number): Dir {
@@ -70,7 +81,7 @@ export function judgeStep(
     routeDir: nearestDir(pointAlong(player.path, player.along).heading),
   };
   const box = boxAt(world, car.x, car.z);
-  const rules: Rule[] = [timeout, collision, offRoad, speeding, keepRight];
+  const rules: Rule[] = [timeout, collision, offRoad, speeding, uTurnPlace, keepRight];
   if (state.inBox && !box) rules.push(route);
   rules.push(...world.level.rules.map((id) => LEVEL_RULES[id]));
 

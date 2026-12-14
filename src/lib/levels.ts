@@ -1,5 +1,6 @@
 // The simulation's level catalogue: the five "Ерөнхий ойлголт" lessons, then the driving levels of
 // the 24 test chapters (same names and order as the tests).
+import { z } from 'zod';
 import { TOPICS } from '@/lib/questions/topics';
 import { SIM_LEVELS } from '@/lib/simLevels';
 import type { SimLevel } from '@/lib/simLevels/types';
@@ -55,6 +56,11 @@ const BY_CHAPTER: Level[][] = CHAPTERS.map(({ index }) => {
 const ALL = BY_CHAPTER.flat();
 const BY_ID = new Map(ALL.map((level) => [level.id, level]));
 const BY_NUMBER = new Map(ALL.map((level) => [level.number, level]));
+const BY_QUESTION = new Map(
+  ALL.flatMap((level) => (level.sim?.questions ?? []).map((id) => [id, level] as const)),
+);
+/** A test bank question id as it appears in URLs and `SimLevel.questions`: '9.39'. */
+export const QuestionId = z.string().regex(/^\d{1,2}\.\d{1,3}$/);
 
 export const TOTAL_LEVELS = ALL.length;
 
@@ -70,11 +76,32 @@ export function levelByNumber(levelNumber: number): Level | null {
   return BY_NUMBER.get(levelNumber) ?? null;
 }
 
+/** The level that teaches a test question, by its bank id ('9.39'). */
+export function levelForQuestion(questionId: string): Level | null {
+  return BY_QUESTION.get(questionId) ?? null;
+}
+
+/** `?q=` from the URL as a bank id ('9.39'); anything else is null. */
+export function parseQuestionId(raw: string | string[] | undefined): string | null {
+  const parsed = QuestionId.safeParse(Array.isArray(raw) ? raw[0] : raw);
+  return parsed.success ? parsed.data : null;
+}
+
 /** First level of every chapter is open; any other opens once the level before it is passed. */
 export function isLevelUnlocked(level: Level, passed: ReadonlySet<number>): boolean {
   if (level.position === 1) return true;
   const previous = chapterLevels(level.chapter)[level.position - 2];
   return previous !== undefined && passed.has(previous.number);
+}
+
+/** Unlocked on the map, or opened from a test question this level teaches. */
+export function canOpenLevel(
+  level: Level,
+  passed: ReadonlySet<number>,
+  questionId: string | null,
+): boolean {
+  if (isLevelUnlocked(level, passed)) return true;
+  return questionId !== null && (level.sim?.questions ?? []).includes(questionId);
 }
 
 export function nextLevel(level: Level): Level | null {

@@ -28,7 +28,9 @@ export function ResultPanel({
         paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
       }}
     >
-      <div className={`${PANEL} my-auto flex w-full max-w-lg flex-col items-center gap-4 px-5 py-8 sm:gap-6 sm:px-14 sm:py-12`}>
+      <div
+        className={`${PANEL} my-auto flex w-full max-w-lg flex-col items-center gap-4 px-5 py-8 sm:gap-6 sm:px-14 sm:py-12`}
+      >
         <p
           className={`text-center text-4xl font-bold sm:text-6xl ${isPassed ? 'font-display text-brand' : 'font-display text-rose-400'}`}
         >
@@ -36,13 +38,18 @@ export function ResultPanel({
         </p>
         <p className="max-w-md text-center text-base text-white/80 sm:text-lg">{reason}</p>
         <p className="text-sm text-white/50">{timeSeconds.toFixed(1)} секунд</p>
-        {isPassed && <p className="text-sm text-white/60">{saveResult?.message ?? 'Үргэлжлүүлж болно.'}</p>}
+        {isPassed && (
+          <p className="text-sm text-white/60">{saveResult?.message ?? 'Үргэлжлүүлж болно.'}</p>
+        )}
         <div className="mt-2 flex w-full flex-col gap-3 sm:mt-4 sm:w-auto sm:flex-row sm:gap-4">
           <button type="button" onClick={onRetry} className={`${OUTLINE_BUTTON} w-full sm:w-auto`}>
             Дахин оролдох
           </button>
           {isPassed && next && saveResult?.saved && (
-            <Link href={`/simulation/${next}`} className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}>
+            <Link
+              href={`/simulation/${next}`}
+              className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}
+            >
               Дараагийн шат →
             </Link>
           )}

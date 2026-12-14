@@ -3,7 +3,7 @@
 // they change. A level's own (hand-placed) signs always stay and switch the matching automatic ones off.
 import type { SignType } from '@/lib/questions/types';
 import type { Cell, CrossTile, Dir, RoadTile, TileSign } from '@/lib/simLevels/types';
-import type { RoadMap } from './buildMap';
+import { crossIdOf, type Movement, type RoadMap } from './buildMap';
 import { axisOf, cellAt, cellKey, neighbour, opposite } from './geometry';
 
 export const PRIORITY_SIGNS: SignType[] = [
@@ -152,6 +152,15 @@ function walkerSigns(map: RoadMap): Placed[] {
 const cache = new WeakMap<RoadMap, Map<string, TileSign[]>>();
 
 /** Every tile's signs: the level's own first, then the automatic ones (no exact repeats). */
+/** Does a "STOP" sign stand on the approach this movement comes in on? */
+export function hasStopSign(map: RoadMap, movement: Movement): boolean {
+  const cross = map.tiles.find((t) => t.kind === 'cross' && crossIdOf(t) === movement.crossId);
+  if (!cross) return false;
+  const approach = neighbour(cross.at, opposite(movement.from));
+  const signs = mergedSigns(map).get(cellKey(approach)) ?? [];
+  return signs.some((sign) => sign.type === 'stop' && sign.dir === movement.from);
+}
+
 export function mergedSigns(map: RoadMap): Map<string, TileSign[]> {
   const cached = cache.get(map);
   if (cached) return cached;

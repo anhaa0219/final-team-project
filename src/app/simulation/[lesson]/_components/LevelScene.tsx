@@ -16,10 +16,12 @@ import { LevelCity } from './LevelCity';
 import { MapGround } from './MapGround';
 import { MapMarkings } from './MapMarkings';
 import { MapSigns } from './MapSigns';
+import { NoStopStretch } from './NoStopStretch';
 import { OfficerFigure } from './OfficerFigure';
 import { PlayerCar } from './PlayerCar';
 import { RailTracks } from './RailTracks';
 import { RoadPaint } from './RoadPaint';
+import { RoadStructures } from './RoadStructures';
 import { TowedCar } from './TowedCar';
 import { TrafficCars } from './TrafficCars';
 import { Walkers } from './Walkers';
@@ -47,10 +49,19 @@ export function LevelScene({ map, sim, seed, sessionRef, input, hud, view }: Lev
       <MapMarkings map={map} />
       <RoadPaint map={map} />
       <RailTracks map={map} />
+      <RoadStructures map={map} />
       <MapSigns map={map} />
       <DirectionBoards map={map} />
       {sim.goal && <GoalMarker map={map} route={sim.player} goal={sim.goal} />}
-      <JunctionLights map={map} hasLight={sim.light !== undefined} sessionRef={sessionRef} />
+      {sim.goal?.bannedM?.map(([fromM, toM]) => (
+        <NoStopStretch key={fromM} map={map} route={sim.player} fromM={fromM} toM={toM} />
+      ))}
+      <JunctionLights
+        map={map}
+        hasLight={sim.light !== undefined}
+        arrow={sim.light?.arrow}
+        sessionRef={sessionRef}
+      />
       {map.tiles.map((tile) =>
         tile.kind === 'cross' && tile.control === 'officer' ? (
           <OfficerFigure

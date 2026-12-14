@@ -1,6 +1,7 @@
 // Бүлэг 10 — Тээврийн хэрэгсэл байрлан явах.
+import { leader, REASON } from './common';
 import { column, plus } from './tiles';
-import type { SimLevel } from './types';
+import type { SimLevel, TrafficDef } from './types';
 
 const BASE = { chapter: 10, limitKmh: 60 } as const;
 
@@ -44,6 +45,7 @@ export const CHAPTER_10: SimLevel[] = [
     rules: ['followDistance'],
     flaw: 'tailgate',
     flawReason: 'Урд машинаас хэт ойртлоо.',
+    questions: ['10.78', '10.79'],
   },
   {
     ...BASE,
@@ -61,6 +63,7 @@ export const CHAPTER_10: SimLevel[] = [
     rules: ['rightLane', 'signal'],
     flaw: 'wrongLane',
     flawReason: 'Баруун эгнээ чөлөөтэй байхад зүүн эгнээгээр явлаа.',
+    questions: ['10.31', '10.32'],
   },
   {
     ...BASE,
@@ -78,6 +81,7 @@ export const CHAPTER_10: SimLevel[] = [
     rules: ['laneForTurn', 'signal', 'redLight'],
     flaw: 'wrongLane',
     flawReason: 'Эргэх эгнээнээс эргэсэнгүй.',
+    questions: ['9.34', '9.39', '9.40', '9.42', '9.43', '10.35', '10.36'],
   },
   {
     ...BASE,
@@ -101,5 +105,131 @@ export const CHAPTER_10: SimLevel[] = [
     rules: [],
     flaw: 'oncomingLane',
     flawReason: 'Эсрэг урсгалын эгнээнд орлоо.',
+  },
+  {
+    ...BASE,
+    id: '10.6',
+    position: 6,
+    title: 'Хотод аль ч эгнээгээр',
+    task: 'Суурин газарт чиглэл бүрдээ хоёр эгнээтэй зам. Зүүн эгнээгээр ч явж болно, баруун эгнээ рүү заавал шилжихгүй. Харин эсрэг урсгалын эгнээнд бүү ор.',
+    law: {
+      clause: null,
+      text: 'Суурин газарт нэг чигтээ хоёр ба түүнээс олон эгнээтэй замд аль тохиромжтой эгнээгээр явж болно. Гүйцэж түрүүлсний дараа баруун эгнээ рүү заавал шилжихгүй.',
+    },
+    tiles: plus(3, { control: 'none' }, { lanes: 2 }),
+    player: { at: [0, 0], dir: 'n', lane: 1 },
+    traffic: [
+      leader('bus', 30, 0, 1),
+      { id: 'oncoming', kind: 'car', route: { at: [0, 5], dir: 's', lane: 1 }, speedKmh: 50 },
+    ],
+    rules: [],
+    flaw: 'oncomingLane',
+    flawReason: REASON.oncoming,
+    questions: ['10.5', '10.18', '10.39', '10.40', '10.43', '10.59'],
+  },
+  {
+    ...BASE,
+    id: '10.7',
+    position: 7,
+    title: 'Өргөн замд эсрэг урсгал руу гарахгүй',
+    task: 'Чиглэл бүрдээ хоёр эгнээтэй зам. Удаан тракторыг өөрийн чиглэлийн зүүн эгнээгээр гүйц: зүүн дохио (Q) асаа. Эсрэг урсгалын эгнээ рүү бүү гар.',
+    law: {
+      clause: null,
+      text: 'Эсрэг хөдөлгөөнтэй дөрөв ба түүнээс олон эгнээтэй замд гүйцэж түрүүлэх, саад тойрох зорилгоор ч эсрэг урсгалын эгнээ рүү гарахыг хориглоно.',
+    },
+    tiles: column([0, 1, 2, 3, 4, 5, 6, 7], { lanes: 2 }),
+    player: { at: [0, 0], dir: 'n', lane: 0, laneChange: { afterM: 20, lane: 1 } },
+    traffic: [leader('truck', 25, 0)],
+    rules: ['signal'],
+    flaw: 'oncomingLane',
+    flawReason: REASON.oncoming,
+    questions: ['10.19', '10.20', '10.29', '10.30'],
+  },
+  {
+    ...BASE,
+    id: '10.8',
+    position: 8,
+    title: 'Чирэхдээ баруун эгнээгээр',
+    task: 'Та эвдэрсэн машиныг чирч яваа тул удаан явна. Баруун дохио (E) асааж баруун эгнээнд шилжээд, тэндээ яв.',
+    law: {
+      clause: null,
+      text: 'Чирч, чирүүлж буй болон цагт 40 км-ээс хурдан явах боломжгүй тээврийн хэрэгсэл хамгийн баруун эгнээгээр явна.',
+    },
+    limitKmh: 50,
+    towing: true,
+    tiles: column([0, 1, 2, 3, 4, 5], { lanes: 2 }),
+    player: { at: [0, 0], dir: 'n', lane: 1, laneChange: { afterM: 5, lane: 0 } },
+    rules: ['rightLane', 'signal'],
+    flaw: 'wrongLane',
+    flawReason: REASON.rightLane,
+    questions: ['10.71', '10.73'],
+  },
+  {
+    ...BASE,
+    id: '10.9',
+    position: 9,
+    title: 'Гурван эгнээ: хамгийн зүүнээр бүү яв',
+    task: 'Нэг чигтээ гурван эгнээ, хөдөлгөөн бага. Хамгийн зүүн эгнээнээс дохио (E) өгөөд дунд эгнээнд шилж, уулзварыг чигээрээ нэвтэр.',
+    law: {
+      clause: null,
+      text: 'Суурин газарт нэг чигт гурав ба түүнээс олон эгнээтэй замын хамгийн зүүн эгнээг зөвхөн хөдөлгөөн их үед, эсвэл зүүн тийш буюу буцаж эргэхэд эзэлнэ.',
+    },
+    tiles: plus(3, { control: 'none' }, { lanes: 3 }),
+    player: { at: [0, 0], dir: 'n', lane: 2, laneChange: { afterM: 5, lane: 1 } },
+    rules: ['rightLane', 'signal'],
+    flaw: 'wrongLane',
+    flawReason: REASON.rightLane,
+    questions: ['10.34', '10.41', '10.42', '10.45', '10.46', '10.49'],
+  },
+  {
+    ...BASE,
+    id: '10.10',
+    position: 10,
+    title: 'Гурван эгнээ: зүүн тийш',
+    task: 'Дунд эгнээнээс зөвхөн чигээрээ явна. Зүүн тийш эргэхийн тулд хамгийн зүүн эгнээнд шилжээд (Q) эргэ.',
+    law: {
+      clause: null,
+      text: 'Зүүн тийш буюу буцаж эргэхдээ хамгийн зүүн, баруун тийш эргэхдээ хамгийн баруун эгнээг эзэлнэ. Дунд эгнээнээс чигээрээ явна.',
+    },
+    tiles: plus(3, { control: 'none' }, { lanes: 3 }),
+    player: {
+      at: [0, 0],
+      dir: 'n',
+      lane: 1,
+      laneChange: { afterM: 5, lane: 2 },
+      turns: ['left'],
+    },
+    rules: ['laneForTurn', 'signal'],
+    flaw: 'wrongLane',
+    flawReason: REASON.turnLane,
+    questions: ['10.26', '10.50', '10.51'],
+  },
+  {
+    ...BASE,
+    id: '10.11',
+    position: 11,
+    title: 'Их хөдөлгөөнд зүүн эгнээгээр',
+    task: 'Бүх эгнээ дүүрэн. Ийм үед хамгийн зүүн эгнээгээр чигээрээ явж болно: урд машинаасаа зайгаа барь.',
+    law: {
+      clause: null,
+      text: 'Хөдөлгөөн их, бусад эгнээ чөлөөгүй үед хамгийн зүүн эгнээгээр явж болно.',
+    },
+    tiles: column([0, 1, 2, 3, 4, 5, 6], { lanes: 3 }),
+    player: { at: [0, 0], dir: 'n', lane: 2 },
+    traffic: [
+      leader('car', 30, 2),
+      ...[0, 1].flatMap((lane) =>
+        [0, 1, 2, 3].map((row): TrafficDef => ({
+          id: `queue${lane}-${row}`,
+          kind: row % 2 ? 'truck' : 'car',
+          route: { at: [0, row], dir: 'n', lane },
+          speedKmh: 35,
+        })),
+      ),
+    ],
+    rules: ['rightLane', 'followDistance'],
+    flaw: 'tailgate',
+    flawReason: REASON.distance,
+    questions: ['10.47', '10.52'],
   },
 ];

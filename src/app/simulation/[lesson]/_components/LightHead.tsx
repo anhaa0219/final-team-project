@@ -5,9 +5,11 @@ import type { MeshStandardMaterial } from 'three';
 import { FACE_ANGLE } from '@/lib/scene/signs';
 import { makeCountdown } from '../_lib/countdownArt';
 import type { LevelCourse } from '../_lib/levelCourse';
+import { axisOf } from '../_lib/map/geometry';
 import type { LightPost } from '../_lib/map/props';
 import type { Session } from '../_lib/session';
 import { lightFor, lightRemaining } from '../_lib/traffic/lights';
+import { ArrowLamp } from './ArrowLamp';
 
 const LAMPS = [
   { phase: 'red', color: '#ff2a1a', y: 0.4 },
@@ -16,13 +18,17 @@ const LAMPS = [
 ] as const;
 const POLE_M = 3.2;
 
-type LightHeadProps = { post: LightPost; sessionRef: RefObject<Session<LevelCourse>> };
+type LightHeadProps = {
+  post: LightPost;
+  arrow?: 'left' | 'right'; // extra arrow section on north–south heads
+  sessionRef: RefObject<Session<LevelCourse>>;
+};
 
 /**
  * A Mongolian-style traffic light: black body with hooded lamps on a white-edged back plate and
  * an LED countdown of the seconds left in the current colour.
  */
-export function LightHead({ post, sessionRef }: LightHeadProps) {
+export function LightHead({ post, arrow, sessionRef }: LightHeadProps) {
   const lamps = useRef<(MeshStandardMaterial | null)[]>([]);
   const countdown = useMemo(() => makeCountdown(), []);
   useEffect(() => () => countdown.texture.dispose(), [countdown]);
@@ -87,6 +93,9 @@ export function LightHead({ post, sessionRef }: LightHeadProps) {
           <planeGeometry args={[0.38, 0.28]} />
           <meshBasicMaterial map={countdown.texture} toneMapped={false} />
         </mesh>
+        {arrow && axisOf(post.dir) === 'ns' && (
+          <ArrowLamp post={post} turn={arrow} sessionRef={sessionRef} />
+        )}
       </group>
     </group>
   );

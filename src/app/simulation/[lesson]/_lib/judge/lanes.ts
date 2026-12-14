@@ -55,7 +55,8 @@ export const signal: Rule = (ctx, state) => {
 };
 
 export const rightLane: Rule = ({ world, lane, routeDir, front, dt }, state) => {
-  const isLeftLane = lane !== null && lane.lanes === 2 && lane.index === 1 && lane.dir === routeDir;
+  const isLeftLane =
+    lane !== null && lane.lanes > 1 && lane.index === lane.lanes - 1 && lane.dir === routeDir;
   const turnsLeftSoon = world.player.path.crossings.some(
     (c) =>
       c.movement.turn === 'left' && c.startM > front - 1 && c.startM - front < LEFT_TURN_SOON_M,
@@ -63,7 +64,7 @@ export const rightLane: Rule = ({ world, lane, routeDir, front, dt }, state) => 
   const rightLaneTaken = world.agents.some((agent) => {
     if (!agent.active || agent.done) return false;
     const spot = laneAt(world.map, agent.x, agent.z);
-    if (!spot || spot.dir !== routeDir || spot.index !== 0) return false;
+    if (!spot || !lane || spot.dir !== routeDir || spot.index >= lane.index) return false;
     const hit = projectOnPath(world.player.path, agent.x, agent.z, front - 5, front + FREE_AHEAD_M);
     return hit.distance < 6;
   });

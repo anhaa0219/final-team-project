@@ -1,12 +1,15 @@
 'use client';
 import Link from 'next/link';
 import { LEGALINFO_URL } from '@/lib/questions/legalinfo';
+import type { CoveredQuestion } from '@/lib/questionLinks';
 import type { SimLevel } from '@/lib/simLevels/types';
 import { OUTLINE_BUTTON, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { LevelPassResult } from '../_lib/levelActions';
+import { CoveredQuestions } from './CoveredQuestions';
 
 type LevelResultProps = {
   sim: SimLevel;
+  questions: CoveredQuestion[];
   chapterTitle: string;
   isPassed: boolean;
   reason: string;
@@ -18,6 +21,7 @@ type LevelResultProps = {
 /** After a chapter level: verdict, reason, the rule it practises and where to go next. */
 export function LevelResult({
   sim,
+  questions,
   chapterTitle,
   isPassed,
   reason,
@@ -34,7 +38,9 @@ export function LevelResult({
         paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
       }}
     >
-      <div className={`${PANEL} my-auto flex w-full max-w-xl flex-col items-center gap-4 px-5 py-8 sm:gap-5 sm:px-14 sm:py-12`}>
+      <div
+        className={`${PANEL} my-auto flex w-full max-w-xl flex-col items-center gap-4 px-5 py-8 sm:gap-5 sm:px-14 sm:py-12`}
+      >
         <p
           className={`font-display text-center text-4xl font-bold sm:text-6xl ${isPassed ? 'text-brand' : 'text-rose-400'}`}
         >
@@ -53,13 +59,19 @@ export function LevelResult({
           </a>
           <p className="mt-1">{sim.law.text}</p>
         </div>
-        {isPassed && <p className="text-sm text-white/60">{saveResult?.message ?? 'Үргэлжлүүлж болно.'}</p>}
+        <CoveredQuestions questions={questions} showAnswers />
+        {isPassed && (
+          <p className="text-sm text-white/60">{saveResult?.message ?? 'Үргэлжлүүлж болно.'}</p>
+        )}
         <div className="mt-2 flex w-full flex-col gap-3 sm:w-auto sm:flex-row sm:gap-4">
           <button type="button" onClick={onRetry} className={`${OUTLINE_BUTTON} w-full sm:w-auto`}>
             Дахин оролдох
           </button>
           {next && (
-            <Link href={`/simulation/${next}`} className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}>
+            <Link
+              href={`/simulation/${next}`}
+              className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}
+            >
               Дараагийн түвшин →
             </Link>
           )}

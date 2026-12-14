@@ -1,5 +1,5 @@
 // Fixed-time traffic lights: north–south green, yellow 3 s, all red 1 s, then east–west.
-import type { Axis, Dir, LightDef } from '@/lib/simLevels/types';
+import type { Axis, Dir, LightDef, Turn } from '@/lib/simLevels/types';
 import { axisOf } from '../map/geometry';
 import type { LightPhase } from '../world';
 
@@ -31,6 +31,23 @@ export function lightRemaining(def: LightDef, dir: Dir, time: number): number {
 export function lightFor(def: LightDef | undefined, dir: Dir, time: number): LightPhase {
   if (!def) return 'green';
   return phaseOfAxis(def, axisOf(dir), time);
+}
+
+/** The extra green arrow facing traffic travelling `dir`, if it is lit (main light red). */
+export function arrowFor(def: LightDef | undefined, dir: Dir, time: number): Turn | null {
+  if (!def?.arrow || axisOf(dir) !== 'ns') return null;
+  return phaseOfAxis(def, 'ns', time) === 'red' ? def.arrow : null;
+}
+
+/** May this movement go now: green, or red with its own arrow lit? */
+export function lightAllows(
+  def: LightDef | undefined,
+  dir: Dir,
+  turn: Turn,
+  time: number,
+): boolean {
+  const phase = lightFor(def, dir, time);
+  return phase === 'green' || (phase === 'red' && arrowFor(def, dir, time) === turn);
 }
 
 /** Pedestrians walking along `axis` may cross while traffic along that axis has green. */

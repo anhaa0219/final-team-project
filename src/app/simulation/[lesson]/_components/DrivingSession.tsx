@@ -60,8 +60,15 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
       )}
       {!drive.isBriefing && drive.status === 'driving' && isMobile && (
         <>
-          <MobileDrivingHud hud={drive.hud} speedLimit={scenario.speedLimit} isPortrait={isPortrait} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
+          <MobileDrivingHud
+            hud={drive.hud}
+            speedLimit={scenario.speedLimit}
+            isPortrait={isPortrait}
+          />
+          <div
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6"
+            style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}
+          >
             <SteeringWheelControl input={drive.input} />
             <PedalControls input={drive.input} />
           </div>

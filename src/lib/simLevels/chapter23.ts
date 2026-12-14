@@ -23,6 +23,7 @@ export const CHAPTER_23: SimLevel[] = [
     rules: ['followDistance', 'redLight'],
     flaw: 'tailgate',
     flawReason: REASON.distance,
+    questions: ['11.20'],
   },
   {
     ...BASE,

@@ -3,6 +3,7 @@ import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { PictureTest } from '@/app/tests/play/_features/PictureTest';
 import { startIndex } from '@/app/tests/play/_lib/startIndex';
+import { questionSimLinks } from '@/lib/questionLinks';
 import { resolveTopic } from '@/lib/questions/topics';
 
 type Param = string | string[] | undefined;
@@ -28,6 +29,7 @@ export async function TopicTest({ searchParams }: TopicTestProps) {
           startIndex={start}
           back={back}
           simHref={topicId ? `/simulation?chapter=${topicId}` : null}
+          simLinks={questionSimLinks(questions)}
         />
       </div>
     </GameFrame>

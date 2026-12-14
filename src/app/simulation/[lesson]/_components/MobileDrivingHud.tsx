@@ -42,9 +42,7 @@ export function MobileDrivingHud({ hud, speedLimit, isPortrait }: Props) {
         </div>
       </div>
       {isPortrait && (
-        <div
-          className="absolute left-1/2 top-1/2 w-[min(18rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-center text-sm font-semibold shadow-xl"
-        >
+        <div className="absolute left-1/2 top-1/2 w-[min(18rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-center text-sm font-semibold shadow-xl">
           Утсаа хэвтээ байрлалд эргүүлээд жолоодно уу.
         </div>
       )}

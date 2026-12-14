@@ -38,6 +38,7 @@ export const CHAPTER_21: SimLevel[] = [
     rules: ['belt'],
     flaw: 'noStop',
     flawReason: 'Заасан газар зогссонгүй.',
+    questions: ['13.4', '13.7', '13.9', '21.2'],
   },
   {
     ...BASE,
@@ -68,6 +69,7 @@ export const CHAPTER_21: SimLevel[] = [
     rules: ['yieldPedestrian'],
     flaw: 'noYield',
     flawReason: REASON.yieldWalker,
+    questions: ['15.8', '15.9'],
   },
   {
     ...BASE,

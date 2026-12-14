@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { LEGALINFO_URL } from '@/lib/questions/legalinfo';
 
 type AnswerFeedbackProps = {
@@ -8,13 +9,14 @@ type AnswerFeedbackProps = {
   canReplay: boolean;
   rule?: string;
   isLast: boolean;
+  driveHref?: string; // this question's simulation level, if it has one
   onReplay: () => void;
   onNext: () => void;
 };
 
 export function AnswerFeedback(props: AnswerFeedbackProps) {
-  const { isCorrect, correctNumber, explanation, tip, rule, isLast, canReplay, onReplay, onNext } =
-    props;
+  const { isCorrect, correctNumber, explanation, tip, rule, isLast, canReplay, driveHref } = props;
+  const { onReplay, onNext } = props;
   return (
     <div>
       <p
@@ -31,6 +33,14 @@ export function AnswerFeedback(props: AnswerFeedbackProps) {
       >
         📖 Эх сурвалж: ЗХД{rule ? `-ийн ${rule}-р заалт` : ''} (legalinfo.mn)
       </a>
+      {driveHref && (
+        <Link
+          href={driveHref}
+          className="mb-3.5 flex items-center justify-center gap-2 rounded-full border border-brand/70 py-2.5 text-sm font-semibold text-brand transition hover:bg-brand/10 hover:text-white"
+        >
+          🚗 Жолоодож үз
+        </Link>
+      )}
       {tip && (
         <p className="mb-3.5 rounded-xl border-l-4 border-brand bg-brand/10 px-3 py-2 text-sm text-white/85">
           💡 {tip}

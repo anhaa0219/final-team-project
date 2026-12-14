@@ -67,6 +67,7 @@ export const CHAPTER_3: SimLevel[] = [
     rules: ['redLight', 'signal'],
     flaw: 'runRed',
     flawReason: REASON.red,
+    questions: ['7.9'],
   },
   {
     ...BASE,

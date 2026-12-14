@@ -1,5 +1,6 @@
 // Бүлэг 7 — Замын хөдөлгөөн зохицуулах дохио: замын цагдаагийн дохиог уншиж жолоодох.
-import { plus } from './tiles';
+import { GREEN_WAVE, REASON } from './common';
+import { plus, signAt } from './tiles';
 import type { SimLevel } from './types';
 
 const BASE = { chapter: 7, limitKmh: 60, rules: ['officerSignal'], flaw: 'ignoreOfficer' } as const;
@@ -37,6 +38,7 @@ export const CHAPTER_7: SimLevel[] = [
       },
     ],
     flawReason: FLAW_REASON,
+    questions: ['7.28'],
   },
   {
     ...BASE,
@@ -90,6 +92,7 @@ export const CHAPTER_7: SimLevel[] = [
     }),
     player: { at: [0, 0], dir: 'n' },
     flawReason: FLAW_REASON,
+    questions: ['7.21', '7.23', '7.24'],
   },
   {
     ...BASE,
@@ -122,6 +125,7 @@ export const CHAPTER_7: SimLevel[] = [
     ],
     flaw: 'followsLight',
     flawReason: FLAW_REASON,
+    questions: ['7.2'],
   },
   {
     ...BASE,
@@ -144,5 +148,99 @@ export const CHAPTER_7: SimLevel[] = [
     }),
     player: { at: [0, 0], dir: 'n' },
     flawReason: FLAW_REASON,
+    questions: ['7.32', '7.36'],
+  },
+  {
+    ...BASE,
+    id: '7.6',
+    position: 6,
+    title: 'Зүүн хажуугаас бүх чигт',
+    task: 'Зохицуулагч баруун гараа урагш сунгаж, зүүн хажуугаа тан руу харуулж байна: бүх чигт явж болно. Зүүн дохио (Q) асааж, зүүн тийш эргэ.',
+    law: {
+      clause: null,
+      text: 'Зохицуулагч баруун гараа урагш сунгасан үед түүний зүүн хажуу талаас ирж буй тээврийн хэрэгсэл бүх чигт явж болно. Түүний дохио тэмдгийн заалтаас давуу.',
+    },
+    tiles: plus(2, { control: 'officer', officer: [{ pose: 'forward', facing: 'w' }] }),
+    player: { at: [0, 0], dir: 'n', turns: ['left'] },
+    rules: ['officerSignal', 'signal'],
+    flaw: 'noSignal',
+    flawReason: REASON.signal,
+    questions: ['7.3', '7.27', '7.31', '7.34'],
+  },
+  {
+    ...BASE,
+    id: '7.7',
+    position: 7,
+    title: 'Гэрэл ба заах тэмдэг',
+    task: 'Ногоон гэрэл асаж байна, уулзварын өмнө "Баруун тийш явна" тэмдэг байна. Гэрэл ажиллаж байхад ч заах тэмдгийг дагана: баруун дохио (E) асааж, баруун тийш эргэ.',
+    law: {
+      clause: null,
+      text: 'Гэрлэн дохио ажиллаж байхад дарааллын тэмдэг үйлчлэхгүй, харин заах тэмдгийн шаардлагыг биелүүлнэ.',
+    },
+    tiles: signAt(plus(2, { control: 'light' }), [0, 1], [{ type: 'rightOnly', dir: 'n' }]),
+    player: { at: [0, 0], dir: 'n', turns: ['right'] },
+    light: GREEN_WAVE,
+    rules: ['redLight', 'signal'],
+    flaw: 'wrongTurn',
+    flawReason: 'Буруу тийш эргэлээ.',
+    questions: ['7.4'],
+  },
+  {
+    ...BASE,
+    id: '7.8',
+    position: 8,
+    title: 'Дохиураар зогсоох',
+    task: 'Зохицуулагч дохиураа таны машин руу чиглүүлэв. Замын баруун захад, ногоон хайрцагт зогс.',
+    law: {
+      clause: null,
+      text: 'Зохицуулагч дохиураа тээврийн хэрэгсэл рүү чиглүүлбэл жолооч заасан газарт эсвэл бусдад саад болохгүй байранд зогсоно. Түүний дохио тэмдгээс давуу.',
+    },
+    tiles: plus(2, { control: 'officer', officer: [{ pose: 'point', facing: 's' }] }),
+    player: { at: [0, 0], dir: 'n' },
+    goal: { atM: 45, withinM: 6 },
+    rules: ['officerSignal'],
+    flaw: 'noStop',
+    flawReason: 'Заасан газар зогссонгүй.',
+    questions: ['7.22', '7.38', '7.39'],
+  },
+  {
+    ...BASE,
+    rules: [...BASE.rules],
+    id: '7.9',
+    position: 9,
+    title: 'Баруун хажуугаас',
+    task: 'Зохицуулагч баруун гараа урагш сунгаж, баруун хажуугаа тан руу харуулж байна: уулзвар руу орохыг хориглоно. Зогс. Тэр эргэж зүүн хажуугаа харуулахад шулуун яв.',
+    law: {
+      clause: null,
+      text: 'Зохицуулагч баруун гараа урагш сунгасан үед түүний баруун хажуу ба нуруу талаас явахыг хориглоно. Зүүн хажуу талаас бүх чигт явна.',
+    },
+    tiles: plus(2, {
+      control: 'officer',
+      officer: [
+        { pose: 'forward', facing: 'e', untilPlayerM: NEAR_M },
+        { pose: 'forward', facing: 'e', seconds: 6 },
+        { pose: 'forward', facing: 'w' },
+      ],
+    }),
+    player: { at: [0, 0], dir: 'n' },
+    flawReason: FLAW_REASON,
+    questions: ['7.33'],
+  },
+  {
+    ...BASE,
+    id: '7.10',
+    position: 10,
+    title: 'Гараа доош буулгасан',
+    task: 'Зохицуулагч гараа доош буулгаж, хажуугаа тан руу харуулж байна: шулуун, баруун тийш явж болно. Баруун дохио (E) асааж, баруун тийш эргэ.',
+    law: {
+      clause: null,
+      text: 'Зохицуулагч гараа доош буулгасан үед түүний хажуу талаас шулуун болон баруун тийш явна. Түүний дохио тэмдгээс давуу.',
+    },
+    tiles: plus(2, { control: 'officer', officer: [{ pose: 'down', facing: 'e' }] }),
+    player: { at: [0, 0], dir: 'n', turns: ['right'] },
+    rules: ['officerSignal', 'signal'],
+    flaw: 'noSignal',
+    flawReason: REASON.signal,
+    questions: ['7.25', '7.37'],
   },
 ];

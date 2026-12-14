@@ -155,7 +155,7 @@
 - `recordLevelPass` оролт: `{ levelNumber, timeMs, questionId?: string | null }`
 
 - [ ] **Алхам 1:** `LessonFeature({ params, searchParams })`: `questionId = parseQuestionId((await
-    searchParams).q)`. `isLevelUnlocked`-ийн оронд `canOpenLevel(level, passed, questionId)`.
+  searchParams).q)`. `isLevelUnlocked`-ийн оронд `canOpenLevel(level, passed, questionId)`.
       `LevelSession`-д `questionId` дамжуулна.
 - [ ] **Алхам 2:** `PassInput`-д `questionId: z.string().regex(/^\d{1,2}\.\d{1,3}$/).nullable().optional()`.
       Түгжээг `canOpenLevel(level, passed, parsed.data.questionId ?? null)`-оор шалгана.
@@ -192,7 +192,7 @@
       `q\d+\.\d+` биш) түлхүүрт байхгүй.
 - [ ] **Алхам 2:** `npm test -- questionLinks` → FAIL. **Алхам 3:** хэрэгжүүлэх. **Алхам 4:** PASS.
 - [ ] **Алхам 5:** `CoveredQuestions({ questions, showAnswers }: { questions: CoveredQuestion[];
-    showAnswers: boolean })`: гарчиг "Тестийн асуулт", мөр бүр `9.39 — <text>`. `showAnswers` үед
+  showAnswers: boolean })`: гарчиг "Тестийн асуулт", мөр бүр `9.39 — <text>`. `showAnswers` үед
       доор нь "Зөв хариулт: <answer>" ба тайлбар. Хоосон бол юу ч зурахгүй.
 - [ ] **Алхам 6:** `LessonFeature` → `coveredQuestions(level.sim)` → `LevelSession` → `LevelBriefing`
       (`showAnswers={false}`), `LevelResult` (`showAnswers`).
@@ -286,3 +286,33 @@
 - `PENDING` хоосон, 489 асуулт бүгд түвшинтэй.
 - Тестийн асуулт бүрийн хариултын дараа "Жолоодож үз" гарч, түвшин нээгдэнэ.
 - Бүх сүнсний тест, lint, typecheck, build ногоон.
+
+## Явц (2026-12-14, `feat/question-coverage`)
+
+489 асуултаас **262** нь түвшинтэй, **227** нь `PENDING`-д үлдсэн. `PENDING` хоосон болоогүй тул
+`expect(PENDING).toEqual([])` хараахан нэмээгүй.
+
+Хийгдсэн хөдөлгүүрийн хэсгүүд:
+
+| Хэсэг                    | Юу нэмэгдсэн                                                    | Түвшин                     |
+| ------------------------ | --------------------------------------------------------------- | -------------------------- |
+| Зогсох газар             | `StopGoal.bannedM` (улаан бүс), `badStop`                       | 13.6–13.10, 16.8, 16.9     |
+| 3 эгнээ                  | `lanes: 3`, `rightLane` хамгийн зүүн эгнээнд                    | 10.9–10.11                 |
+| Гүйцэх                   | `SimLevel.passing`, `RouteDef.pass`, `solidLine`, `badOvertake` | 12.6–12.11, 18.6           |
+| Буцаж эргэх (замын дунд) | `RouteDef.uTurnAtM`, `noUTurnM`, `badUTurn`                     | 5.17, 6.6, 9.10–9.12, 19.6 |
+| Гүүр, хонгил             | `RoadTile.feature`                                              | 9.12, 12.11, 13.10         |
+| Хурдны доод хязгаар      | `RoadTile.minKmh`, `minSpeed`, `crawl`                          | 5.18                       |
+| "Зогс" тэмдэг            | `fullStop`, `rollStop`                                          | 5.19, 16.10                |
+| Нэмэгдэл ногоон сум      | `LightDef.arrow`                                                | 14.24–14.26                |
+
+Үлдсэн хэсгүүд (дараагийн PR-ууд):
+
+- нэг чигийн зам, автобусны эгнээ;
+- хашаа, шатахуун түгээх станцын гарц;
+- хөвөө, ухрах, тойрог, дугуйн эгнээ, ослын тэмдэг;
+- уулзвар дээр буцаж эргэх;
+- гол зам эргэдэг уулзвар;
+- түгжрэлтэй уулзвар;
+- саад тойрох (эсрэг урсгалд зам тавих);
+- анивчсан шар гэрэл;
+- өгсүүр, тойруу.

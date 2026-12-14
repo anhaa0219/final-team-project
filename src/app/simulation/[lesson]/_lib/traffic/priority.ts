@@ -28,20 +28,25 @@ export function yieldsTo(
 
 const SAMPLE_M = 0.5;
 
-/** Points every 0.5 m along a polyline, each with its distance along it. */
+/**
+ * Points every 0.5 m along a polyline (and its end), each with its distance along it. The spacing
+ * carries over segment ends, so a curve drawn with many short segments is sampled all the way.
+ */
 function resample(points: { x: number; z: number }[]): { x: number; z: number; along: number }[] {
   const out = [{ ...points[0], along: 0 }];
   let along = 0;
+  let next = SAMPLE_M;
   for (let i = 1; i < points.length; i++) {
     const a = points[i - 1];
     const b = points[i];
     const length = Math.hypot(b.x - a.x, b.z - a.z);
-    for (let d = SAMPLE_M; d <= length; d += SAMPLE_M) {
-      const t = d / length;
-      out.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, along: along + d });
+    for (; next <= along + length; next += SAMPLE_M) {
+      const t = (next - along) / length;
+      out.push({ x: a.x + (b.x - a.x) * t, z: a.z + (b.z - a.z) * t, along: next });
     }
     along += length;
   }
+  out.push({ ...points[points.length - 1], along });
   return out;
 }
 

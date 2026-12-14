@@ -23,6 +23,7 @@ export const CHAPTER_22: SimLevel[] = [
     rules: [],
     flaw: 'noHazard',
     flawReason: NO_HAZARD,
+    questions: ['13.77', '13.80', '19.10'],
   },
   {
     ...BASE,
@@ -88,6 +89,7 @@ export const CHAPTER_22: SimLevel[] = [
     rules: ['headlights'],
     flaw: 'noHazard',
     flawReason: NO_HAZARD,
+    questions: ['8.5', '22.19', '3.4', '3.5'],
   },
   {
     ...BASE,
@@ -105,5 +107,24 @@ export const CHAPTER_22: SimLevel[] = [
     rules: [],
     flaw: 'noStop',
     flawReason: 'Заасан газар зогссонгүй.',
+    questions: ['22.17', '22.18', '3.3'],
+  },
+  {
+    ...BASE,
+    id: '22.7',
+    position: 7,
+    title: 'Гарц дээр гэмтэж зогсвол',
+    task: 'Машин гэмтэж, явган хүний гарц дээр зогсохоос өөр аргагүй боллоо. Гарцын ногоон хайрцагт зогсоод осол дохио (H) асаа.',
+    law: {
+      clause: null,
+      text: 'Зогсохыг хориглосон газар (жишээ нь гарц дээр) зайлшгүй зогсвол ослын дохионы гэрлийг заавал асаана. Зогсохыг хориглоогүй газар бол шаардлагагүй.',
+    },
+    tiles: withRows(column([0, 1, 2, 3, 4, 5]), [2], { crosswalk: true }),
+    player: { at: [0, 0], dir: 'n' },
+    goal: { atM: 102, withinM: 4, hazard: true },
+    rules: [],
+    flaw: 'noHazard',
+    flawReason: NO_HAZARD,
+    questions: ['8.4'],
   },
 ];

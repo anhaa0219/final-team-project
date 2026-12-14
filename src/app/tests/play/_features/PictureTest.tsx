@@ -16,9 +16,11 @@ type PictureTestProps = {
   startIndex: number;
   back: { href: string; label: string };
   simHref: string | null;
+  simLinks: Record<string, string>; // question id → its simulation level
 };
 
-export function PictureTest({ title, questions, startIndex, back, simHref }: PictureTestProps) {
+export function PictureTest(props: PictureTestProps) {
+  const { title, questions, startIndex, back, simHref, simLinks } = props;
   const { canvasRef, secondsLeft, question, index, total, picked, results, isOver, ...actions } =
     usePictureTest(questions, startIndex);
   const isScene = hasScene(question);
@@ -51,6 +53,7 @@ export function PictureTest({ title, questions, startIndex, back, simHref }: Pic
                 canReplay={isScene}
                 rule={question.rule}
                 isLast={index === total - 1}
+                driveHref={simLinks[question.id]}
                 onReplay={actions.replayAnswer}
                 onNext={actions.goNext}
               />
@@ -65,6 +68,7 @@ export function PictureTest({ title, questions, startIndex, back, simHref }: Pic
           results={results}
           onRestart={actions.restart}
           simHref={simHref}
+          simLinks={simLinks}
         />
       )}
     </div>

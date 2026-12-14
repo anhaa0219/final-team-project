@@ -1,10 +1,10 @@
-// Бүлэг 14 — Уулзвар нэвтрэх.
-import { plus, tee } from './tiles';
-import type { SimLevel } from './types';
+// Бүлэг 14 — Уулзвар нэвтрэх: эхний таван түвшин.
+import { plus, tee } from '../tiles';
+import type { SimLevel } from '../types';
 
 const BASE = { chapter: 14, limitKmh: 60 } as const;
 
-export const CHAPTER_14: SimLevel[] = [
+export const CORE: SimLevel[] = [
   {
     ...BASE,
     id: '14.1',
@@ -29,6 +29,7 @@ export const CHAPTER_14: SimLevel[] = [
     rules: ['yieldVehicle'],
     flaw: 'noYield',
     flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
+    questions: ['14.32', '14.33'],
   },
   {
     ...BASE,
@@ -63,6 +64,7 @@ export const CHAPTER_14: SimLevel[] = [
     rules: ['yieldVehicle'],
     flaw: 'noYield',
     flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
+    questions: ['1.18', '5.43', '6.25'],
   },
   {
     ...BASE,
@@ -96,6 +98,7 @@ export const CHAPTER_14: SimLevel[] = [
     rules: ['yieldVehicle', 'redLight', 'signal'],
     flaw: 'noYield',
     flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
+    questions: ['14.11'],
   },
   {
     ...BASE,
@@ -155,5 +158,6 @@ export const CHAPTER_14: SimLevel[] = [
     rules: ['yieldVehicle', 'signal'],
     flaw: 'noYield',
     flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
+    questions: ['14.55'],
   },
 ];

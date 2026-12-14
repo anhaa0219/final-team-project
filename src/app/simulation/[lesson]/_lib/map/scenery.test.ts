@@ -31,6 +31,15 @@ describe('markingRects', () => {
     expect(rects.filter((r) => r.kind === 'zebra').length).toBeGreaterThanOrEqual(4 * 6);
   });
 
+  it('draws a solid centre line as one strip the length of the tile', () => {
+    const solid = buildMap(withRows(column([0, 1, 2]), [1], { solidLine: true }), 60);
+    const centre = markingRects(solid).filter(
+      (r) => r.kind === 'line' && Math.abs(r.x) < 0.5 && Math.abs(r.z + 40) < 20,
+    );
+    expect(centre).toHaveLength(1);
+    expect(centre[0].sz).toBeCloseTo(40);
+  });
+
   it('keeps the junction box free of lane lines', () => {
     const inBox = markingRects(junction).filter(
       (r) => r.kind === 'line' && Math.abs(r.x) < 4.5 && Math.abs(r.z + 80) < 4.5,

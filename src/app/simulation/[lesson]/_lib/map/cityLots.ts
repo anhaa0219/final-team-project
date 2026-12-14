@@ -5,6 +5,7 @@ import { seeded, STYLE_COUNT, type Spot } from '@/components/backdrop/city/cityP
 import type { UbBuilding } from '@/components/backdrop/city/ubCity';
 import type { RoadMap } from './buildMap';
 import { boxHalf, cellCentre, cellKey, LANE_WIDTH, lanesOf, TILE } from './geometry';
+import { inStructure } from './structures';
 import { directionBoards } from './directionBoards';
 import { lightPosts, signSpots, walkerPosts } from './props';
 import { onAsphalt } from './surface';
@@ -101,7 +102,7 @@ export function cityLots(map: RoadMap, seed: number): UbBuilding[] {
         z: lot.minZ + fz * (lot.maxZ - lot.minZ),
       })),
     );
-    if (probes.some((p) => onAsphalt(map, p.x, p.z, 4.5))) continue;
+    if (probes.some((p) => onAsphalt(map, p.x, p.z, 4.5) || inStructure(map, p))) continue;
     if (blockers.some((p) => gapTo(p, lot) < POST_CLEAR_M)) continue;
     if (kept.some((other) => overlaps(lot, other))) continue;
     kept.push(lot);

@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import type { SimLevel, Tile } from '@/lib/simLevels/types';
+import { buildLevelMap } from '../map/levelMap';
 import { pointAlong, routePath } from '../map/route';
 import { lightFor, lightRemaining } from './lights';
-import { yieldsTo } from './priority';
+import { conflictBetween, yieldsTo } from './priority';
 import { createWorld, stepWorld, type PlayerPose, type World } from './world';
 
 // A plus with longer arms: junction at [0,2].
@@ -86,6 +87,14 @@ describe('priority', () => {
   it('gives the main road priority', () => {
     expect(yieldsTo(at('n'), at('e'), 'main', 'ew')).toBe(true);
     expect(yieldsTo(at('e'), at('n'), 'main', 'ew')).toBe(false);
+  });
+
+  it('finds where a tight right turn merges with the straight path from the left', () => {
+    const { connectors } = buildLevelMap(level({}));
+    const connector = (id: string) => connectors.find((c) => c.id === `x0,2:${id}`)!;
+    const merge = conflictBetween(connector('n0>e0'), connector('e0>e0'));
+    expect(merge).not.toBeNull();
+    expect(merge!.atB).toBeGreaterThan(4);
   });
 });
 
@@ -184,5 +193,22 @@ describe('lightRemaining', () => {
     expect(lightRemaining(def, 'n', 25)).toBe(3);
     expect(lightRemaining(def, 'e', 0)).toBe(29);
     expect(lightRemaining(def, 'n', 27.99)).toBe(1); // end of yellow
+  });
+});
+
+describe('stop lines', () => {
+  it('a car held at a red light notes that line once, not every step', () => {
+    const world = createWorld(
+      level({
+        tiles: plus({ control: 'light' }),
+        light: { greenS: 12, offsetS: 16 },
+        player: { at: [-2, 2], dir: 'e' },
+        traffic: [{ id: 'car', kind: 'car', route: { at: [0, 0], dir: 'n' }, speedKmh: 40 }],
+      }),
+    );
+    run(world, 14, parked(world, 0));
+    const car = world.agents[0];
+    expect(car.speed).toBe(0);
+    expect(car.halted.length).toBeLessThanOrEqual(1);
   });
 });
