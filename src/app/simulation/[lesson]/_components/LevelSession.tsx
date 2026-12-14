@@ -41,7 +41,11 @@ export function LevelSession({
   const sketch = useMemo(() => routeSketch(sim), [sim]);
   const map = useMemo(() => buildMap(sim.tiles, sim.limitKmh), [sim]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
-  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const mounted = useSyncExternalStore(
+    emptySubscribe,
+    () => true,
+    () => false,
+  );
   const { isMobile, isPortrait } = useMobileViewport();
   const showMobileUi = mounted && isMobile;
   const drive = useDrive(
@@ -57,7 +61,7 @@ export function LevelSession({
   );
 
   const retry = () => {
-    drive.input.clearTouchInput();
+    drive.input.reset();
     drive.retry();
     setSaveResult(null);
   };
@@ -80,11 +84,27 @@ export function LevelSession({
       {!drive.isBriefing && drive.status === 'driving' && !showMobileUi && <Hud hud={drive.hud} />}
       {!drive.isBriefing && drive.status === 'driving' && showMobileUi && (
         <>
-          <MobileDrivingHud hud={drive.hud} isPortrait={isPortrait} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
-            <SteeringWheelControl input={drive.input} />
-            <PedalControls input={drive.input} />
-          </div>
+          <MobileDrivingHud
+            hud={drive.hud}
+            input={drive.input}
+            isPortrait={isPortrait}
+            isPaused={drive.isPaused}
+            view={drive.view}
+            onPause={drive.pause}
+            onResume={drive.resume}
+            onRetry={retry}
+            onToggleCamera={drive.toggleView}
+            onSelectDirection={drive.selectGearDirection}
+          />
+          {!drive.isPaused && (
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-2 px-2 sm:px-6"
+              style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+            >
+              <SteeringWheelControl input={drive.input} />
+              <PedalControls input={drive.input} />
+            </div>
+          )}
         </>
       )}
       {drive.isBriefing && (

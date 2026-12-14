@@ -32,6 +32,14 @@ describe('drive input state', () => {
     });
   });
 
+  it('keeps a gamepad-only handbrake press', () => {
+    const input = createDriveInputState();
+
+    expect(input.read(1, { steer: 0, throttle: 0, brake: 0, handbrake: true }).handbrake).toBe(
+      true,
+    );
+  });
+
   it('fully clears held, queued, and smoothed input after interruption', () => {
     const input = createDriveInputState();
     input.keyDown('KeyR', false);

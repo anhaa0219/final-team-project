@@ -12,8 +12,9 @@ function readGamepad(): DriveInput | null {
   const steer = Math.abs(pad.axes[0] ?? 0) > 0.05 ? (pad.axes[0] ?? 0) : 0;
   const throttle = pad.buttons[7]?.value ?? 0;
   const brake = pad.buttons[6]?.value ?? 0;
-  if (steer === 0 && throttle < 0.02 && brake < 0.02) return null;
-  return { steer, throttle, brake, handbrake: pad.buttons[0]?.pressed ?? false };
+  const handbrake = pad.buttons[0]?.pressed ?? false;
+  if (steer === 0 && throttle < 0.02 && brake < 0.02 && !handbrake) return null;
+  return { steer, throttle, brake, handbrake };
 }
 
 export function useDrivingInput(): InputReader {
