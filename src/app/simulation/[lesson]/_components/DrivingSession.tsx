@@ -38,7 +38,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
   );
 
   const retry = () => {
-    drive.input.clearTouchInput();
+    drive.input.reset();
     drive.retry();
     setSaveResult(null);
   };
@@ -60,11 +60,28 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
       )}
       {!drive.isBriefing && drive.status === 'driving' && isMobile && (
         <>
-          <MobileDrivingHud hud={drive.hud} speedLimit={scenario.speedLimit} isPortrait={isPortrait} />
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-4 px-4 pb-4 sm:px-6 sm:pb-6" style={{ paddingBottom: 'max(1rem, env(safe-area-inset-bottom))' }}>
-            <SteeringWheelControl input={drive.input} />
-            <PedalControls input={drive.input} />
-          </div>
+          <MobileDrivingHud
+            hud={drive.hud}
+            input={drive.input}
+            speedLimit={scenario.speedLimit}
+            isPortrait={isPortrait}
+            isPaused={drive.isPaused}
+            view={drive.view}
+            onPause={drive.pause}
+            onResume={drive.resume}
+            onRetry={retry}
+            onToggleCamera={drive.toggleView}
+            onSelectDirection={drive.selectGearDirection}
+          />
+          {!drive.isPaused && (
+            <div
+              className="pointer-events-none absolute inset-x-0 bottom-0 z-20 flex items-end justify-between gap-2 px-2 sm:px-6"
+              style={{ paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))' }}
+            >
+              <SteeringWheelControl input={drive.input} />
+              <PedalControls input={drive.input} />
+            </div>
+          )}
         </>
       )}
       {drive.isBriefing && <Briefing scenario={scenario} onStart={drive.start} />}

@@ -3,7 +3,7 @@ import { useEffect, useEffectEvent, useRef, useState, useSyncExternalStore } fro
 import type { CameraView } from '../_lib/carLayout';
 import type { Course } from '../_lib/course';
 import { createHudStore, START_HUD } from '../_lib/hudStore';
-import { createSession } from '../_lib/session';
+import { createSession, shiftDirection } from '../_lib/session';
 import { useDrivingInput } from './useDrivingInput';
 import { useEngineSound } from './useEngineSound';
 
@@ -21,6 +21,7 @@ export function useDrive<C extends Course>(
   const [hud] = useState(createHudStore);
   const input = useDrivingInput();
   const [isBriefing, setIsBriefing] = useState(true);
+  const [isPaused, setIsPaused] = useState(false);
   const [view, setView] = useState<CameraView>('cockpit');
   const status = useSyncExternalStore(
     hud.subscribe,
@@ -28,7 +29,7 @@ export function useDrive<C extends Course>(
     () => 'driving',
   );
   const finished = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
-  useEngineSound(sessionRef, !isBriefing && status === 'driving');
+  useEngineSound(sessionRef, !isBriefing && status === 'driving' && !isPaused);
 
   useEffect(() => {
     const switchView = (event: KeyboardEvent) => {
@@ -46,16 +47,62 @@ export function useDrive<C extends Course>(
     if (status === 'passed') reportPass();
   }, [status]);
 
+  useEffect(() => {
+    if (status === 'driving') return;
+    sessionRef.current.running = false;
+    input.reset();
+  }, [input, status]);
+
+  const toggleView = () => {
+    setView((current) => (current === 'cockpit' ? 'chase' : 'cockpit'));
+  };
+
+  const selectGearDirection = (reverse: boolean) => {
+    if (Math.abs(sessionRef.current.car.vLong) > 0.3) return;
+    shiftDirection(sessionRef.current, reverse);
+  };
+
   const start = () => {
+    input.reset();
     sessionRef.current.running = true;
+    setIsPaused(false);
     setIsBriefing(false);
   };
 
+  const pause = () => {
+    input.reset();
+    sessionRef.current.running = false;
+    setIsPaused(true);
+  };
+
+  const resume = () => {
+    input.reset();
+    sessionRef.current.running = true;
+    setIsPaused(false);
+  };
+
   const retry = () => {
+    input.reset();
     sessionRef.current = createSession(makeCourse());
     hud.set(START_HUD);
+    setIsPaused(false);
     setIsBriefing(true);
   };
 
-  return { sessionRef, hud, input, status, finished, isBriefing, view, start, retry };
+  return {
+    sessionRef,
+    hud,
+    input,
+    status,
+    finished,
+    isBriefing,
+    isPaused,
+    view,
+    start,
+    pause,
+    resume,
+    toggleView,
+    selectGearDirection,
+    retry,
+  };
 }
