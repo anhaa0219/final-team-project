@@ -28,7 +28,19 @@ export function createDriveInputState() {
   const touch: TouchInput = { steer: 0, throttle: 0, brake: 0 };
   const smooth: SmoothedInput = { steer: 0, throttle: 0, brake: 0 };
   let reverseToggle = false;
+  let currentGamepad: DriveInput | null = null;
   const cabinKeys: CabinKey[] = [];
+  const held = (...codes: string[]) => codes.some((code) => keys.has(code));
+  const throttleTarget = (gamepad: DriveInput | null) =>
+    Math.max(held('KeyW', 'ArrowUp') ? 1 : 0, touch.throttle, gamepad?.throttle ?? 0);
+  const brakeTarget = (gamepad: DriveInput | null) =>
+    Math.max(held('KeyS', 'ArrowDown') ? 1 : 0, touch.brake, gamepad?.brake ?? 0);
+  const syncPedalOutput = () => {
+    const throttle = throttleTarget(currentGamepad);
+    const brake = brakeTarget(currentGamepad);
+    smooth.throttle = throttle > 0 && brake > 0 ? 0 : throttle;
+    smooth.brake = brake;
+  };
 
   const clearTouchInput = () => {
     touch.steer = 0;
@@ -47,27 +59,19 @@ export function createDriveInputState() {
       keys.delete(code);
     },
     read(dt: number, gamepad: DriveInput | null = null): DriveInput {
-      const held = (...codes: string[]) => codes.some((code) => keys.has(code));
+      currentGamepad = gamepad;
       const keySteer = (held('KeyD', 'ArrowRight') ? 1 : 0) - (held('KeyA', 'ArrowLeft') ? 1 : 0);
       const steerTarget = clamp(keySteer + touch.steer + (gamepad?.steer ?? 0), -1, 1);
-      const throttleTarget = Math.max(
-        held('KeyW', 'ArrowUp') ? 1 : 0,
-        touch.throttle,
-        gamepad?.throttle ?? 0,
-      );
-      const brakeTarget = Math.max(
-        held('KeyS', 'ArrowDown') ? 1 : 0,
-        touch.brake,
-        gamepad?.brake ?? 0,
-      );
+      const currentThrottleTarget = throttleTarget(gamepad);
+      const currentBrakeTarget = brakeTarget(gamepad);
       const steerRate = steerTarget === 0 && touch.steer === 0 ? RETURN_SPEED : STEER_SPEED;
       smooth.steer = approach(smooth.steer, steerTarget, steerRate * dt);
       smooth.throttle = approach(
         smooth.throttle,
-        throttleTarget > 0 && brakeTarget > 0 ? 0 : throttleTarget,
+        currentThrottleTarget > 0 && currentBrakeTarget > 0 ? 0 : currentThrottleTarget,
         PEDAL_SPEED * dt,
       );
-      smooth.brake = approach(smooth.brake, brakeTarget, PEDAL_SPEED * dt);
+      smooth.brake = approach(smooth.brake, currentBrakeTarget, PEDAL_SPEED * dt);
       return {
         ...smooth,
         handbrake: Boolean(gamepad?.handbrake || held('Space')),
@@ -89,9 +93,11 @@ export function createDriveInputState() {
     },
     setTouchThrottle(active: boolean) {
       touch.throttle = active ? 1 : 0;
+      if (!active) syncPedalOutput();
     },
     setTouchBrake(active: boolean) {
       touch.brake = active ? 1 : 0;
+      if (!active) syncPedalOutput();
     },
     clearTouchInput,
     reset() {

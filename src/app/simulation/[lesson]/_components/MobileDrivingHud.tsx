@@ -52,6 +52,7 @@ export function MobileDrivingHud({
 }: Props) {
   const snapshot = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
   const [dismissedOrientation, setDismissedOrientation] = useState(false);
+  const [confirmRetry, setConfirmRetry] = useState(false);
   const limit = speedLimit ?? snapshot.limitKmh ?? 60;
   const isOverLimit = snapshot.speedKmh > limit + 3;
   const canShift = snapshot.speedKmh <= 1.08;
@@ -105,11 +106,11 @@ export function MobileDrivingHud({
             {gearLabel(snapshot.gear)}
           </span>
         </div>
-        <div className="mt-1 flex justify-between text-[10px] text-white/75">
+        <div className="mt-1 flex justify-between text-[11px] text-white/75">
           <span>Хязгаар {limit}</span>
           <span>{snapshot.timeSeconds.toFixed(1)}с</span>
         </div>
-        <div className="mt-1 text-right text-[9px] tabular-nums text-white/65">
+        <div className="mt-1 text-right text-[10px] tabular-nums text-white/65">
           {Math.round(snapshot.rpm)} RPM
         </div>
       </section>
@@ -166,25 +167,32 @@ export function MobileDrivingHud({
             role="dialog"
             aria-modal="true"
             aria-labelledby="mobile-pause-title"
+            aria-describedby={confirmRetry ? 'mobile-retry-description' : undefined}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape' && confirmRetry) setConfirmRetry(false);
+            }}
           >
             <h2 id="mobile-pause-title" className="text-xl font-bold">
               Түр зогссон
             </h2>
+            {confirmRetry && (
+              <p id="mobile-retry-description" className="mt-2 text-sm text-white/70">
+                Одоогийн оролдлогыг эхнээс нь эхлүүлэх үү?
+              </p>
+            )}
             <div className="mt-5 flex flex-wrap justify-center gap-3">
               <button
                 type="button"
                 autoFocus
-                className="min-h-11 touch-manipulation rounded-xl bg-amber-400 px-5 font-bold text-slate-950"
-                onClick={onResume}
+                className={`min-h-11 touch-manipulation rounded-xl px-5 font-bold ${confirmRetry ? 'border border-white/20' : 'bg-amber-400 text-slate-950'}`}
+                onClick={confirmRetry ? () => setConfirmRetry(false) : onResume}
               >
-                Үргэлжлүүлэх
+                {confirmRetry ? 'Болих' : 'Үргэлжлүүлэх'}
               </button>
               <button
                 type="button"
-                className="min-h-11 touch-manipulation rounded-xl border border-white/20 px-4 font-semibold"
-                onClick={() => {
-                  if (window.confirm('Одоогийн оролдлогыг эхнээс нь эхлүүлэх үү?')) onRetry();
-                }}
+                className={`min-h-11 touch-manipulation rounded-xl px-4 font-semibold ${confirmRetry ? 'bg-amber-400 font-bold text-slate-950' : 'border border-white/20'}`}
+                onClick={confirmRetry ? onRetry : () => setConfirmRetry(true)}
               >
                 Дахин эхлүүлэх
               </button>
