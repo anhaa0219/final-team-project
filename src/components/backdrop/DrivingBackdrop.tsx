@@ -2,6 +2,7 @@
 import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { useRef, useState, type PointerEvent, type WheelEvent } from 'react';
+import { SceneLoader } from '@/components/loading/SceneLoader';
 import { CityScene } from './CityScene';
 import { createControls, MAX_SPEED, MIN_SPEED } from './controls';
 
@@ -61,31 +62,34 @@ export function DrivingBackdrop() {
   };
 
   return (
-    <div
-      className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing"
-      onPointerDown={onPointerDown}
-      onPointerMove={onPointerMove}
-      onPointerUp={onPointerUp}
-      onPointerLeave={() => (controls.current.isDragging = false)}
-      onWheel={onWheel}
-    >
-      <Canvas
-        shadows
-        dpr={dpr}
-        gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
-        camera={{ position: [6, 3.2, 9], fov: 46, near: 0.3, far: 1200 }}
+    <>
+      <div
+        className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing"
+        onPointerDown={onPointerDown}
+        onPointerMove={onPointerMove}
+        onPointerUp={onPointerUp}
+        onPointerLeave={() => (controls.current.isDragging = false)}
+        onWheel={onWheel}
       >
-        <PerformanceMonitor
-          bounds={() => [38, 58]}
-          onDecline={onDecline}
-          onIncline={() => setDpr((current) => Math.min(1.25, current + 0.25))}
-        />
-        <CityScene
-          controlsRef={controls}
-          carColor={CAR_COLORS[colorIndex]}
-          withEffects={withEffects}
-        />
-      </Canvas>
-    </div>
+        <Canvas
+          shadows
+          dpr={dpr}
+          gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
+          camera={{ position: [6, 3.2, 9], fov: 46, near: 0.3, far: 1200 }}
+        >
+          <PerformanceMonitor
+            bounds={() => [38, 58]}
+            onDecline={onDecline}
+            onIncline={() => setDpr((current) => Math.min(1.25, current + 0.25))}
+          />
+          <CityScene
+            controlsRef={controls}
+            carColor={CAR_COLORS[colorIndex]}
+            withEffects={withEffects}
+          />
+        </Canvas>
+      </div>
+      <SceneLoader />
+    </>
   );
 }
