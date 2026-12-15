@@ -35,10 +35,11 @@ const scratch = { steer: new Quaternion(), spin: new Quaternion() };
 
 /**
  * Rolls every wheel by `metres` travelled and turns the front ones to `frontAngle` (radians,
- * positive = right turn, as in the vehicle model).
+ * positive = right turn, as in the vehicle model). Rolling forward is a negative turn about the
+ * +x axle: the top of the tyre moves toward -z, the car's front.
  */
 export function rollWheels(car: RollingWheels, frontAngle: number, metres: number) {
-  car.spin = (car.spin + metres / (car.tyreRadius ?? TYRE_RADIUS)) % (Math.PI * 2);
+  car.spin = (car.spin - metres / (car.tyreRadius ?? TYRE_RADIUS)) % (Math.PI * 2);
   car.wheels.forEach((wheel) => {
     scratch.spin.setFromAxisAngle(wheel.spinAxis, car.spin);
     scratch.steer.setFromAxisAngle(wheel.steerAxis, wheel.isFront ? -frontAngle : 0);
