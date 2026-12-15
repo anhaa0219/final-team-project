@@ -3,6 +3,7 @@
 import { useSyncExternalStore } from 'react';
 import { selectorLabel } from '../_lib/gearbox';
 import { START_HUD, type HudStore } from '../_lib/hudStore';
+import { EDGE_LEFT, UNDER_BACK_BUTTON } from '../_lib/safeArea';
 
 type Props = {
   hud: HudStore;
@@ -20,8 +21,8 @@ export function MobileDrivingHud({ hud, speedLimit }: Props) {
       <div
         className="absolute left-3 top-3 rounded-2xl border border-white/15 bg-slate-950/75 px-3 py-2 shadow-xl"
         style={{
-          left: 'max(0.75rem, env(safe-area-inset-left))',
-          top: 'max(0.75rem, env(safe-area-inset-top))',
+          left: EDGE_LEFT,
+          top: UNDER_BACK_BUTTON,
         }}
       >
         <div
