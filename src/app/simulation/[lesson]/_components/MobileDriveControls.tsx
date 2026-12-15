@@ -38,8 +38,8 @@ const BESIDE_BACK = `calc(${LEFT} + 2.75rem + 0.5rem)`; // the ← Буцах bu
 
 /**
  * Every touch control of a phone drive, floating over a full-screen road (game layout):
- * speed top left; small signals top centre; settings, camera, lights and belt top right;
- * wheel bottom left; speedometer bottom centre; gear lever and pedals bottom right.
+ * speed top left; settings, camera, lights and belt top right; wheel bottom left with the
+ * signals right above it; speedometer bottom centre; gear lever and pedals bottom right.
  * Left-handed mirrors the bottom.
  */
 export function MobileDriveControls({
@@ -77,14 +77,6 @@ export function MobileDriveControls({
           </p>
         )}
       </div>
-      {/* Signals: top centre over the rear-view mirror; in portrait below the right buttons. */}
-      <div className="absolute left-1/2 -translate-x-1/2 portrait:mt-[6.5rem]" style={{ top: TOP }}>
-        <MobileSignalButtons
-          cabin={cabin}
-          timeSeconds={snapshot.timeSeconds}
-          onPress={input.pressCabinKey}
-        />
-      </div>
       <div className="absolute grid grid-cols-2 gap-1.5" style={{ top: TOP, right: RIGHT }}>
         <MobileTouchButton label="Удирдлагын тохиргоо" onPress={() => setIsSettingsOpen(true)}>
           <MobileIcon name="settings" />
@@ -112,9 +104,17 @@ export function MobileDriveControls({
         className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 ${settings.hand === 'left' ? 'flex-row-reverse' : ''}`}
         style={{ paddingBottom: BOTTOM, paddingLeft: LEFT, paddingRight: RIGHT }}
       >
-        {settings.steering === 'wheel' && <SteeringWheelControl input={input} />}
-        {settings.steering === 'tilt' && <MobileTiltControl input={input} />}
-        {settings.steering === 'buttons' && <MobileSteerButtons input={input} />}
+        {/* Signals right above the steering (wheel, ◀ ▶ or tilt); left-handed, both move right. */}
+        <div className="flex flex-col items-center gap-1.5">
+          <MobileSignalButtons
+            cabin={cabin}
+            timeSeconds={snapshot.timeSeconds}
+            onPress={input.pressCabinKey}
+          />
+          {settings.steering === 'wheel' && <SteeringWheelControl input={input} />}
+          {settings.steering === 'tilt' && <MobileTiltControl input={input} />}
+          {settings.steering === 'buttons' && <MobileSteerButtons input={input} />}
+        </div>
         <div className="flex items-end gap-1.5 portrait:hidden">
           <MobileSpeedometer
             speedKmh={snapshot.speedKmh}
