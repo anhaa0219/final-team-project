@@ -162,7 +162,9 @@ export function verifySignature(
   const timestamp = parts.get('t')?.[0];
   const signatures = parts.get('v1') ?? [];
   if (!timestamp || !/^\d+$/.test(timestamp) || signatures.length === 0) return false;
-  if (Math.abs(nowSec - Number(timestamp)) > SIGNATURE_TOLERANCE_SEC) return false;
+  // Seconds per the docs; a 13-digit value is milliseconds, so read it as seconds too.
+  const sentSec = timestamp.length >= 13 ? Number(timestamp) / 1000 : Number(timestamp);
+  if (Math.abs(nowSec - sentSec) > SIGNATURE_TOLERANCE_SEC) return false;
   const expected = createHmac('sha256', secret).update(`${timestamp}.${rawBody}`).digest();
   return signatures.some((signature) => {
     if (!/^[0-9a-f]+$/i.test(signature)) return false;
