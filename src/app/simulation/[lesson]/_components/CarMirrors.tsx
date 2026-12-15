@@ -14,6 +14,7 @@ import {
   type Scene,
   type WebGLRenderer,
 } from 'three';
+import { useRenderTier } from '../_hooks/useRenderTier';
 import type { CarLayout } from '../_lib/carLayout';
 import { mirrorFrustum, mirrorGlass, type GlassBounds } from '../_lib/mirrorView';
 
@@ -31,11 +32,11 @@ type Mirror = {
   bounds: GlassBounds;
 };
 
-function makeMirror(plane: CarLayout['mirrors']['left']): Mirror {
+function makeMirror(plane: CarLayout['mirrors']['left'], scale: number): Mirror {
   const { geometry, bounds, position, quaternion } = mirrorGlass(plane);
   const target = new WebGLRenderTarget(
-    Math.round((bounds.maxX - bounds.minX) * PIXELS_PER_M),
-    Math.round((bounds.maxY - bounds.minY) * PIXELS_PER_M),
+    Math.round((bounds.maxX - bounds.minX) * PIXELS_PER_M * scale),
+    Math.round((bounds.maxY - bounds.minY) * PIXELS_PER_M * scale),
     { type: HalfFloatType },
   );
   const material = new MeshBasicMaterial({ map: target.texture, color: TINT });
@@ -49,7 +50,7 @@ const scratch = { eye: new Vector3(), at: new Vector3(), turn: new Quaternion() 
 const VIEW = new PerspectiveCamera(); // the mirror camera, re-aimed for each mirror in turn
 
 /** Draws what `mirror` shows to an eye at `camera` into the mirror's texture. */
-function reflect(gl: WebGLRenderer, scene: Scene, camera: Camera, mirror: Mirror) {
+function reflect(gl: WebGLRenderer, scene: Scene, camera: Camera, mirror: Mirror, far: number) {
   const { mesh, target, bounds } = mirror;
   mesh.updateWorldMatrix(true, false);
   camera.updateWorldMatrix(true, false);
@@ -59,7 +60,7 @@ function reflect(gl: WebGLRenderer, scene: Scene, camera: Camera, mirror: Mirror
   VIEW.position.copy(mesh.localToWorld(scratch.at.set(eye.x, eye.y, -eye.z)));
   VIEW.quaternion.copy(mesh.getWorldQuaternion(scratch.turn)).multiply(TURN_AROUND);
   VIEW.updateMatrixWorld();
-  VIEW.projectionMatrix.makePerspective(left, right, top, bottom, near, FAR_M);
+  VIEW.projectionMatrix.makePerspective(left, right, top, bottom, near, far);
   VIEW.projectionMatrixInverse.copy(VIEW.projectionMatrix).invert();
   mesh.visible = false;
   const shadowsAuto = gl.shadowMap.autoUpdate;
@@ -73,16 +74,22 @@ function reflect(gl: WebGLRenderer, scene: Scene, camera: Camera, mirror: Mirror
 
 /**
  * The car's wing mirrors and rear-view mirror, working as real flat mirrors: what each shows
- * depends on where the driver's eye is. Each frame one of them redraws, in turn.
+ * depends on where the driver's eye is. One of them redraws at a time, in turn, as often as the
+ * render tier allows (every frame on high), at the tier's picture size; none behind the cards.
  */
 export function CarMirrors({ layout }: { layout: CarLayout }) {
   const group = useRef<Group>(null);
   const mirrors = useRef<Mirror[]>([]);
   const turn = useRef(0);
+  const sinceDraw = useRef(0);
+  const { mirrorHz, mirrorScale, viewM } = useRenderTier();
+  const far = Math.min(FAR_M, viewM ?? FAR_M);
 
   useEffect(() => {
     const holder = group.current;
-    const made = [layout.mirrors.left, layout.mirrors.rear, layout.mirrors.right].map(makeMirror);
+    const made = [layout.mirrors.left, layout.mirrors.rear, layout.mirrors.right].map((plane) =>
+      makeMirror(plane, mirrorScale),
+    );
     made.forEach(({ mesh }) => holder?.add(mesh));
     mirrors.current = made;
     return () => {
@@ -94,12 +101,16 @@ export function CarMirrors({ layout }: { layout: CarLayout }) {
         target.dispose();
       });
     };
-  }, [layout]);
+  }, [layout, mirrorScale]);
 
-  useFrame(({ gl, scene, camera }) => {
+  useFrame(({ gl, scene, camera }, delta) => {
+    if (mirrorHz === 0) return;
+    sinceDraw.current += delta;
+    if (mirrorHz !== null && sinceDraw.current < 1 / mirrorHz) return;
+    sinceDraw.current = 0;
     const mirror = mirrors.current[turn.current % 3];
     turn.current = (turn.current + 1) % 3;
-    if (mirror) reflect(gl, scene, camera, mirror);
+    if (mirror) reflect(gl, scene, camera, mirror, far);
   });
 
   return <group ref={group} />;
