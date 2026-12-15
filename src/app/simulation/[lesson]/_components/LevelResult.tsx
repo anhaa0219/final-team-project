@@ -6,7 +6,7 @@ import type { SimLevel } from '@/lib/simLevels/types';
 import { OUTLINE_BUTTON, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { LevelPassResult } from '../_lib/levelActions';
 import { CoveredQuestions } from './CoveredQuestions';
-import { BELOW_BACK_BUTTON } from '../_lib/safeArea';
+import { CLEAR_OF_BACK } from '../_lib/safeArea';
 
 type LevelResultProps = {
   sim: SimLevel;
@@ -33,9 +33,8 @@ export function LevelResult({
   const next = saveResult?.saved ? saveResult.nextLevelId : null;
   return (
     <div
-      className="absolute inset-0 flex items-center-safe justify-center overflow-y-auto overscroll-contain bg-black/50 px-4 py-6 text-white"
+      className={`absolute inset-0 flex items-center-safe justify-center overflow-y-auto overscroll-contain bg-black/50 px-4 py-6 text-white ${CLEAR_OF_BACK}`}
       style={{
-        paddingTop: BELOW_BACK_BUTTON,
         paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
       }}
     >

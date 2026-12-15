@@ -34,11 +34,13 @@ const TOP = 'max(0.75rem, env(safe-area-inset-top))';
 const LEFT = 'max(0.75rem, env(safe-area-inset-left))';
 const RIGHT = 'max(0.75rem, env(safe-area-inset-right))';
 const BOTTOM = 'max(0.75rem, env(safe-area-inset-bottom))';
+const BESIDE_BACK = `calc(${LEFT} + 2.75rem + 0.5rem)`; // the ← Буцах button holds the corner
 
 /**
  * Every touch control of a phone drive, floating over a full-screen road (game layout):
- * speed, signals, lights and belt top left; settings and camera top right; wheel bottom left;
- * speedometer bottom centre; gear lever and pedals bottom right. Left-handed mirrors the bottom.
+ * speed top left; settings, camera, lights and belt top right; wheel bottom left with the
+ * signals right above it; speedometer bottom centre; gear lever and pedals bottom right.
+ * Left-handed mirrors the bottom.
  */
 export function MobileDriveControls({
   input,
@@ -61,55 +63,58 @@ export function MobileDriveControls({
   const { cabin } = snapshot;
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none text-white" style={SIZES}>
-      <div className="absolute flex flex-col items-start gap-1.5" style={{ top: TOP, left: LEFT }}>
+      <div
+        className="absolute flex flex-col items-start gap-1"
+        style={{ top: TOP, left: BESIDE_BACK }}
+      >
         <MobileDrivingHud speedKmh={snapshot.speedKmh} limitKmh={limit} />
-        <MobileSignalButtons
-          cabin={cabin}
-          timeSeconds={snapshot.timeSeconds}
-          onPress={input.pressCabinKey}
-        />
-        <div className="flex gap-1.5">
-          <MobileTouchButton
-            label="Гэрэл"
-            isActive={cabin.lights !== 'off'}
-            onPress={() => input.pressCabinKey('lights')}
+        {!cabin.belt && (
+          <p
+            role="alert"
+            className="text-sm font-bold text-rose-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
           >
-            <MobileIcon name="headlight" />
-          </MobileTouchButton>
-          <MobileTouchButton
-            label={cabin.belt ? 'Хамгаалах бүс зүүсэн' : 'Хамгаалах бүс зүүх'}
-            isActive={cabin.belt}
-            isAlert={!cabin.belt}
-            onPress={() => input.pressCabinKey('belt')}
-          >
-            <MobileIcon name="belt" />
-          </MobileTouchButton>
-        </div>
+            Бүсээ зүүнэ үү
+          </p>
+        )}
       </div>
-      {!cabin.belt && (
-        <p
-          role="alert"
-          className="absolute left-1/2 w-max -translate-x-1/2 text-sm font-bold text-rose-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] portrait:hidden"
-          style={{ top: TOP }}
-        >
-          Бүсээ зүүнэ үү
-        </p>
-      )}
-      <div className="absolute flex gap-1.5" style={{ top: TOP, right: RIGHT }}>
+      <div className="absolute grid grid-cols-2 gap-1.5" style={{ top: TOP, right: RIGHT }}>
         <MobileTouchButton label="Удирдлагын тохиргоо" onPress={() => setIsSettingsOpen(true)}>
           <MobileIcon name="settings" />
         </MobileTouchButton>
         <MobileTouchButton label="Камер солих" isActive={view === 'chase'} onPress={onToggleView}>
           <MobileIcon name="camera" />
         </MobileTouchButton>
+        <MobileTouchButton
+          label="Гэрэл"
+          isActive={cabin.lights !== 'off'}
+          onPress={() => input.pressCabinKey('lights')}
+        >
+          <MobileIcon name="headlight" />
+        </MobileTouchButton>
+        <MobileTouchButton
+          label={cabin.belt ? 'Хамгаалах бүс зүүсэн' : 'Хамгаалах бүс зүүх'}
+          isActive={cabin.belt}
+          isAlert={!cabin.belt}
+          onPress={() => input.pressCabinKey('belt')}
+        >
+          <MobileIcon name="belt" />
+        </MobileTouchButton>
       </div>
       <div
         className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 ${settings.hand === 'left' ? 'flex-row-reverse' : ''}`}
         style={{ paddingBottom: BOTTOM, paddingLeft: LEFT, paddingRight: RIGHT }}
       >
-        {settings.steering === 'wheel' && <SteeringWheelControl input={input} />}
-        {settings.steering === 'tilt' && <MobileTiltControl input={input} />}
-        {settings.steering === 'buttons' && <MobileSteerButtons input={input} />}
+        {/* Signals right above the steering (wheel, ◀ ▶ or tilt); left-handed, both move right. */}
+        <div className="flex flex-col items-center gap-1.5">
+          <MobileSignalButtons
+            cabin={cabin}
+            timeSeconds={snapshot.timeSeconds}
+            onPress={input.pressCabinKey}
+          />
+          {settings.steering === 'wheel' && <SteeringWheelControl input={input} />}
+          {settings.steering === 'tilt' && <MobileTiltControl input={input} />}
+          {settings.steering === 'buttons' && <MobileSteerButtons input={input} />}
+        </div>
         <div className="flex items-end gap-1.5 portrait:hidden">
           <MobileSpeedometer
             speedKmh={snapshot.speedKmh}
@@ -125,8 +130,8 @@ export function MobileDriveControls({
             <MobileIcon name="auto" />
           </MobileTouchButton>
         </div>
-        {/* Short landscape phones: lever beside the pedals; taller screens stack it above. */}
-        <div className="flex items-end gap-2 [@media(min-height:380px)]:flex-col [@media(min-height:380px)]:items-end">
+        {/* Landscape phones: lever beside the pedals; tall screens (portrait) stack it above. */}
+        <div className="flex items-end gap-2 [@media(min-height:520px)]:flex-col [@media(min-height:520px)]:items-end">
           <MobileGearLever selector={snapshot.selector} onSelect={input.requestSelector} />
           <PedalControls input={input} />
         </div>

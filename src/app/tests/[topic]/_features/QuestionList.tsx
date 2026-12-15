@@ -1,6 +1,6 @@
 import { UserButton } from '@clerk/nextjs';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { BackLink } from '@/components/game/BackLink';
 import { CtaLink } from '@/components/game/CtaLink';
 import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
@@ -27,12 +27,7 @@ export async function QuestionList({ params }: QuestionListProps) {
         <div className="space-y-8 px-6 pb-12 md:px-16">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="min-w-0 space-y-2">
-              <Link
-                href="/tests"
-                className="text-sm font-semibold text-white/70 transition hover:text-brand"
-              >
-                ← Сэдвүүд
-              </Link>
+              <BackLink href="/tests" label="Сэдвүүд" />
               <p className="text-xs uppercase tracking-[0.3em] text-brand">
                 {topic.id}-р сэдэв · {questions.length} асуулт
                 {sceneCount > 0 && ` · ${sceneCount} нь 3D`}

@@ -9,6 +9,7 @@ import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { levelCourse } from '../_lib/levelCourse';
 import { buildLevelMap } from '../_lib/map/levelMap';
 import { routeSketch } from '../_lib/routeSketch';
+import { BackToChapter } from './BackToChapter';
 import { DriveCanvas } from './DriveCanvas';
 import { Hud } from './Hud';
 import { LevelBriefing } from './LevelBriefing';
@@ -69,12 +70,13 @@ export function LevelSession({
     setSaveResult(null);
   };
 
+  const isDriving = !drive.isBriefing && drive.status === 'driving';
   return (
     <div
       className="touch-game relative h-full w-full overflow-hidden bg-black"
       onContextMenu={(event) => event.preventDefault()}
     >
-      <DriveCanvas>
+      <DriveCanvas isIdle={drive.isBriefing || drive.status !== 'driving'}>
         <LevelScene
           map={map}
           sim={sim}
@@ -104,6 +106,12 @@ export function LevelSession({
           onStart={drive.start}
         />
       )}
+      <BackToChapter
+        chapter={sim.chapter}
+        isDriving={isDriving}
+        isCompact={isDriving && showMobileUi}
+        onPauseChange={drive.setPaused}
+      />
       {drive.status !== 'driving' && (
         <LevelResult
           sim={sim}
