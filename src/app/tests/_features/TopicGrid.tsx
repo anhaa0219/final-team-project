@@ -13,10 +13,7 @@ export async function TopicGrid() {
     <>
       {isLocked && <PaywallBanner />}
       <div className="flex flex-wrap gap-3">
-        <CtaLink
-          href={isLocked ? '/pay' : '/tests/play?topic=random'}
-          label="Санамсаргүй 20 тест"
-        />
+        <CtaLink href={isLocked ? '/pay' : '/tests/play?topic=random'} label="Шалгалтын тест" />
         <CtaLink
           href={isLocked ? '/pay' : '/tests/play'}
           label={`Бүх сэдвээр тест өгөх (${QUESTIONS.length})`}

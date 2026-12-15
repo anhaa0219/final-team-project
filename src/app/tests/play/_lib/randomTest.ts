@@ -4,7 +4,7 @@ import { pickRandom } from '@/app/tests/play/_lib/pickRandom';
 import { QUESTIONS } from '@/lib/questions/questions';
 
 export const RANDOM_TOPIC = 'random';
-export const RANDOM_TEST_TITLE = 'Санамсаргүй 20 тест';
+export const RANDOM_TEST_TITLE = 'Шалгалтын тест';
 const RANDOM_TEST_SIZE = 20;
 
 // URL-ийн ?topic=random эсэх
