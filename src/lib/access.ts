@@ -1,5 +1,6 @@
 import 'server-only';
 import { auth, currentUser } from '@clerk/nextjs/server';
+import { connection } from 'next/server';
 import { cache } from 'react';
 import { type Access, decideAccess } from '@/lib/accessRules';
 import { latestAccessUntil, openPaymentId, reconcilePayment } from '@/lib/payments';
@@ -22,6 +23,9 @@ async function readIsAdmin(): Promise<boolean | null> {
  * and question hand-off asks this. Once per request.
  */
 export const getAccess = cache(async (): Promise<Access> => {
+  // Wait for the real request before any network call: a fetch started while Next prerenders the
+  // page is cancelled when the prerender ends, and the access check would never finish.
+  await connection();
   const { userId } = await auth();
   if (!userId) return { kind: 'free' };
   const [isAdmin, latestUntil] = await Promise.all([readIsAdmin(), latestAccessUntil(userId)]);
