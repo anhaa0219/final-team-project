@@ -9,9 +9,9 @@ type MobileSignalButtonsProps = {
   onPress: (key: CabinKey) => void;
 };
 
-const ICON = 'size-[max(26px,calc(var(--ctl)*0.45))]';
+const ICON = 'size-5';
 
-/** Big left arrow, hazard, right arrow. They blink like the dash lamps while on. */
+/** Left arrow, hazard, right arrow (above the steering). They blink like the dash lamps while on. */
 export function MobileSignalButtons({ cabin, timeSeconds, onPress }: MobileSignalButtonsProps) {
   const blinkOn = Math.floor(timeSeconds * 3) % 2 === 0;
   const isLeft = cabin.signal === 'left' || cabin.hazard;
@@ -20,7 +20,6 @@ export function MobileSignalButtons({ cabin, timeSeconds, onPress }: MobileSigna
     <div className="flex gap-1.5" role="group" aria-label="Дохио">
       <MobileTouchButton
         label="Зүүн дохио"
-        isLarge
         isActive={isLeft && blinkOn}
         onPress={() => onPress('signalLeft')}
       >
@@ -28,7 +27,6 @@ export function MobileSignalButtons({ cabin, timeSeconds, onPress }: MobileSigna
       </MobileTouchButton>
       <MobileTouchButton
         label="Осол ослын дохио"
-        isLarge
         isActive={cabin.hazard && blinkOn}
         onPress={() => onPress('hazard')}
       >
@@ -36,7 +34,6 @@ export function MobileSignalButtons({ cabin, timeSeconds, onPress }: MobileSigna
       </MobileTouchButton>
       <MobileTouchButton
         label="Баруун дохио"
-        isLarge
         isActive={isRight && blinkOn}
         onPress={() => onPress('signalRight')}
       >

@@ -5,6 +5,10 @@
 
 export type StreetCarModel = 'hatchback' | 'sedan' | 'crossover';
 
+type Point = [number, number, number];
+/** A flat mirror glass of the model, car frame: centre, size across the glass, and the way it faces. */
+export type MirrorGlass = { centre: Point; width: number; height: number; normal: Point };
+
 type StreetCarSpec = {
   url: string;
   /** Shown to the driver when choosing a car. */
@@ -18,34 +22,72 @@ type StreetCarSpec = {
   steeringCentre: [number, number, number];
   /** Where the hands hold the rim, metres from its centre. */
   rimGrip: number;
-  /** Wing-mirror glass on the driver's side, car frame (the other side is mirrored). */
-  wingMirror: [number, number, number];
+  /** The wing mirrors' and the rear-view mirror's glass, measured from the model. */
+  mirrorGlass: { left: MirrorGlass; right: MirrorGlass; rear: MirrorGlass };
 };
 
 export const STREET_CARS: Record<StreetCarModel, StreetCarSpec> = {
   hatchback: {
     url: '/models/car/Hatchback.glb',
-    label: 'Хэтчбек',
+    label: 'Жижиг тэрэг',
     paintMaterial: 'Color.002',
     tyreRadius: 0.327,
     glassMaterials: ['Windows.002', 'Glass0031Mtl'],
     steeringCentre: [-0.356, 0.935, -0.464],
     rimGrip: 0.17,
-    wingMirror: [-1.02, 1.04, -0.6],
+    mirrorGlass: {
+      left: {
+        centre: [-0.906, 1.036, -0.693],
+        width: 0.173,
+        height: 0.123,
+        normal: [0.431, 0.027, 0.902],
+      },
+      right: {
+        centre: [0.906, 1.036, -0.693],
+        width: 0.173,
+        height: 0.123,
+        normal: [-0.431, 0.027, 0.902],
+      },
+      rear: {
+        centre: [-0.002, 1.288, -0.482],
+        width: 0.267,
+        height: 0.075,
+        normal: [-0.188, -0.073, 0.98],
+      },
+    },
   },
   sedan: {
     url: '/models/car/Sedan.glb',
-    label: 'Седан',
+    label: 'Суудлын тэрэг',
     paintMaterial: 'Meshespaint1Mtl',
     tyreRadius: 0.331,
     glassMaterials: ['Mesheswindows21Mtl', 'MeshesglassR1Mtl', 'Meshesglass0051Mtl'],
     steeringCentre: [-0.36, 0.89, -0.31],
     rimGrip: 0.16,
-    wingMirror: [-1.06, 1.0, -0.45],
+    mirrorGlass: {
+      left: {
+        centre: [-0.904, 1.04, -0.504],
+        width: 0.176,
+        height: 0.13,
+        normal: [0.333, -0.016, 0.943],
+      },
+      right: {
+        centre: [0.904, 1.04, -0.504],
+        width: 0.176,
+        height: 0.13,
+        normal: [-0.333, -0.016, 0.943],
+      },
+      rear: {
+        centre: [0, 1.251, -0.33],
+        width: 0.249,
+        height: 0.055,
+        normal: [-0.215, -0.007, 0.977],
+      },
+    },
   },
   crossover: {
     url: '/models/car/Crossover.glb',
-    label: 'Кроссовер',
+    label: 'Жийп',
     paintMaterial: 'M_2023_Lexus_RX450h__Sonic_Silver',
     tyreRadius: 0.408,
     glassMaterials: [
@@ -55,7 +97,26 @@ export const STREET_CARS: Record<StreetCarModel, StreetCarSpec> = {
     ],
     steeringCentre: [-0.37, 1.1, -0.44],
     rimGrip: 0.16,
-    wingMirror: [-1.12, 1.23, -0.62],
+    mirrorGlass: {
+      left: {
+        centre: [-0.982, 1.26, -0.609],
+        width: 0.194,
+        height: 0.14,
+        normal: [0.38, 0.05, 0.92],
+      },
+      right: {
+        centre: [0.986, 1.262, -0.589],
+        width: 0.194,
+        height: 0.143,
+        normal: [-0.54, 0.04, 0.84],
+      },
+      rear: {
+        centre: [0.006, 1.495, -0.44],
+        width: 0.248,
+        height: 0.058,
+        normal: [0, -0.037, 0.999],
+      },
+    },
   },
 };
 

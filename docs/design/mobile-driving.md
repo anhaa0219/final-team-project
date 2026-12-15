@@ -188,3 +188,15 @@ logos or labels from that game are reused.
 - `MobileDrivingHud` becomes the plain readout inside the controls; the sessions stop rendering it.
 - `MobileCabinPanel` and `MobileGearSelector` are replaced by `MobileGearLever` and the corner
   groups.
+
+## PR8 — after the first play test
+
+The user asked for these changes after trying PR7 on a phone:
+
+- **Lights and belt move to the right**, under ⚙ and camera (a 2 × 2 block, top right).
+- **The signals get smaller** (normal 44 px buttons) and move to the **top centre, above the
+  rear-view mirror**. In portrait they sit one block lower, below the right-hand buttons.
+- **The gear lever slides.** Put a finger on it and slide up or down like a real stick. Each gear
+  it passes is asked for in turn. On release the knob shows the real gear, because P, R and D
+  only change when stopped. Taps no longer change gear. Keyboard: ↑ ↓ on the focused lever.
+- "Бүсээ зүүнэ үү" moves under the speed readout.

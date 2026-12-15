@@ -5,6 +5,8 @@ import { SIGNS } from '@/lib/questions/signCatalog';
 import { makeLabel } from '@/lib/scene/overlays';
 import { drawShape } from '@/lib/scene/signArt';
 import { drawGlyph } from '@/lib/scene/signGlyph';
+import { SIGN_PICTURES } from '@/lib/scene/signPictures';
+import { paintSignImage, signImageUrl } from '@/lib/scene/signImages';
 import {
   drawMainRoadPlate,
   drawPedestrianWarning,
@@ -24,6 +26,8 @@ function drawSign(ctx: CanvasRenderingContext2D, type: SignType) {
   if (type === 'pedWarn') return drawPedestrianWarning(ctx);
   if (type === 'straightRight') return drawStraightOrRight(ctx);
   if (type.startsWith('plateMain')) return drawMainRoadPlate(ctx, type.slice(9));
+  const picture = SIGN_PICTURES[type];
+  if (picture) return picture(ctx);
   if (type === 'straightLeft') {
     // Толин тусгал: «Шулуун болон зүүн тийш»
     ctx.translate(128, 0);
@@ -35,8 +39,32 @@ function drawSign(ctx: CanvasRenderingContext2D, type: SignType) {
   drawGlyph(ctx, spec, ink);
 }
 
+const IMAGE_PX = 256;
+
+/** The official picture once it loads (blank until then); the hand drawing if it has none or fails. */
+function signTexture(type: SignType) {
+  const url = signImageUrl(type);
+  if (!url || typeof Image === 'undefined') return canvasTexture(128, (ctx) => drawSign(ctx, type));
+  const texture = canvasTexture(IMAGE_PX, () => undefined);
+  const ctx = (texture.image as HTMLCanvasElement).getContext('2d');
+  if (!ctx) return texture;
+  const image = new Image();
+  image.onload = () => {
+    paintSignImage(ctx, IMAGE_PX, image, type);
+    texture.needsUpdate = true;
+  };
+  image.onerror = () => {
+    console.error(`Sign picture ${url} did not load; drawing it instead.`);
+    ctx.scale(IMAGE_PX / 128, IMAGE_PX / 128);
+    drawSign(ctx, type);
+    texture.needsUpdate = true;
+  };
+  image.src = url;
+  return texture;
+}
+
 function plateMesh(type: SignType, y: number) {
-  const map = canvasTexture(128, (ctx) => drawSign(ctx, type));
+  const map = signTexture(type);
   const plate = new THREE.Mesh(
     new THREE.PlaneGeometry(0.9, 0.9),
     new THREE.MeshStandardMaterial({ map, transparent: true, alphaTest: 0.5, roughness: 0.5 }),

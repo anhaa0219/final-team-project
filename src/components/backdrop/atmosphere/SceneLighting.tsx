@@ -1,8 +1,9 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
-import { useMemo, useRef } from 'react';
+import { useLayoutEffect, useMemo, useRef } from 'react';
 import { Fog, type DirectionalLight, type HemisphereLight, type WebGLRenderer } from 'three';
-import { advanceAtmosphere, atmosphere, nowSeconds, type LiveMood } from './atmosphere';
+import { atmosphere, holdScenario, type LiveMood } from './atmosphere';
+import { SCENARIOS } from './scenarios';
 
 const DEG = Math.PI / 180;
 const SHADOW_FOCUS_Z = -25;
@@ -37,15 +38,19 @@ function applyMood(mood: LiveMood, { sun, hemi, fog }: Rig, gl: WebGLRenderer) {
   gl.toneMappingExposure = mood.light.exposure;
 }
 
-/** Runs the scenario clock, then lights the scene for the current mood. */
+// The home city stays on one sunny summer day; the season and weather never change.
+const HOME_SCENARIO = SCENARIOS.findIndex(({ key }) => key === 'summer-noon');
+
+/** Lights the home scene for its one fixed mood. */
 export function SceneLighting() {
   const sun = useRef<DirectionalLight>(null);
   const hemi = useRef<HemisphereLight>(null);
   const fog = useMemo(() => new Fog('#c9d3dc', 60, 330), []);
 
+  useLayoutEffect(() => holdScenario(HOME_SCENARIO), []);
+
   // Negative priority: runs before every other frame callback, so they read this frame's mood.
   useFrame(({ gl }) => {
-    advanceAtmosphere(nowSeconds());
     applyMood(atmosphere.mood, { sun: sun.current, hemi: hemi.current, fog }, gl);
   }, -1);
 

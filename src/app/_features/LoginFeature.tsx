@@ -1,6 +1,5 @@
 import { BRAND_TAGLINE } from '@/components/brand/BrandLogo';
 import { DrivingBackdrop } from '@/components/backdrop/DrivingBackdrop';
-import { SceneClock } from '@/components/backdrop/SceneClock';
 import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { HintChips } from '@/components/game/HintChips';
@@ -9,7 +8,7 @@ import { SignInPanel } from '../_components/SignInPanel';
 
 /**
  * Framed login over the live city drive. Phones: headline, then the sign-in card, scrolling.
- * Desktop: big headline and the clock card left, sign-in card right.
+ * Desktop: big headline left, sign-in card right.
  */
 export function LoginFeature() {
   return (
@@ -42,12 +41,10 @@ export function LoginFeature() {
             <div className="hidden md:block">
               <HintChips />
             </div>
-            <SceneClock className="hidden sm:block" />
           </section>
           <div className="pointer-events-auto mx-auto w-full min-w-0 max-w-sm lg:mx-0">
             <SignInPanel />
           </div>
-          <SceneClock className="mx-auto sm:hidden" />
         </main>
       </div>
     </GameFrame>

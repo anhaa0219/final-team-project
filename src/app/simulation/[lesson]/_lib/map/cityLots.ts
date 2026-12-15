@@ -8,6 +8,7 @@ import { boxHalf, cellCentre, cellKey, LANE_WIDTH, lanesOf, TILE } from './geome
 import { inStructure } from './structures';
 import { directionBoards } from './directionBoards';
 import { lightPosts, signSpots, walkerPosts } from './props';
+import { laneBoards, namePlates } from './roadBoards';
 import { onAsphalt } from './surface';
 
 type Lot = { minX: number; maxX: number; minZ: number; maxZ: number };
@@ -88,7 +89,14 @@ function overlaps(a: Lot, b: Lot): boolean {
 }
 
 function posts(map: RoadMap) {
-  return [...signSpots(map), ...lightPosts(map), ...walkerPosts(map), ...directionBoards(map)];
+  return [
+    ...signSpots(map),
+    ...lightPosts(map),
+    ...walkerPosts(map),
+    ...directionBoards(map),
+    ...laneBoards(map),
+    ...namePlates(map),
+  ];
 }
 
 export function cityLots(map: RoadMap, seed: number): UbBuilding[] {

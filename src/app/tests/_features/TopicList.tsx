@@ -1,4 +1,5 @@
 import { UserButton } from '@clerk/nextjs';
+import { BackLink } from '@/components/game/BackLink';
 import { CtaLink } from '@/components/game/CtaLink';
 import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
@@ -15,6 +16,7 @@ export function TopicList() {
       <div className="relative h-full overflow-y-auto">
         <GameNav active="tests" right={<UserButton />} />
         <div className="space-y-8 px-6 pb-12 md:px-16">
+          <BackLink href="/menu" />
           <div className="flex flex-wrap items-end justify-between gap-5">
             <h1 className="font-display text-5xl font-black md:text-6xl">
               Сэдвээ <span className={GRADIENT_TEXT}>сонго</span>

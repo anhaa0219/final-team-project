@@ -6,6 +6,7 @@ import type { RouteSketch as Sketch } from '../_lib/routeSketch';
 import { ControlsHint } from './ControlsHint';
 import { CoveredQuestions } from './CoveredQuestions';
 import { RouteSketch } from './RouteSketch';
+import { CLEAR_OF_BACK } from '../_lib/safeArea';
 
 type LevelBriefingProps = {
   sim: SimLevel;
@@ -27,9 +28,8 @@ export function LevelBriefing({
 }: LevelBriefingProps) {
   return (
     <div
-      className="absolute inset-0 flex items-center-safe overflow-y-auto overscroll-contain bg-black/30 px-4 py-6 text-white sm:px-16 sm:py-8"
+      className={`absolute inset-0 flex items-center-safe overflow-y-auto overscroll-contain bg-black/30 px-4 py-6 text-white sm:px-16 sm:py-8 ${CLEAR_OF_BACK}`}
       style={{
-        paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
         paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
       }}
     >
