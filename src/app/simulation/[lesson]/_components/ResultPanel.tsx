@@ -2,6 +2,7 @@
 import Link from 'next/link';
 import { OUTLINE_BUTTON, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { LevelPassResult } from '../_lib/levelActions';
+import { CLEAR_OF_BACK } from '../_lib/clearOfBack';
 
 type ResultPanelProps = {
   isPassed: boolean;
@@ -22,9 +23,8 @@ export function ResultPanel({
   const next = saveResult?.nextLevelId ?? null;
   return (
     <div
-      className="absolute inset-0 flex items-center-safe justify-center overflow-y-auto overscroll-contain bg-black/50 px-4 py-6 text-white"
+      className={`absolute inset-0 flex items-center-safe justify-center overflow-y-auto overscroll-contain bg-black/50 px-4 py-6 text-white ${CLEAR_OF_BACK}`}
       style={{
-        paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
         paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
       }}
     >

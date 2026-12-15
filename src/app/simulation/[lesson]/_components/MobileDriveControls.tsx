@@ -34,6 +34,7 @@ const TOP = 'max(0.75rem, env(safe-area-inset-top))';
 const LEFT = 'max(0.75rem, env(safe-area-inset-left))';
 const RIGHT = 'max(0.75rem, env(safe-area-inset-right))';
 const BOTTOM = 'max(0.75rem, env(safe-area-inset-bottom))';
+const BESIDE_BACK = `calc(${LEFT} + 2.75rem + 0.5rem)`; // the ← Буцах button holds the corner
 
 /**
  * Every touch control of a phone drive, floating over a full-screen road (game layout):
@@ -62,7 +63,10 @@ export function MobileDriveControls({
   const { cabin } = snapshot;
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none text-white" style={SIZES}>
-      <div className="absolute flex flex-col items-start gap-1" style={{ top: TOP, left: LEFT }}>
+      <div
+        className="absolute flex flex-col items-start gap-1"
+        style={{ top: TOP, left: BESIDE_BACK }}
+      >
         <MobileDrivingHud speedKmh={snapshot.speedKmh} limitKmh={limit} />
         {!cabin.belt && (
           <p
