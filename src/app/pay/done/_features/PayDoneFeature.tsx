@@ -1,6 +1,7 @@
 import { auth } from '@clerk/nextjs/server';
 import Link from 'next/link';
 import { notFound, redirect } from 'next/navigation';
+import { connection } from 'next/server';
 import { AccessUnknown } from '@/components/AccessUnknown';
 import { latestAccessUntil, paymentForUser, reconcilePayment } from '@/lib/payments';
 import { formatDay } from '@/lib/pricing';
@@ -17,6 +18,7 @@ type PayDoneProps = { searchParams: Promise<{ payment?: string | string[] }> };
  * Wire once more if it is not settled yet. The URL itself never unlocks anything.
  */
 export async function PayDoneFeature({ searchParams }: PayDoneProps) {
+  await connection();
   const { payment } = await searchParams;
   const intentId = Array.isArray(payment) ? payment[0] : payment;
   if (!intentId || !PAYMENT_ID.test(intentId)) notFound();

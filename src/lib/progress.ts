@@ -1,10 +1,12 @@
 import 'server-only';
 import { and, eq, sql } from 'drizzle-orm';
+import { connection } from 'next/server';
 import { db } from '@/db';
 import { lessonProgress } from '@/db/schema';
 
 /** Lesson numbers the user has passed. Empty set if the database is down or not configured. */
 export async function getPassedLessons(userId: string): Promise<Set<number>> {
+  await connection(); // only during the real request, never while Next prerenders the page
   if (!db) return new Set();
   try {
     const rows = await db
@@ -19,6 +21,7 @@ export async function getPassedLessons(userId: string): Promise<Set<number>> {
 }
 
 export async function hasPassed(userId: string, lessonNumber: number): Promise<boolean> {
+  await connection();
   if (!db) return false;
   try {
     const rows = await db
