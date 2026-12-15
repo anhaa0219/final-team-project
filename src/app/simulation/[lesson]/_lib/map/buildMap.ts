@@ -1,6 +1,16 @@
 // Turns a level's tiles into what traffic and rules need: lanes, junction connectors, stop lines,
 // crosswalks and the asphalt area.
-import type { Axis, Cell, CrossTile, Dir, RoadTile, Tile, Turn } from '@/lib/simLevels/types';
+import type { Face, SignType } from '@/lib/questions/types';
+import type {
+  Axis,
+  Cell,
+  CrossTile,
+  Dir,
+  RoadTile,
+  Tile,
+  TileSign,
+  Turn,
+} from '@/lib/simLevels/types';
 import {
   axisOf,
   boxHalf,
@@ -38,6 +48,10 @@ export type Crosswalk = {
   depth: number;
 };
 export type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
+/** A sign the map adds on top of the level's own: `sign` on the tile at `cell`. */
+export type PlacedSign = { cell: Cell; sign: TileSign };
+/** A sign post where it stands: `face` looks at the traffic reading it, `below` is a plate under it. */
+export type SignSpot = { type: SignType; x: number; z: number; face: Face; below?: SignType };
 
 export type RoadMap = {
   tiles: Tile[];
@@ -49,6 +63,8 @@ export type RoadMap = {
   stopLines: StopLine[];
   crosswalks: Crosswalk[];
   asphalt: Rect[];
+  extraSigns: PlacedSign[]; // signs read from the level's traffic (bus stops)
+  extraSpots: SignSpot[]; // signs at a route metre rather than a tile start (no-stopping stretches)
 };
 
 const DIRS: Dir[] = ['n', 'e', 's', 'w'];
@@ -209,13 +225,20 @@ function addCross(map: RoadMap, tile: CrossTile) {
   addConnectors(map, tile, arms);
 }
 
-/** `extraCrosswalks`: plain road cells that get a zebra after the level's own (their indices stay). */
-export type BuildOptions = { hasLight?: boolean; extraCrosswalks?: Cell[] };
+/** `extraCrosswalks`: plain road cells that get a zebra after the level's own (their indices stay).
+ *  `extraSigns`: signs that come from the level rather than its tiles; `extraSpots`: such signs
+ *  placed at a point of their own. */
+export type BuildOptions = {
+  hasLight?: boolean;
+  extraCrosswalks?: Cell[];
+  extraSigns?: PlacedSign[];
+  extraSpots?: SignSpot[];
+};
 
 export function buildMap(
   tiles: Tile[],
   defaultLimitKmh: number,
-  { hasLight = true, extraCrosswalks = [] }: BuildOptions = {},
+  { hasLight = true, extraCrosswalks = [], extraSigns = [], extraSpots = [] }: BuildOptions = {},
 ): RoadMap {
   const map: RoadMap = {
     tiles,
@@ -227,6 +250,8 @@ export function buildMap(
     stopLines: [],
     crosswalks: [],
     asphalt: [],
+    extraSigns,
+    extraSpots,
   };
   for (const tile of tiles) {
     if (tile.kind === 'road') addRoad(map, tile);

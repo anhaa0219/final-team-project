@@ -1,8 +1,8 @@
 // Where signs and traffic-light posts stand: on the right-hand pavement, facing the traffic.
 import type { Axis, Dir } from '@/lib/simLevels/types';
-import type { Face, SignType } from '@/lib/questions/types';
+import type { Face } from '@/lib/questions/types';
 import { mergedSigns } from './autoSigns';
-import type { RoadMap } from './buildMap';
+import type { RoadMap, SignSpot } from './buildMap';
 import {
   boxHalf,
   cellAt,
@@ -17,7 +17,7 @@ import {
   TILE,
 } from './geometry';
 
-export type SignSpot = { type: SignType; x: number; z: number; face: Face };
+export type { SignSpot };
 export type LightPost = {
   crossId: string;
   dir: Dir;
@@ -85,7 +85,7 @@ export function signSpots(map: RoadMap): SignSpot[] {
   const facing = Object.fromEntries(
     (['n', 'e', 's', 'w'] as Dir[]).map((dir) => [faceTowards(dir), dir]),
   ) as Record<Face, Dir>;
-  return [...tileSigns(map), ...crosswalkSigns(map)].map((spot) => {
+  return [...tileSigns(map), ...crosswalkSigns(map), ...map.extraSpots].map((spot) => {
     const clash = posts.some((post) => Math.hypot(post.x - spot.x, post.z - spot.z) <= 1.5);
     return clash ? { ...spot, ...offsetPoint(spot, facing[spot.face], -2, 0) } : spot;
   });

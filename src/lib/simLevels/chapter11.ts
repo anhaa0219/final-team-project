@@ -1,5 +1,5 @@
 // Бүлэг 11 — Тээврийн хэрэгслийн хурд.
-import { column, withRows } from './tiles';
+import { column, signAt, withRows } from './tiles';
 import type { SimLevel } from './types';
 
 const SIGN_AT_ROW: Record<number, 'speed70' | 'speed50' | 'speed40'> = {
@@ -139,7 +139,7 @@ export const CHAPTER_11: SimLevel[] = [
       clause: null,
       text: 'Суурин газрын гаднах замд суудлын автомашин цагт 80 км-ээс, тууш замд 100 км-ээс хэтрүүлэхгүй.',
     },
-    tiles: column([0, 1, 2, 3, 4, 5, 6, 7]),
+    tiles: signAt(column([0, 1, 2, 3, 4, 5, 6, 7]), [0, 0], [{ type: 'endTown', dir: 'n' }]),
     player: { at: [0, 0], dir: 'n' },
     rules: [],
     flaw: 'speed',
@@ -157,9 +157,13 @@ export const CHAPTER_11: SimLevel[] = [
       clause: null,
       text: 'Тууш замд суудлын автомашин цагт 100 км хүртэл хурдтай явна.',
     },
-    tiles: column(
-      Array.from({ length: 18 }, (_, row) => row),
-      { lanes: 2 },
+    tiles: signAt(
+      column(
+        Array.from({ length: 18 }, (_, row) => row),
+        { lanes: 2 },
+      ),
+      [0, 0],
+      [{ type: 'motorway', dir: 'n' }],
     ),
     player: { at: [0, 0], dir: 'n' },
     rules: [],

@@ -128,13 +128,25 @@ describe('speed signs', () => {
     expect(speedCells(map, 's').length).toBeGreaterThan(0);
   });
 
-  it('does not repeat the sign after a junction inside the zone', () => {
+  it('repeats the sign after a junction inside the zone (it rules only up to the junction)', () => {
     const tiles = plus(2, { control: 'none' }).map((tile) =>
       tile.kind === 'road' && tile.axis === 'ns' ? { ...tile, limitKmh: 40 } : tile,
     );
     const map = buildMap(tiles, 60);
+    expect(speedCells(map, 'n').sort()).toEqual(['0,0:speed40', '0,3:speed40']);
+    expect(speedCells(map, 's').sort()).toEqual(['0,1:speed40', '0,4:speed40']);
+  });
+
+  it('needs no end sign where the zone stops at a junction', () => {
+    const map = buildMap(withRows(plus(2, { control: 'none' }), [0, 1], { limitKmh: 40 }), 60);
     expect(speedCells(map, 'n')).toEqual(['0,0:speed40']);
-    expect(speedCells(map, 's')).toEqual(['0,4:speed40']);
+    expect(speedCells(map, 's')).toEqual(['0,1:speed40']);
+  });
+
+  it('repeats a level-wide limit after every junction', () => {
+    const map = buildMap(plus(2, { control: 'none' }), 40);
+    expect(speedCells(map, 'n').sort()).toEqual(['0,0:speed40', '0,3:speed40']);
+    expect(speedCells(map, 'e').sort()).toEqual(['-2,2:speed40', '1,2:speed40']);
   });
 });
 
@@ -149,6 +161,38 @@ describe('crosswalk warnings', () => {
     const map = buildMap(CHAPTER_1[2].tiles, 60);
     expect(typesAt(map, [0, 1], 'n')).toEqual(['pedWarn']);
     expect(typesAt(map, [0, 3], 's')).toEqual(['pedWarn']);
+  });
+});
+
+describe('tunnel warnings', () => {
+  const tunnelAt = (tiles: Tile[], row: number): Tile[] =>
+    tiles.map((tile) =>
+      tile.kind === 'road' && tile.at[1] === row ? { ...tile, feature: 'tunnel' as const } : tile,
+    );
+  const tunnelCells = (map: RoadMap) =>
+    [...mergedSigns(map).entries()].flatMap(([key, signs]) =>
+      signs.filter((s) => s.type === 'tunnel').map((s) => `${key}:${s.dir}`),
+    );
+
+  it('warns one tile before a tunnel in both directions', () => {
+    const map = buildMap(tunnelAt(column([0, 1, 2, 3, 4, 5]), 3), 60);
+    expect(tunnelCells(map).sort()).toEqual(['0,2:n', '0,4:s']);
+  });
+
+  it('puts no warning on a junction next to the tunnel', () => {
+    const map = buildMap(tunnelAt(plus(2, { control: 'none' }), 3), 60);
+    expect(tunnelCells(map)).toEqual(['0,4:s']);
+  });
+
+  it('skips the direction that starts inside the tunnel', () => {
+    const map = buildMap(tunnelAt(column([0, 1, 2, 3]), 0), 60);
+    expect(tunnelCells(map)).toEqual(['0,1:s']);
+  });
+
+  it.each(['9.12', '13.10'])('warns of the tunnel in level %s both ways', (id) => {
+    const level = SIM_LEVELS.find((l) => l.id === id);
+    if (!level) throw new Error(`no level ${id}`);
+    expect(tunnelCells(buildLevelMap(level)).sort()).toEqual(['0,2:n', '0,4:s']);
   });
 });
 

@@ -1,11 +1,12 @@
 // Бүлэг 19 — Тууш замын хөдөлгөөн: олон эгнээтэй хурдны зам дээр байрлал, зай, хурд, гарах.
 import { leader, REASON } from './common';
-import { column, plus } from './tiles';
-import type { SimLevel } from './types';
+import { column, plus, signAt } from './tiles';
+import type { SimLevel, TileSign } from './types';
 
 const BASE = { chapter: 19, limitKmh: 70 } as const;
 const ROAD = { lanes: 2, limitKmh: 70 } as const;
 const rows = (count: number) => Array.from({ length: count }, (_, i) => i);
+const MOTORWAY: TileSign = { type: 'motorway', dir: 'n' }; // 5.1 «Тууш зам» where the road starts
 
 export const CHAPTER_19: SimLevel[] = [
   {
@@ -19,7 +20,7 @@ export const CHAPTER_19: SimLevel[] = [
       text: 'Тууш замд тэмдгээр тогтоосон хурдны хязгаарыг баримтална. Хурд ихсэх тусам зогсох зай урт болно.',
     },
     tiles: column(rows(9), ROAD).map((tile, i) =>
-      i === 0 ? { ...tile, signs: [{ type: 'speed70', dir: 'n' }] } : tile,
+      i === 0 ? { ...tile, signs: [MOTORWAY, { type: 'speed70', dir: 'n' }] } : tile,
     ),
     player: { at: [0, 0], dir: 'n' },
     rules: [],
@@ -36,7 +37,7 @@ export const CHAPTER_19: SimLevel[] = [
       clause: null,
       text: 'Олон эгнээтэй замд баруун эгнээ чөлөөтэй бол түүгээр явна. Зүүн эгнээг гүйцэж түрүүлэх, эргэхэд ашиглана.',
     },
-    tiles: column(rows(8), ROAD),
+    tiles: signAt(column(rows(8), ROAD), [0, 0], [MOTORWAY]),
     player: { at: [0, 0], dir: 'n', lane: 1, laneChange: { afterM: 8, lane: 0 } },
     rules: ['rightLane', 'signal'],
     flaw: 'wrongLane',
@@ -53,7 +54,7 @@ export const CHAPTER_19: SimLevel[] = [
       clause: null,
       text: 'Урд явж буй тээврийн хэрэгслээс түүнийг гэнэт зогсоход мөргөлдөхгүй байх зай барина. Хурд нэмэгдэхэд зай мөн нэмэгдэнэ.',
     },
-    tiles: column(rows(12), ROAD),
+    tiles: signAt(column(rows(12), ROAD), [0, 0], [MOTORWAY]),
     player: { at: [0, 0], dir: 'n' },
     traffic: [leader('car', 30)],
     rules: ['followDistance'],
@@ -70,7 +71,7 @@ export const CHAPTER_19: SimLevel[] = [
       clause: null,
       text: 'Тууш замд эгнээ солихын өмнө толиор хойш харж, дохио өгнө.',
     },
-    tiles: column(rows(9), ROAD),
+    tiles: signAt(column(rows(9), ROAD), [0, 0], [MOTORWAY]),
     player: { at: [0, 0], dir: 'n', lane: 0, laneChange: { afterM: 25, lane: 1 } },
     traffic: [leader('truck', 30, 0)],
     rules: ['signal'],
@@ -87,7 +88,7 @@ export const CHAPTER_19: SimLevel[] = [
       clause: null,
       text: 'Замаас гарах, эргэхийн өмнө тухайн чиглэлийн захын эгнээнд урьдчилан байрлана.',
     },
-    tiles: plus(4, { control: 'none' }, ROAD),
+    tiles: signAt(plus(4, { control: 'none' }, ROAD), [0, 0], [MOTORWAY]),
     limitKmh: 60,
     player: {
       at: [0, 0],
@@ -110,7 +111,7 @@ export const CHAPTER_19: SimLevel[] = [
       clause: null,
       text: 'Тууш замд буцаж эргэх, ухрах, тусгаарлах зурвасын завсараар эргэхийг бүх тээврийн хэрэгсэлд хориглоно.',
     },
-    tiles: column(rows(8), ROAD),
+    tiles: signAt(column(rows(8), ROAD), [0, 0], [MOTORWAY]),
     player: { at: [0, 0], dir: 'n' },
     noUTurnM: [[10, 310]],
     rules: [],
