@@ -6,7 +6,8 @@ import type { World } from '../traffic/world';
 import type { VehicleState } from '../vehicle';
 
 export type RuleState = {
-  overSpeedS: number;
+  limitKmh: number | null; // the limit of the road the car was on last step
+  slowDownS: number; // time left to brake after a sign lowered the limit
   slowS: number; // under the minimum speed
   wrongWayS: number;
   tailgateS: number;
@@ -22,7 +23,8 @@ export type RuleState = {
 };
 
 export const START_RULES: RuleState = {
-  overSpeedS: 0,
+  limitKmh: null,
+  slowDownS: 0,
   slowS: 0,
   wrongWayS: 0,
   tailgateS: 0,

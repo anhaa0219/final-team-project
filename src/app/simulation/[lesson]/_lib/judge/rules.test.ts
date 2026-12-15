@@ -70,8 +70,13 @@ describe('always-on rules', () => {
     });
   });
 
-  it('fails for speeding over 1 s', () => {
+  it('fails at once for going over the limit', () => {
     expect(drive(level({}), { speed: steady(75) }).reason).toBe('Хурд хэтрүүллээ: 60 км/ц.');
+  });
+
+  it('fails even 2 km/h over the limit, but not at it', () => {
+    expect(drive(level({}), { speed: steady(62) }).reason).toBe('Хурд хэтрүүллээ: 60 км/ц.');
+    expect(drive(level({}), { speed: steady(60) }).status).not.toBe('failed');
   });
 
   it('fails in the oncoming lane', () => {

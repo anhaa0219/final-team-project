@@ -10,8 +10,8 @@ export function scenarioCourse(scenario: Scenario): ScenarioCourse {
   let memo = START_MEMO;
   return {
     start: { x: START_X, z: 0, heading: 0 },
-    step: (car, _cabin, time, dt) => {
-      memo = checkRules(scenario, car, memo, time, dt);
+    step: (car, _cabin, time) => {
+      memo = checkRules(scenario, car, memo, time);
       return { status: memo.status, reason: memo.reason };
     },
     light: (time) => lightPhase(scenario, memo.eventStart, time),

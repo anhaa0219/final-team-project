@@ -1,5 +1,6 @@
 // Checks the traffic rules every physics step. Pure: (scenario, state, previous memo) → next memo.
 import type { Scenario } from './scenarios';
+import { isOverLimit } from './speedLimit';
 import { speedKmh, type VehicleState } from './vehicle';
 import {
   CAR_HALF_LENGTH,
@@ -19,7 +20,6 @@ export type LessonStatus = 'driving' | 'passed' | 'failed';
 export type RuleMemo = {
   status: LessonStatus;
   reason: string;
-  overSpeedSeconds: number;
   stoppedBeforeLine: boolean;
   passedLine: boolean;
   eventStart: number | null; // when the pedestrian started walking / the light started changing
@@ -28,14 +28,11 @@ export type RuleMemo = {
 export const START_MEMO: RuleMemo = {
   status: 'driving',
   reason: '',
-  overSpeedSeconds: 0,
   stoppedBeforeLine: false,
   passedLine: false,
   eventStart: null,
 };
 
-const SPEED_TOLERANCE_KMH = 3;
-const OVER_SPEED_GRACE_S = 1;
 const STOP_ZONE_M = 5;
 
 function fail(memo: RuleMemo, reason: string): RuleMemo {
@@ -54,7 +51,6 @@ export function checkRules(
   car: VehicleState,
   previous: RuleMemo,
   time: number,
-  dt: number,
 ): RuleMemo {
   if (previous.status !== 'driving') return previous;
   const memo = { ...previous };
@@ -67,9 +63,7 @@ export function checkRules(
     return fail(memo, 'Өөр тээврийн хэрэгсэлтэй мөргөлдлөө.');
   }
 
-  memo.overSpeedSeconds =
-    speed > scenario.speedLimit + SPEED_TOLERANCE_KMH ? memo.overSpeedSeconds + dt : 0;
-  if (memo.overSpeedSeconds > OVER_SPEED_GRACE_S) {
+  if (isOverLimit(speed, scenario.speedLimit)) {
     return fail(memo, `Хурдны хязгаар (${scenario.speedLimit} км/ц) хэтрүүллээ.`);
   }
 
