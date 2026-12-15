@@ -6,6 +6,7 @@ import { getPassedLessons } from '@/lib/progress';
 import { coveredQuestions } from '@/lib/questionLinks';
 import { DrivingSession } from '../_components/DrivingSession';
 import { LevelSession } from '../_components/LevelSession';
+import { BackToChapter } from '../_components/BackToChapter';
 
 type LessonFeatureProps = {
   params: Promise<{ lesson: string }>;
@@ -35,6 +36,7 @@ export async function LessonFeature({ params, searchParams }: LessonFeatureProps
           questions={coveredQuestions(level.sim)}
         />
       )}
+      <BackToChapter chapter={level.chapter} />
     </GameFrame>
   );
 }

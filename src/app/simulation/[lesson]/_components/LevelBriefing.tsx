@@ -6,6 +6,7 @@ import type { RouteSketch as Sketch } from '../_lib/routeSketch';
 import { ControlsHint } from './ControlsHint';
 import { CoveredQuestions } from './CoveredQuestions';
 import { RouteSketch } from './RouteSketch';
+import { BELOW_BACK_BUTTON } from '../_lib/safeArea';
 
 type LevelBriefingProps = {
   sim: SimLevel;
@@ -29,7 +30,7 @@ export function LevelBriefing({
     <div
       className="absolute inset-0 flex items-center overflow-y-auto bg-black/30 px-4 py-6 text-white sm:px-16 sm:py-8"
       style={{
-        paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
+        paddingTop: BELOW_BACK_BUTTON,
         paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',
       }}
     >
