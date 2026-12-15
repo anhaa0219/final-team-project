@@ -71,7 +71,12 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
         />
       )}
       {drive.isBriefing && <Briefing scenario={scenario} onStart={drive.start} />}
-      <BackToChapter chapter={0} isDriving={isDriving} isCompact={isDriving && isMobile} />
+      <BackToChapter
+        chapter={0}
+        isDriving={isDriving}
+        isCompact={isDriving && isMobile}
+        onPauseChange={drive.setPaused}
+      />
       {drive.status !== 'driving' && (
         <ResultPanel
           isPassed={drive.status === 'passed'}

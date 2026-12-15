@@ -1,7 +1,7 @@
 'use client';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useEffect, useState } from 'react';
+import { useEffect, useEffectEvent, useState } from 'react';
 import { EDGE_LEFT, EDGE_TOP } from '../_lib/safeArea';
 import { ExitPrompt } from './ExitPrompt';
 
@@ -9,6 +9,7 @@ type BackToChapterProps = {
   chapter: number;
   isDriving: boolean; // a lesson in progress asks "Гарах уу?" before leaving
   isCompact?: boolean; // phone controls: arrow only, the speed readout sits beside it
+  onPauseChange?: (isPaused: boolean) => void; // the drive stops while the prompt is open
 };
 
 const LOOK =
@@ -20,10 +21,18 @@ const CORNER = { left: EDGE_LEFT, top: EDGE_TOP, touchAction: 'manipulation' } a
  * and after the drive it just leaves; while driving it (or Esc on a keyboard) asks first.
  * Short landscape screens show only the arrow, so the cards fit beside it.
  */
-export function BackToChapter({ chapter, isDriving, isCompact = false }: BackToChapterProps) {
+export function BackToChapter({
+  chapter,
+  isDriving,
+  isCompact = false,
+  onPauseChange,
+}: BackToChapterProps) {
   const router = useRouter();
   const [isAsking, setIsAsking] = useState(false);
   const href = `/simulation?chapter=${chapter}`;
+  const isPrompting = isAsking && isDriving;
+  const notifyPause = useEffectEvent((isPaused: boolean) => onPauseChange?.(isPaused));
+  useEffect(() => notifyPause(isPrompting), [isPrompting]);
 
   useEffect(() => {
     if (!isDriving) return;
@@ -68,7 +77,7 @@ export function BackToChapter({ chapter, isDriving, isCompact = false }: BackToC
       >
         {content}
       </button>
-      {isAsking && (
+      {isPrompting && (
         <ExitPrompt onLeave={() => router.push(href)} onStay={() => setIsAsking(false)} />
       )}
     </>

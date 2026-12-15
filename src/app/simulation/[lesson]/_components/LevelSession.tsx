@@ -110,6 +110,7 @@ export function LevelSession({
         chapter={sim.chapter}
         isDriving={isDriving}
         isCompact={isDriving && showMobileUi}
+        onPauseChange={drive.setPaused}
       />
       {drive.status !== 'driving' && (
         <LevelResult
