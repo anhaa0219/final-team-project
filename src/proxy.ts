@@ -6,6 +6,7 @@ const isProtected = createRouteMatcher([
   '/simulation(.*)',
   '/tests(.*)',
   '/admin(.*)',
+  '/pay(.*)',
 ]);
 const isLogin = createRouteMatcher(['/']);
 

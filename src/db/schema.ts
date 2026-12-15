@@ -35,8 +35,10 @@ export const questions = pgTable('questions', {
 
 /**
  * One Wire.mn payment per row; `id` is Wire's PaymentIntent id (`pi_…`). Created as `pending` when
- * the checkout starts and set to `paid` only by the verified Wire.mn webhook, never the browser.
- * `access_until` null = access that does not run out.
+ * the checkout starts and set to `paid` only after our server reads Wire's API (webhook, return page,
+ * pending re-check or the admin re-check), never from the browser. A paid row buys 30 days:
+ * `access_from`..`access_until`, recomputed for the user's whole chain on every payment and refund.
+ * A refunded row (full or partial) gives no access.
  */
 export const payments = pgTable(
   'payments',
@@ -44,12 +46,16 @@ export const payments = pgTable(
     id: text('id').primaryKey(),
     userId: text('user_id').notNull(),
     amountMnt: integer('amount_mnt').notNull(),
-    status: text('status', { enum: ['pending', 'paid', 'failed', 'canceled'] })
+    status: text('status', { enum: ['pending', 'paid', 'failed', 'canceled', 'refunded'] })
       .notNull()
       .default('pending'),
+    chargeId: text('charge_id').unique(),
+    accessFrom: timestamp('access_from', { withTimezone: true }),
     accessUntil: timestamp('access_until', { withTimezone: true }),
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
     paidAt: timestamp('paid_at', { withTimezone: true }),
+    refundedAt: timestamp('refunded_at', { withTimezone: true }),
+    refundedMnt: integer('refunded_mnt'),
   },
   (table) => [index('payments_user_id_idx').on(table.userId)],
 );

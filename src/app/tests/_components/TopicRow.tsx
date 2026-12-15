@@ -6,10 +6,11 @@ type TopicRowProps = {
   title: string;
   count: number;
   href: string;
+  isLocked: boolean;
 };
 
-// Сэдвийн нэг карт: дугаар, нэр, 3D асуултын тоо. Асуултгүй сэдэв бүдэг харагдана
-export function TopicRow({ number, title, count, href }: TopicRowProps) {
+// Сэдвийн нэг карт: дугаар, нэр, 3D асуултын тоо. Асуултгүй сэдэв бүдэг, төлбөртэй бол цоожтой
+export function TopicRow({ number, title, count, href, isLocked }: TopicRowProps) {
   const base = 'flex h-full min-h-20 items-center gap-4 px-5 py-4';
   if (count === 0) {
     return (
@@ -22,10 +23,19 @@ export function TopicRow({ number, title, count, href }: TopicRowProps) {
   }
   return (
     <li>
-      <Link href={href} className={`${base} ${PANEL} ${PANEL_HOVER} group`}>
+      <Link
+        href={isLocked ? '/pay' : href}
+        className={`${base} ${PANEL} ${PANEL_HOVER} group`}
+        aria-label={isLocked ? `${title} — төлбөртэй` : undefined}
+      >
         <span className="font-display text-2xl font-black text-brand">{number}</span>
         <span className="flex-1 leading-snug text-white/90 group-hover:text-white">{title}</span>
-        <span className="rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-brand">
+        <span className="flex items-center gap-1.5 rounded-full bg-brand/15 px-2.5 py-1 text-xs font-semibold text-brand">
+          {isLocked && (
+            <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 fill-current" aria-hidden>
+              <path d="M7 10V7a5 5 0 0 1 10 0v3h1a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-9a1 1 0 0 1 1-1h1Zm2 0h6V7a3 3 0 0 0-6 0v3Z" />
+            </svg>
+          )}
           {count} тест
         </span>
       </Link>

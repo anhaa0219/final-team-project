@@ -1,5 +1,8 @@
 import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
+import { AccessUnknown } from '@/components/AccessUnknown';
+import { getAccess } from '@/lib/access';
+import { hasFullAccess } from '@/lib/accessRules';
 import { getPassedLessons } from '@/lib/progress';
 import { LevelMap } from '../_components/LevelMap';
 import { buildChapters, parseChapter } from '../_lib/mapData';
@@ -14,7 +17,16 @@ export async function LevelMapFeature({
 }) {
   const { userId } = await auth();
   if (!userId) redirect('/');
-  const passed = await getPassedLessons(userId);
-  const { chapter } = await searchParams;
-  return <LevelMap chapters={buildChapters(passed)} initialChapter={parseChapter(chapter)} />;
+  const [access, passed, { chapter }] = await Promise.all([
+    getAccess(),
+    getPassedLessons(userId),
+    searchParams,
+  ]);
+  if (access.kind === 'unknown') return <AccessUnknown />;
+  return (
+    <LevelMap
+      chapters={buildChapters(passed, hasFullAccess(access))}
+      initialChapter={parseChapter(chapter)}
+    />
+  );
 }

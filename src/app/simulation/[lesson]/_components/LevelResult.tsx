@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { formatMnt, PRICE_MNT } from '@/lib/pricing';
 import { LEGALINFO_URL } from '@/lib/questions/legalinfo';
 import type { CoveredQuestion } from '@/lib/questionLinks';
 import type { SimLevel } from '@/lib/simLevels/types';
@@ -73,6 +74,11 @@ export function LevelResult({
               className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}
             >
               Дараагийн түвшин →
+            </Link>
+          )}
+          {isPassed && saveResult?.nextLocked && (
+            <Link href="/pay" className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}>
+              Дараагийн түвшин {formatMnt(PRICE_MNT)}-өөр нээгдэнэ →
             </Link>
           )}
           <Link

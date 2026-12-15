@@ -1,20 +1,25 @@
-import { UserButton } from '@clerk/nextjs';
-import { notFound } from 'next/navigation';
+import { notFound, redirect } from 'next/navigation';
+import { AccessUnknown } from '@/components/AccessUnknown';
 import { BackLink } from '@/components/game/BackLink';
 import { CtaLink } from '@/components/game/CtaLink';
 import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
+import { NavActions } from '@/components/game/NavActions';
 import { QuestionCard } from '@/app/tests/[topic]/_components/QuestionCard';
+import { getAccess } from '@/lib/access';
 import { TOPICS, questionsForTopic } from '@/lib/questions/topics';
 import { hasScene } from '@/lib/questions/types';
 
 type QuestionListProps = { params: Promise<{ topic: string }> };
 
-// Сэдвийн бүх асуулт: аль нэгийг нь сонгоход тест тэр асуултаас эхэлнэ
+// Сэдвийн бүх асуулт (төлсөн эсвэл админд л): аль нэгийг нь сонгоход тест тэр асуултаас эхэлнэ
 export async function QuestionList({ params }: QuestionListProps) {
   const { topic: topicParam } = await params;
   const topic = TOPICS.find((item) => String(item.id) === topicParam);
   if (!topic) notFound();
+  const access = await getAccess();
+  if (access.kind === 'unknown') return <AccessUnknown />;
+  if (access.kind === 'free') redirect('/pay');
   const questions = questionsForTopic(topic.id);
   const sceneCount = questions.filter(hasScene).length;
   const playHref = (number: number) => `/tests/play?topic=${topic.id}&q=${number}`;
@@ -23,7 +28,7 @@ export async function QuestionList({ params }: QuestionListProps) {
     <GameFrame>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,196,0,0.12),transparent_60%)]" />
       <div className="relative h-full overflow-y-auto">
-        <GameNav active="tests" right={<UserButton />} />
+        <GameNav active="tests" right={<NavActions />} />
         <div className="space-y-8 px-6 pb-12 md:px-16">
           <div className="flex flex-wrap items-end justify-between gap-5">
             <div className="min-w-0 space-y-2">
