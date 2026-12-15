@@ -1,8 +1,18 @@
 import { finalizePayment, markClosed, markRefunded, type RefundRef } from '@/lib/payments';
+import { z } from 'zod';
 import { getCharge, getIntent, verifySignature, WireEvent } from '@/lib/wire';
 
 // Wire.mn → us. Only signed events count, and even then we re-read the intent from Wire's API
 // before marking anything paid. 4xx = bad request (Wire stops); 5xx = our failure (Wire retries).
+
+const HANDLED = new Set([
+  'payment_intent.succeeded',
+  'payment_intent.payment_failed',
+  'payment_intent.canceled',
+  'charge.refunded',
+]);
+/** Only the type is needed to decide; other events (endpoint.verification, …) may look different. */
+const EventType = z.object({ type: z.string() });
 
 const bad = (error: string) => Response.json({ error }, { status: 400 });
 const ok = () => Response.json({ received: true });
@@ -47,6 +57,14 @@ export async function POST(req: Request) {
   const rawBody = await req.text();
   const header = req.headers.get('WirePayment-Signature');
   if (!secret || !verifySignature(rawBody, header, secret, Math.floor(Date.now() / 1000))) {
+    // Never log the secret or the signature itself: only what is missing or which part failed.
+    console.error('wire webhook: rejected signature', {
+      hasSecret: Boolean(secret),
+      hasHeader: Boolean(header),
+      headerKeys: header?.split(',').map((part) => part.split('=')[0]?.trim()),
+      timestamp: header?.match(/t=(\d+)/)?.[1],
+      now: Math.floor(Date.now() / 1000),
+    });
     return bad('Invalid signature.');
   }
   let body: unknown;
@@ -55,8 +73,17 @@ export async function POST(req: Request) {
   } catch {
     return bad('Invalid body.');
   }
+  const kind = EventType.safeParse(body);
+  if (!kind.success) {
+    console.error('wire webhook: event without a type');
+    return bad('Invalid event.');
+  }
+  if (!HANDLED.has(kind.data.type)) return ok(); // signed, but not one we act on
   const event = WireEvent.safeParse(body);
-  if (!event.success) return bad('Invalid event.');
+  if (!event.success) {
+    console.error('wire webhook: unexpected event shape', kind.data.type, event.error.issues);
+    return bad('Invalid event.');
+  }
   try {
     await handle(event.data);
     return ok();
