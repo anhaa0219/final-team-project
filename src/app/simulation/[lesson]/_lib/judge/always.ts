@@ -5,9 +5,9 @@ import { speedKmh } from '../vehicle';
 import { bodyOf, overlaps, PLAYER_BODY, WALKER_BODY } from './bodies';
 import type { Rule } from './context';
 import type { Dir } from '@/lib/simLevels/types';
+import { isOverLimit } from '../speedLimit';
 
 const SPEED_TOLERANCE_KMH = 3;
-const OVER_SPEED_GRACE_S = 1;
 const WRONG_WAY_GRACE_S = 0.5;
 const OFF_ROAD_MARGIN_M = 0.5;
 
@@ -38,10 +38,17 @@ export const collision: Rule = ({ world, car }) => {
 export const offRoad: Rule = ({ world, car }) =>
   onAsphalt(world.map, car.x, car.z, OFF_ROAD_MARGIN_M) ? null : 'Зорчих хэсгээс гарлаа.';
 
+// Passing a sign that lowers the limit gives this long to brake down to it.
+const SLOW_DOWN_S = 1;
+
+/** Over the limit fails at once, except in the short braking window after a lower-limit sign. */
 export const speeding: Rule = ({ world, car, dt }, state) => {
   const limit = limitAt(world.map, car.x, car.z);
-  state.overSpeedS = speedKmh(car) > limit + SPEED_TOLERANCE_KMH ? state.overSpeedS + dt : 0;
-  return state.overSpeedS > OVER_SPEED_GRACE_S ? `Хурд хэтрүүллээ: ${limit} км/ц.` : null;
+  const isLower = state.limitKmh !== null && limit < state.limitKmh;
+  state.slowDownS = isLower ? SLOW_DOWN_S : Math.max(0, state.slowDownS - dt);
+  state.limitKmh = limit;
+  if (state.slowDownS > 0 || !isOverLimit(speedKmh(car), limit)) return null;
+  return `Хурд хэтрүүллээ: ${limit} км/ц.`;
 };
 
 export const PASS_BANNED = 'Гүйцэж түрүүлэхийг хориглосон газар гүйцлээ.';

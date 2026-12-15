@@ -8,6 +8,7 @@ import { scenarioCourse } from '../_lib/scenarioCourse';
 import { lessonScenario } from '../_lib/scenarios';
 import { drawSpeedLimit } from '../_lib/signFaces';
 import { Briefing } from './Briefing';
+import { BackToChapter } from './BackToChapter';
 import { DriveCanvas } from './DriveCanvas';
 import { DrivingScene } from './DrivingScene';
 import { Hud } from './Hud';
@@ -41,12 +42,13 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
     setSaveResult(null);
   };
 
+  const isDriving = !drive.isBriefing && drive.status === 'driving';
   return (
     <div
       className="touch-game relative h-full w-full overflow-hidden bg-black"
       onContextMenu={(event) => event.preventDefault()}
     >
-      <DriveCanvas>
+      <DriveCanvas isIdle={drive.isBriefing || drive.status !== 'driving'}>
         <DrivingScene
           scenario={scenario}
           sessionRef={drive.sessionRef}
@@ -69,6 +71,12 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
         />
       )}
       {drive.isBriefing && <Briefing scenario={scenario} onStart={drive.start} />}
+      <BackToChapter
+        chapter={0}
+        isDriving={isDriving}
+        isCompact={isDriving && isMobile}
+        onPauseChange={drive.setPaused}
+      />
       {drive.status !== 'driving' && (
         <ResultPanel
           isPassed={drive.status === 'passed'}

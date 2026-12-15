@@ -1,7 +1,6 @@
 import { UserButton } from '@clerk/nextjs';
 import { Suspense } from 'react';
 import { DrivingBackdrop } from '@/components/backdrop/DrivingBackdrop';
-import { SceneClock } from '@/components/backdrop/SceneClock';
 import { CtaLink } from '@/components/game/CtaLink';
 import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
@@ -9,13 +8,16 @@ import { HintChips } from '@/components/game/HintChips';
 import { GRADIENT_TEXT } from '@/lib/ui';
 import { ProgressCount } from '../_components/ProgressCount';
 
-/** Home after sign-in: headline and start button over the city drive, progress + clock below. */
+/**
+ * Home after sign-in: headline and start button over the city drive, progress below.
+ * Short screens (phones in landscape) get a smaller headline and scroll if it still won't fit.
+ */
 export function MenuFeature() {
   return (
     <GameFrame>
       <DrivingBackdrop />
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/50 via-ink/20 to-ink/85 md:bg-gradient-to-r md:from-ink/85 md:via-ink/15 md:to-transparent" />
-      <div className="pointer-events-none relative flex h-full flex-col">
+      <div className="pointer-events-none relative flex h-full flex-col overflow-y-auto overscroll-contain [@media(max-height:480px)]:pointer-events-auto">
         <div className="pointer-events-auto">
           <GameNav active="menu" right={<UserButton />} />
         </div>
@@ -49,7 +51,6 @@ export function MenuFeature() {
               <HintChips />
             </div>
           </div>
-          <SceneClock className="relative z-10 tiny:hidden" />
         </footer>
       </div>
     </GameFrame>

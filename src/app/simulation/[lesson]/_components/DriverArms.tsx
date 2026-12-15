@@ -1,7 +1,7 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
 import { useMemo, useRef, type RefObject } from 'react';
-import { Quaternion, Vector3, type Group, type Mesh } from 'three';
+import { Vector3, type Group, type Mesh } from 'three';
 import type { CarLayout } from '../_lib/carLayout';
 
 const UPPER_ARM = 0.34;
@@ -26,13 +26,15 @@ const scratch = {
   elbow: new Vector3(),
 };
 
+const boneScratch = new Vector3();
+
 /** Places a cylinder (axis y, height 1) between two points. */
 function placeBone(bone: Mesh | null, from: Vector3, to: Vector3) {
   if (!bone) return;
-  const direction = to.clone().sub(from);
+  const direction = boneScratch.copy(to).sub(from); // reused: this runs every frame
   bone.position.copy(from).addScaledVector(direction, 0.5);
   bone.scale.set(1, direction.length(), 1);
-  bone.quaternion.copy(new Quaternion().setFromUnitVectors(UP, direction.normalize()));
+  bone.quaternion.setFromUnitVectors(UP, direction.normalize());
 }
 
 /** Two-bone IK: shoulder → elbow → hand, elbow pointing down and out like a relaxed driver. */

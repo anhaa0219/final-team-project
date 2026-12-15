@@ -131,13 +131,4 @@ export const SCENARIOS: Scenario[] = [
   },
 ];
 
-export const SEASON_LABEL: Record<Season, string> = {
-  spring: 'Хавар',
-  summer: 'Зун',
-  autumn: 'Намар',
-  winter: 'Өвөл',
-};
-
 /** Seconds each scenario stays on screen, and how long the cross-fade into the next one lasts. */
-export const SCENARIO_SECONDS = 26;
-export const BLEND_SECONDS = 6;
