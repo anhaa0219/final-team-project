@@ -17,7 +17,7 @@ async function openCheckout(userId: string): Promise<string | null> {
   }
 }
 
-/** "Wire-ээр төлөх": a pending row, then off to Wire's page. The user id comes from the session. */
+/** "Төлбөр төлөх": a pending row, then off to Wire's page. The user id comes from the session. */
 export async function startCheckout(): Promise<void> {
   const { userId } = await auth();
   if (!userId) redirect('/');

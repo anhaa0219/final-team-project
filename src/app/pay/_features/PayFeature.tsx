@@ -47,7 +47,7 @@ export async function PayFeature({ searchParams }: PayFeatureProps) {
               ) : (
                 <form action={startCheckout}>
                   <PayButton
-                    label={access.kind === 'paid' ? 'Сунгах (+30 хоног)' : 'Wire-ээр төлөх'}
+                    label={access.kind === 'paid' ? 'Сунгах (+30 хоног)' : 'Төлбөр төлөх'}
                   />
                 </form>
               )}

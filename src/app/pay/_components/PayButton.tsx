@@ -11,7 +11,7 @@ export function PayButton({ label }: { label: string }) {
       disabled={pending}
       className={`${PRIMARY_BUTTON} w-full disabled:cursor-wait disabled:opacity-70`}
     >
-      {pending ? 'Wire руу шилжиж байна…' : label}
+      {pending ? 'Төлбөр рүү шилжиж байна…' : label}
     </button>
   );
 }
