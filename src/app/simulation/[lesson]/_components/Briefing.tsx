@@ -9,7 +9,7 @@ type BriefingProps = { scenario: Scenario; onStart: () => void };
 export function Briefing({ scenario, onStart }: BriefingProps) {
   return (
     <div
-      className="absolute inset-0 flex items-center overflow-y-auto bg-black/30 px-4 py-6 text-white sm:px-16 sm:py-8"
+      className="absolute inset-0 flex items-center-safe overflow-y-auto overscroll-contain bg-black/30 px-4 py-6 text-white sm:px-16 sm:py-8"
       style={{
         paddingTop: 'max(1.5rem, env(safe-area-inset-top))',
         paddingBottom: 'max(1.5rem, env(safe-area-inset-bottom))',

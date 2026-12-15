@@ -17,7 +17,7 @@ const NAMES: Record<Selector, string> = {
 /** P / R / N / D. The car only takes P, R and D when stopped; the lit button is the real gear. */
 export function MobileGearSelector({ selector, onSelect }: MobileGearSelectorProps) {
   return (
-    <div className="flex gap-1.5" role="group" aria-label="Араа">
+    <div className="flex gap-1.5 portrait:flex-col" role="group" aria-label="Араа">
       {SELECTORS.map((option) => (
         <MobileTouchButton
           key={option}

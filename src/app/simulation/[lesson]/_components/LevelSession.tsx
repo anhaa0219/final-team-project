@@ -72,7 +72,10 @@ export function LevelSession({
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-black">
+    <div
+      className="touch-game relative h-full w-full overflow-hidden bg-black"
+      onContextMenu={(event) => event.preventDefault()}
+    >
       <DriveCanvas quality={quality}>
         <LevelScene
           map={map}

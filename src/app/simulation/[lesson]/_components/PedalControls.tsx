@@ -31,13 +31,13 @@ export function PedalControls({ input }: Props) {
 
   return (
     <div
-      className="pointer-events-auto flex items-end gap-3 select-none"
+      className="pointer-events-auto flex items-end gap-2 select-none"
       style={{ touchAction: 'none' }}
     >
       <button
         type="button"
         aria-label="Тоормос"
-        className={`h-24 w-20 rounded-2xl border text-sm font-bold shadow-xl sm:h-28 sm:w-24 ${brakePressed ? 'border-rose-200 bg-rose-500/55 text-white' : 'border-rose-300/40 bg-rose-500/25 text-rose-100'}`}
+        className={`h-[calc(var(--ctl)*1.2)] w-[var(--ctl)] rounded-2xl border text-sm font-bold shadow-xl ${brakePressed ? 'border-rose-200 bg-rose-500/55 text-white' : 'border-rose-300/40 bg-rose-500/25 text-rose-100'}`}
         onPointerDown={(event) => {
           if (brakeId !== null) return;
           setBrakeId(event.pointerId);
@@ -69,7 +69,7 @@ export function PedalControls({ input }: Props) {
       <button
         type="button"
         aria-label="Хурд"
-        className={`h-28 w-24 rounded-2xl border text-sm font-bold shadow-xl sm:h-36 sm:w-28 ${accelPressed ? 'border-emerald-200 bg-emerald-500/55 text-white' : 'border-emerald-300/40 bg-emerald-500/25 text-emerald-100'}`}
+        className={`h-[calc(var(--ctl)*1.45)] w-[calc(var(--ctl)*1.1)] rounded-2xl border text-sm font-bold shadow-xl ${accelPressed ? 'border-emerald-200 bg-emerald-500/55 text-white' : 'border-emerald-300/40 bg-emerald-500/25 text-emerald-100'}`}
         onPointerDown={(event) => {
           if (accelId !== null) return;
           setAccelId(event.pointerId);

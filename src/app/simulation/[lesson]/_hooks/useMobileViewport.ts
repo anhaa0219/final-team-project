@@ -7,7 +7,8 @@ type MobileViewport = {
   isPortrait: boolean;
 };
 
-const MOBILE_QUERY = '(pointer: coarse) and (max-width: 1200px)';
+// Touch-first devices of any size (phones and tablets); touch laptops keep the keyboard UI.
+const MOBILE_QUERY = '(hover: none) and (pointer: coarse)';
 const PORTRAIT_QUERY = '(orientation: portrait)';
 
 function subscribeQuery(query: string, onChange: () => void) {

@@ -40,7 +40,7 @@ export function SteeringWheelControl({ input }: Props) {
 
   return (
     <div
-      className="pointer-events-auto relative h-28 w-28 select-none rounded-full border-2 border-white/20 bg-slate-950/70 shadow-2xl sm:h-32 sm:w-32"
+      className="pointer-events-auto relative size-[calc(var(--ctl)*1.6)] select-none rounded-full border-2 border-white/20 bg-slate-950/70 shadow-2xl"
       style={{ touchAction: 'none' }}
       onPointerDown={(event) => {
         if (pointerId.current !== null) return;

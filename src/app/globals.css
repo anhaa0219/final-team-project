@@ -45,3 +45,12 @@ body {
     animation: none;
   }
 }
+
+/* Drive screens on touch devices: no long-press callout, text selection, tap flash or overscroll. */
+.touch-game {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-tap-highlight-color: transparent;
+  overscroll-behavior: none;
+}

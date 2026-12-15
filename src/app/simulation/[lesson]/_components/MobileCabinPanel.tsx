@@ -30,7 +30,7 @@ export function MobileCabinPanel({
     onQualityChange(QUALITY_ORDER[(index + 1) % QUALITY_ORDER.length]);
   };
   return (
-    <div className="flex gap-1.5">
+    <div className="flex gap-1.5 portrait:flex-col">
       <MobileTouchButton
         label={cabin.belt ? 'Хамгаалах бүс зүүсэн' : 'Хамгаалах бүс зүүх'}
         isActive={cabin.belt}

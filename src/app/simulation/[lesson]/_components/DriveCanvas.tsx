@@ -13,10 +13,18 @@ type DriveCanvasProps = {
   quality?: QualityChoice;
 };
 
+/** Weak phones (≤ 4 GB or ≤ 4 cores) start at low quality so they don't heat up; others at medium. */
+function startMobileQuality(): number {
+  if (typeof navigator === 'undefined') return 1;
+  const memory = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+  const cores = navigator.hardwareConcurrency || 8;
+  return memory <= 4 || cores <= 4 ? 0 : 1;
+}
+
 /** The 3D canvas every drive renders into; quality adapts to FPS and mobile viewport. */
 export function DriveCanvas({ children, quality: choice = 'auto' }: DriveCanvasProps) {
   const [desktopQuality, setDesktopQuality] = useState(2); // 0 low A 1 medium A 2 high
-  const [mobileQuality, setMobileQuality] = useState(1);
+  const [mobileQuality, setMobileQuality] = useState(startMobileQuality);
   const { isMobile } = useMobileViewport();
   const autoQuality = isMobile ? mobileQuality : desktopQuality;
   const quality = choice === 'auto' ? autoQuality : choice;
