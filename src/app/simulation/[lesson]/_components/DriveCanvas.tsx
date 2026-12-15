@@ -3,6 +3,7 @@
 import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { useState, type ReactNode } from 'react';
+import { SceneLoader } from '@/components/loading/SceneLoader';
 import { useMobileSettings } from '../_hooks/useMobileSettings';
 import { useMobileViewport } from '../_hooks/useMobileViewport';
 import { RenderTierContext } from '../_hooks/useRenderTier';
@@ -41,33 +42,36 @@ export function DriveCanvas({ isIdle = false, children }: DriveCanvasProps) {
   const dpr = Math.min(screenDpr, isMobile ? tier.dpr : DESKTOP_DPR[quality]);
 
   return (
-    <div
-      className="absolute inset-0"
-      style={{ touchAction: isMobile ? 'none' : 'auto' }}
-      data-mobile-canvas={isMobile ? 'true' : 'false'}
-    >
-      {/* Behind the cards the mirrors stop: nobody can see them. */}
-      <RenderTierContext value={isIdle ? { ...tier, mirrorHz: 0 } : tier}>
-        <Canvas
-          shadows={!isMobile && quality === 2 ? 'percentage' : false}
-          dpr={dpr}
-          frameloop={maxFps === null ? 'always' : 'demand'}
-          gl={{ antialias: quality > 0, powerPreference: 'high-performance' }}
-        >
-          {!isIdle && (
-            // Under a frame cap, holding the cap counts as smooth enough to try a higher tier.
-            <PerformanceMonitor
-              bounds={() => (maxFps === null ? [40, 58] : [maxFps * 0.8, maxFps - 1])}
-              flipflops={4}
-              onDecline={() => setQuality((level) => Math.max(0, level - 1))}
-              onIncline={() => setQuality((level) => Math.min(2, level + 1))}
-              onFallback={() => setQuality(0)}
-            />
-          )}
-          <RenderTuning fps={maxFps} />
-          {children}
-        </Canvas>
-      </RenderTierContext>
-    </div>
+    <>
+      <div
+        className="absolute inset-0"
+        style={{ touchAction: isMobile ? 'none' : 'auto' }}
+        data-mobile-canvas={isMobile ? 'true' : 'false'}
+      >
+        {/* Behind the cards the mirrors stop: nobody can see them. */}
+        <RenderTierContext value={isIdle ? { ...tier, mirrorHz: 0 } : tier}>
+          <Canvas
+            shadows={!isMobile && quality === 2 ? 'percentage' : false}
+            dpr={dpr}
+            frameloop={maxFps === null ? 'always' : 'demand'}
+            gl={{ antialias: quality > 0, powerPreference: 'high-performance' }}
+          >
+            {!isIdle && (
+              // Under a frame cap, holding the cap counts as smooth enough to try a higher tier.
+              <PerformanceMonitor
+                bounds={() => (maxFps === null ? [40, 58] : [maxFps * 0.8, maxFps - 1])}
+                flipflops={4}
+                onDecline={() => setQuality((level) => Math.max(0, level - 1))}
+                onIncline={() => setQuality((level) => Math.min(2, level + 1))}
+                onFallback={() => setQuality(0)}
+              />
+            )}
+            <RenderTuning fps={maxFps} />
+            {children}
+          </Canvas>
+        </RenderTierContext>
+      </div>
+      <SceneLoader />
+    </>
   );
 }

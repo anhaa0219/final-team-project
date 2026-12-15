@@ -5,6 +5,7 @@ import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { GRADIENT_TEXT } from '@/lib/ui';
 import { CarPicker } from './_components/CarPicker';
+import { SignCredits } from './_components/SignCredits';
 import { LevelMapFeature } from './_features/LevelMapFeature';
 
 export default function SimulationPage({ searchParams }: PageProps<'/simulation'>) {
@@ -22,6 +23,7 @@ export default function SimulationPage({ searchParams }: PageProps<'/simulation'
           <Suspense fallback={<p className="text-white/40">Ачаалж байна…</p>}>
             <LevelMapFeature searchParams={searchParams} />
           </Suspense>
+          <SignCredits />
         </div>
       </div>
     </GameFrame>

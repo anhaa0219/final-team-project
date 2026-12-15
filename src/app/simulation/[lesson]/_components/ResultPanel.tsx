@@ -2,7 +2,7 @@
 import Link from 'next/link';
 import { OUTLINE_BUTTON, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { LevelPassResult } from '../_lib/levelActions';
-import { CLEAR_OF_BACK } from '../_lib/clearOfBack';
+import { CLEAR_OF_BACK } from '../_lib/safeArea';
 
 type ResultPanelProps = {
   isPassed: boolean;

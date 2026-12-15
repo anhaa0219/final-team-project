@@ -6,7 +6,7 @@ import type { SimLevel } from '@/lib/simLevels/types';
 import { OUTLINE_BUTTON, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { LevelPassResult } from '../_lib/levelActions';
 import { CoveredQuestions } from './CoveredQuestions';
-import { CLEAR_OF_BACK } from '../_lib/clearOfBack';
+import { CLEAR_OF_BACK } from '../_lib/safeArea';
 
 type LevelResultProps = {
   sim: SimLevel;

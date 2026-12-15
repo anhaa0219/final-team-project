@@ -8,8 +8,8 @@ import { scenarioCourse } from '../_lib/scenarioCourse';
 import { lessonScenario } from '../_lib/scenarios';
 import { drawSpeedLimit } from '../_lib/signFaces';
 import { Briefing } from './Briefing';
+import { BackToChapter } from './BackToChapter';
 import { DriveCanvas } from './DriveCanvas';
-import { DriveExitButton } from './DriveExitButton';
 import { DrivingScene } from './DrivingScene';
 import { Hud } from './Hud';
 import { MobileDriveControls } from './MobileDriveControls';
@@ -71,11 +71,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
         />
       )}
       {drive.isBriefing && <Briefing scenario={scenario} onStart={drive.start} />}
-      <DriveExitButton
-        href="/simulation?chapter=0"
-        isDriving={isDriving}
-        isCompact={isDriving && isMobile}
-      />
+      <BackToChapter chapter={0} isDriving={isDriving} isCompact={isDriving && isMobile} />
       {drive.status !== 'driving' && (
         <ResultPanel
           isPassed={drive.status === 'passed'}

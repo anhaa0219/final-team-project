@@ -5,8 +5,8 @@ import type { Group } from 'three';
 import { useHeadLook } from '../_hooks/useHeadLook';
 import type { CameraView, CarLayout } from '../_lib/carLayout';
 import { DriverBody } from './DriverBody';
-import { CarMirrors } from './CarMirrors';
 import { DriverArms } from './DriverArms';
+import { CarMirrors } from './CarMirrors';
 
 const EYE_FROM_NECK: [number, number, number] = [0, 0.07, -0.09];
 

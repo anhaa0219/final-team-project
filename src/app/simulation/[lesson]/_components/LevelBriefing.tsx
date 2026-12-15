@@ -6,7 +6,7 @@ import type { RouteSketch as Sketch } from '../_lib/routeSketch';
 import { ControlsHint } from './ControlsHint';
 import { CoveredQuestions } from './CoveredQuestions';
 import { RouteSketch } from './RouteSketch';
-import { CLEAR_OF_BACK } from '../_lib/clearOfBack';
+import { CLEAR_OF_BACK } from '../_lib/safeArea';
 
 type LevelBriefingProps = {
   sim: SimLevel;

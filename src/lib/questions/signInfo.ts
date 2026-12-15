@@ -14,6 +14,8 @@ export const INFO_SIGNS = {
   deadEnd: { shape: 'info', text: 'T' },
   living: info('🏘'),
   endLiving: { shape: 'info', glyph: '🏘', slash: true },
+  schoolZone: { shape: 'plate', text: 'СУРГУУЛЬ' },
+  endSchoolZone: { shape: 'plate', text: 'СУРГУУЛЬ', slash: true },
   motorway: info('🛣'),
   endMotorway: { shape: 'info', glyph: '🛣', slash: true },
   carRoad: info('🚗'),

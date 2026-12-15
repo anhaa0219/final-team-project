@@ -194,7 +194,7 @@ export const CHAPTER_16: SimLevel[] = [
     },
     tiles: crossing('main', [{ type: 'railNoBarrier', dir: 'n' }], column([-2, -1])),
     player: { at: [0, -2], dir: 'n' },
-    goal: { atM: 60, withinM: 8, bannedM: [[76, 174]] },
+    goal: { atM: 60, withinM: 8, bannedM: [[76, 174]], parkingOnly: true },
     rules: [],
     flaw: 'badStop',
     flawReason: 'Зогсохыг хориглосон газар зогслоо.',

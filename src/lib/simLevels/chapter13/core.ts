@@ -17,7 +17,8 @@ export const CORE: SimLevel[] = [
       clause: null,
       text: 'Түр зогсохдоо зорчих хэсгийн баруун захад, бусдад саад болохгүйгээр зогсоно.',
     },
-    tiles: column([0, 1, 2, 3, 4, 5]),
+    // "Удаан зогсохыг хориглоно": хүн буулгах түр зогсолтыг хориглохгүй.
+    tiles: signAt(column([0, 1, 2, 3, 4, 5]), [0, 0], [{ type: 'noParking', dir: 'n' }]),
     player: { at: [0, 0], dir: 'n' },
     goal: { atM: 130 },
     flawReason: MISSED,
@@ -40,7 +41,7 @@ export const CORE: SimLevel[] = [
       [{ type: 'pedWarn', dir: 'n' }],
     ),
     player: { at: [0, 0], dir: 'n' },
-    goal: { atM: 110, withinM: 4 },
+    goal: { atM: 110, withinM: 4, bannedM: [[133, 142]] }, // the zebra and 5 m before it
     flawReason: MISSED,
     questions: ['13.41', '13.42', '13.43'],
   },
@@ -71,7 +72,7 @@ export const CORE: SimLevel[] = [
       clause: null,
       text: 'Харанхуйд зорчих хэсэгт зогссон тээврийн хэрэгсэл бусдад харагдах ёстой: гэрэл, осол ослын дохиогоо асаана.',
     },
-    tiles: column([0, 1, 2, 3, 4, 5]),
+    tiles: signAt(column([0, 1, 2, 3, 4, 5]), [0, 0], [{ type: 'noParking', dir: 'n' }]),
     player: { at: [0, 0], dir: 'n' },
     night: true,
     goal: { atM: 130, hazard: true },

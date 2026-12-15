@@ -9,8 +9,8 @@ import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { levelCourse } from '../_lib/levelCourse';
 import { buildLevelMap } from '../_lib/map/levelMap';
 import { routeSketch } from '../_lib/routeSketch';
+import { BackToChapter } from './BackToChapter';
 import { DriveCanvas } from './DriveCanvas';
-import { DriveExitButton } from './DriveExitButton';
 import { Hud } from './Hud';
 import { LevelBriefing } from './LevelBriefing';
 import { LevelResult } from './LevelResult';
@@ -106,8 +106,8 @@ export function LevelSession({
           onStart={drive.start}
         />
       )}
-      <DriveExitButton
-        href={`/simulation?chapter=${sim.chapter}`}
+      <BackToChapter
+        chapter={sim.chapter}
         isDriving={isDriving}
         isCompact={isDriving && showMobileUi}
       />

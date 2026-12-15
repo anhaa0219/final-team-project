@@ -2,7 +2,7 @@ import { ArrowCircle } from '@/components/game/ArrowCircle';
 import { GRADIENT_TEXT, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { Scenario } from '../_lib/scenarios';
 import { ControlsHint } from './ControlsHint';
-import { CLEAR_OF_BACK } from '../_lib/clearOfBack';
+import { CLEAR_OF_BACK } from '../_lib/safeArea';
 
 type BriefingProps = { scenario: Scenario; onStart: () => void };
 
