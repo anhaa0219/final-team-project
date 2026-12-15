@@ -77,8 +77,7 @@ A selector sits on top of it, in the session, as plain logic (`_lib/gearbox.ts`)
 - `MobileCabinPanel.tsx`: belt, lights, camera, quality (`Авто → Бага → Дунд → Өндөр`) buttons.
 - `MobileGearSelector.tsx`: four buttons, the active one is lit.
 - `MobileSignalButtons.tsx`: left, hazard, right; lit and blinking like the dash lamps.
-- Portrait no longer blocks the view with a "rotate your phone" card: the controls fit a 390 px
-  wide screen, and the "rotate your phone" card is gone.
+- Portrait is playable: the "rotate your phone" card that covered the view is gone.
 - Touch targets are at least 44×44 px. All buttons `touch-action: none`, `select-none`.
 - Belt off → the belt button pulses red (mobile version of `BeltWarning`).
 
@@ -86,3 +85,106 @@ A selector sits on top of it, in the session, as plain logic (`_lib/gearbox.ts`)
 
 `DriveCanvas` gets an optional `quality` prop: `'auto'` (today's `PerformanceMonitor` behaviour) or
 a fixed level `0 | 1 | 2`. The session components keep the choice in `useState`.
+
+## PR4–PR6: easy on every phone (`feat/mobile-polish` → two follow-up branches)
+
+Goal: a first-time player on any phone (320 px iPhone SE to a 13" iPad) can pass a lesson without
+reading anything, and the page never zooms, scrolls, selects text or opens a callout mid-drive.
+
+### What phone driving games do (research)
+
+- Offer **several steering schemes** and let the player pick: left/right **buttons**, a
+  **virtual wheel** and **tilt**. Studies found the choice of scheme does not change results much,
+  so the easiest one should be the default.
+- **Auto-accelerate** is the norm on phones: it frees a thumb for braking and steering, and holding
+  a finger on the gas all the time feels bad. Make it optional.
+- **Tilt** needs a dead zone, a cap and a clear way to turn it off; some players find it twitchy.
+  On iPhone it needs `DeviceOrientationEvent.requestPermission()` from a tap.
+- **Left-handed (mirrored) layout** is a standard setting.
+- Two thumbs, controls in the bottom corners (the thumb zones); rarely used switches go to the top.
+- Sources: Codemasters F1 Mobile control FAQ, Feral GRID Autosport iOS controls FAQ, Pocket Gamer
+  on Asphalt 9 controls, The Race on mobile racing, MDN `requestPermission`, Can I Use.
+
+### PR4 — works on every phone (`feat/mobile-polish`)
+
+| Problem                                                        | Fix                                                                                                           |
+| -------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------- |
+| iPad / big tablets (> 1200 px) get the desktop UI              | phone UI = `(hover: none) and (pointer: coarse)`, any width                                                   |
+| 320–360 px screens: wheel + pedals don't fit                   | control sizes scale with `vmin` (`clamp(56px, 19vmin, 112px)`)                                                |
+| 320 px: top buttons overlap the HUD                            | portrait: gear selector is a column on the right; landscape: a row                                            |
+| double-tap zoom, pinch zoom while steering                     | game route viewport `maximumScale: 1`, `touch-action` on every control                                        |
+| long-press callout, text selection, blue tap flash             | `.touch-game` class: `-webkit-touch-callout: none`, `user-select: none`, no tap colour, `contextmenu` blocked |
+| pull-to-refresh / rubber-band scroll                           | `overscroll-behavior: none` on the game frame                                                                 |
+| screen dims and locks during a lesson                          | Screen Wake Lock while driving (where supported), released on pause / end                                     |
+| weak Android GPUs heat up                                      | start at low quality when `deviceMemory ≤ 4` or `hardwareConcurrency ≤ 4`                                     |
+| short landscape: top of the briefing / result card unreachable | overlays use `items-center-safe` + `overscroll-contain`, so they scroll from the top                          |
+
+### PR5 — control settings (`feat/mobile-controls`)
+
+A ⚙ button opens a small sheet. Choices are saved in `localStorage` (checked with zod on read):
+
+| Setting      | Options                                                                  | Default |
+| ------------ | ------------------------------------------------------------------------ | ------- |
+| Жолоо        | Товч (◀ ▶) · Хүрд · Хазайлт (tilt)                                       | Товч    |
+| Гар          | Баруун · Зүүн (mirrors the bottom row)                                   | Баруун  |
+| Чичиргээ     | Асаах · Унтраах (Android only)                                           | Асаах   |
+| Чанар        | Авто · Бага · Дунд · Өндөр                                               | Авто    |
+| Бүтэн дэлгэц | ⛶ only where `document.fullscreenEnabled` (iPhone has no Fullscreen API) | —       |
+
+The quality button moves into the sheet, so the top row is ⛓ · ◐ · 📷 · ⚙.
+
+### PR6 — assists (`feat/mobile-assists`)
+
+- **Авто хурд** (default on): with no pedal pressed and the gear in D, the car speeds up gently to
+  `min(limit − 10, 40)` km/h; braking always wins. GAS still works for more speed. Pure helper
+  `cruiseThrottle(speed, target)` in `_lib/assist.ts`, applied inside `useDrivingInput.read()`.
+- **Tilt steering:** `deviceorientation`; portrait uses `gamma`, landscape uses `±beta` by
+  `screen.orientation.angle`; 3° dead zone, full lock at 25°. Asks permission on iPhone from the
+  settings tap; if refused, the old mode stays and a line says why. The tilt box is a "recentre"
+  button, and rotating the phone recentres too.
+
+Out of scope: haptics on iPhone (Safari has no Vibration API), gamepad layout editor, mirrors off on
+low quality (follow-up).
+
+## PR7 — game-style layout (`feat/mobile-layout`)
+
+The user asked for the phone screen to be arranged like a phone parking/driving game they sent as
+a reference: a full-bleed 3D view with translucent controls on top and no cards over the road. We
+copy the **arrangement and feel only**; every icon is drawn by us (`MobileIcon`), and no art,
+logos or labels from that game are reused.
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ 38 км/ц (60)                ⛓ Бүсээ зүүнэ үү        ⚙   📷  │
+│ ◀   ⚠   ▶                                                     │
+│ 💡  ⛓                                               ┌─┐       │
+│                                                    │P│       │
+│                                                    │R│ lever │
+│                                                    │N│       │
+│   ╭──────╮                                         │D│       │
+│  ( wheel  )          ╭ speedo ╮  [A]          ┌──┐ └─┐┌──┐  │
+│   ╰──────╯           ╰  D2   ╯              │BR│   │GAS│  │
+└───────────────────────────────────────────────────────────────┘
+```
+
+| Spot          | What                                                                     |
+| ------------- | ------------------------------------------------------------------------ |
+| top-left      | speed readout + limit, then big ◀ ⚠ ▶ arrows, then headlights and belt   |
+| top-centre    | belt reminder line while the belt is off (text only, no card)            |
+| top-right     | ⚙ settings and 📷 camera                                                 |
+| right         | vertical P / R / N / D lever above the pedals; tap a letter              |
+| bottom-left   | steering: big translucent wheel (default now), ◀ ▶ buttons or tilt       |
+| bottom-centre | small analogue speedometer with the gear letter; Авто хурд toggle [A]    |
+| bottom-right  | brake (shorter, left) and gas (taller, right), ribbed translucent pedals |
+
+- **Wheel becomes the default** steering, as in the reference. It now turns by dragging around its
+  centre (like a real wheel), ±120° = full lock, and springs back on release. ◀ ▶ buttons and tilt
+  stay in ⚙.
+- Everything is translucent (`bg-black/25`, white icons with a soft shadow) and sized from
+  `--ctl`, so 568×320 phones and tablets both work.
+- Left-handed setting mirrors the bottom row: wheel right, pedals + lever left.
+- **Portrait** keeps the same pieces; the speedometer hides (the readout shows the speed) so the
+  wheel and pedals fit 320 px.
+- `MobileDrivingHud` becomes the plain readout inside the controls; the sessions stop rendering it.
+- `MobileCabinPanel` and `MobileGearSelector` are replaced by `MobileGearLever` and the corner
+  groups.

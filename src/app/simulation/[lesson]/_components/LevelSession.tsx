@@ -9,13 +9,12 @@ import { recordLevelPass, type LevelPassResult } from '../_lib/levelActions';
 import { levelCourse } from '../_lib/levelCourse';
 import { buildLevelMap } from '../_lib/map/levelMap';
 import { routeSketch } from '../_lib/routeSketch';
-import { DriveCanvas, type QualityChoice } from './DriveCanvas';
+import { DriveCanvas } from './DriveCanvas';
 import { Hud } from './Hud';
 import { LevelBriefing } from './LevelBriefing';
 import { LevelResult } from './LevelResult';
 import { LevelScene } from './LevelScene';
 import { MobileDriveControls } from './MobileDriveControls';
-import { MobileDrivingHud } from './MobileDrivingHud';
 
 type LevelSessionProps = {
   sim: SimLevel;
@@ -45,7 +44,6 @@ export function LevelSession({
   const sketch = useMemo(() => routeSketch(sim), [sim]);
   const map = useMemo(() => buildLevelMap(sim), [sim]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
-  const [quality, setQuality] = useState<QualityChoice>('auto');
   const mounted = useSyncExternalStore(
     emptySubscribe,
     () => true,
@@ -72,8 +70,11 @@ export function LevelSession({
   };
 
   return (
-    <div className="relative h-full w-full overflow-hidden bg-black">
-      <DriveCanvas quality={quality}>
+    <div
+      className="touch-game relative h-full w-full overflow-hidden bg-black"
+      onContextMenu={(event) => event.preventDefault()}
+    >
+      <DriveCanvas>
         <LevelScene
           map={map}
           sim={sim}
@@ -86,17 +87,12 @@ export function LevelSession({
       </DriveCanvas>
       {!drive.isBriefing && drive.status === 'driving' && !showMobileUi && <Hud hud={drive.hud} />}
       {!drive.isBriefing && drive.status === 'driving' && showMobileUi && (
-        <>
-          <MobileDrivingHud hud={drive.hud} />
-          <MobileDriveControls
-            input={drive.input}
-            hud={drive.hud}
-            view={drive.view}
-            quality={quality}
-            onToggleView={drive.toggleView}
-            onQualityChange={setQuality}
-          />
-        </>
+        <MobileDriveControls
+          input={drive.input}
+          hud={drive.hud}
+          view={drive.view}
+          onToggleView={drive.toggleView}
+        />
       )}
       {drive.isBriefing && (
         <LevelBriefing
