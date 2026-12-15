@@ -3,9 +3,9 @@ import { useRouter } from 'next/navigation';
 import { useEffect, useState } from 'react';
 
 const EVERY_MS = 3_000;
-const GIVE_UP_MS = 2 * 60_000;
+const GIVE_UP_MS = 15 * 60_000;
 
-/** Re-asks the server every 3 s while the payment is pending; after 2 minutes says it may take longer. */
+/** Re-asks the server every 3 s while the payment is pending; after 15 minutes says it may take longer. */
 export function RefreshWhilePending() {
   const router = useRouter();
   const [isWaitingLong, setIsWaitingLong] = useState(false);

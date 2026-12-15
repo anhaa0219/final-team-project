@@ -11,6 +11,33 @@ const TIMEOUT_MS = 10_000;
 /** Wire signs `t + "." + body`; an older or newer timestamp than this is a replay. */
 const SIGNATURE_TOLERANCE_SEC = 300;
 
+/** The only operator switched on for our project: the QR and bank apps are shown on our own page. */
+const PAY_OPERATOR = 'qpay';
+
+/** What the buyer must do after confirm. Only the QR kind is used; any other kind parses to null. */
+const NextAction = z
+  .object({
+    type: z.string(),
+    qr: z
+      .object({
+        text: z.string().nullish(),
+        image_url: z.string().nullish(),
+        deeplinks: z.array(z.unknown()).nullish(),
+      })
+      .nullish(),
+  })
+  .nullish();
+
+const BankApp = z.object({
+  link: z.string().regex(/^[a-z][a-z0-9+.-]*:\/\//i),
+  name: z.string(),
+  description: z.string().nullish(),
+  logo: z.url().nullish(),
+});
+
+export type PayApp = { link: string; label: string; logo: string | null };
+export type PayQr = { image: string | null; apps: PayApp[] };
+
 export const WireIntent = z.object({
   id: z.string().min(1),
   status: z.enum([
@@ -29,8 +56,27 @@ export const WireIntent = z.object({
     .nullish()
     .transform((value) => value ?? {}),
   livemode: z.boolean(),
+  next_action: NextAction,
 });
 export type WireIntent = z.infer<typeof WireIntent>;
+
+/** The QR picture and bank-app links of a confirmed intent, or null when there is no QR to show. */
+export function qrOf(intent: WireIntent): PayQr | null {
+  const qr = intent.next_action?.type === 'qr' ? intent.next_action.qr : null;
+  if (!qr) return null;
+  const image =
+    qr.image_url && /^(data:image\/png;base64,|https:\/\/)/.test(qr.image_url)
+      ? qr.image_url
+      : null;
+  const apps = (qr.deeplinks ?? []).flatMap((item) => {
+    const parsed = BankApp.safeParse(item);
+    if (!parsed.success) return [];
+    const { link, name, description, logo } = parsed.data;
+    return [{ link, label: description || name, logo: logo?.startsWith('https://') ? logo : null }];
+  });
+  if (!image && apps.length === 0) return null;
+  return { image, apps };
+}
 
 export const WireCharge = z.object({
   id: z.string().min(1),
@@ -104,7 +150,17 @@ export async function createIntent(userId: string): Promise<WireIntent> {
   return WireIntent.parse(body);
 }
 
-/** Wire's hosted checkout page (QR + bank apps) for an intent. */
+/** Opens the QPay invoice for an intent: afterwards `next_action` holds the QR and bank-app links. */
+export async function confirmIntent(id: string): Promise<WireIntent> {
+  return WireIntent.parse(
+    await wireFetch(`/v1/payment_intents/${encodeURIComponent(id)}/confirm`, {
+      method: 'POST',
+      body: { operator: PAY_OPERATOR },
+    }),
+  );
+}
+
+/** Wire's hosted checkout page (QR + bank apps) for an intent: the fallback when confirm fails. */
 export async function createCheckoutUrl(intentId: string): Promise<string> {
   const base = appUrl();
   const body = await wireFetch('/v1/checkout/sessions', {
