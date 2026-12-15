@@ -1,16 +1,19 @@
 import Link from 'next/link';
+import { WrongAnswer } from '@/app/tests/play/_components/WrongAnswer';
 import type { Question } from '@/lib/questions/types';
 
 type ResultCardProps = {
   questions: Question[];
   results: (boolean | undefined)[];
   onRestart: () => void;
+  onNewTest?: () => void; // санамсаргүй тест: серверээс шинэ 20 асуулт
   simHref: string | null; // the same chapter in the driving simulation
   simLinks: Record<string, string>; // question id → its simulation level
 };
 
 // Зөвхөн хариулсан асуултуудыг дүгнэнэ (дундаас нь эхэлсэн эсвэл эрт дуусгасан байж болно)
-export function ResultCard({ questions, results, onRestart, simHref, simLinks }: ResultCardProps) {
+export function ResultCard(props: ResultCardProps) {
+  const { questions, results, onRestart, onNewTest, simHref, simLinks } = props;
   const answered = questions.flatMap((question, i) => {
     const isCorrect = results[i];
     return isCorrect === undefined ? [] : [{ question, number: i + 1, isCorrect }];
@@ -41,7 +44,13 @@ export function ResultCard({ questions, results, onRestart, simHref, simLinks }:
               key={question.id}
               className={`rounded-xl px-3 py-2 text-sm ${isCorrect ? 'bg-green-500/10 text-green-300' : 'bg-red-500/10 text-red-300'}`}
             >
-              {isCorrect ? '✅' : '❌'} № {number}: {question.options[question.answer]}
+              {isCorrect ? (
+                <>
+                  ✅ № {number}: {question.options[question.answer]}
+                </>
+              ) : (
+                <WrongAnswer number={number} question={question} />
+              )}
               {simLinks[question.id] && (
                 <Link
                   href={simLinks[question.id]}
@@ -62,6 +71,15 @@ export function ResultCard({ questions, results, onRestart, simHref, simLinks }:
         >
           Дахин өгөх ↻
         </button>
+        {onNewTest && (
+          <button
+            type="button"
+            onClick={onNewTest}
+            className="mt-2.5 min-h-11 w-full rounded-full border border-brand/70 py-2.5 font-semibold text-brand transition hover:bg-brand/10 hover:text-white"
+          >
+            Шинэ тест (өөр 20 асуулт) ↻
+          </button>
+        )}
         {simHref && (
           <Link href={simHref} className="mt-3 block text-sm text-brand hover:underline">
             🚗 Энэ бүлгийг симуляцид жолоодох →

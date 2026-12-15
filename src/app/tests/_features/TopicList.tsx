@@ -21,7 +21,14 @@ export function TopicList() {
             <h1 className="font-display text-5xl font-black md:text-6xl">
               Сэдвээ <span className={GRADIENT_TEXT}>сонго</span>
             </h1>
-            <CtaLink href="/tests/play" label={`Бүх сэдвээр тест өгөх (${QUESTIONS.length})`} />
+            <div className="flex flex-wrap gap-3">
+              <CtaLink href="/tests/play?topic=random" label="Санамсаргүй 20 тест" />
+              <CtaLink
+                href="/tests/play"
+                label={`Бүх сэдвээр тест өгөх (${QUESTIONS.length})`}
+                variant="outline"
+              />
+            </div>
           </div>
           <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
             {TOPICS.map((topic) => (

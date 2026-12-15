@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { AnswerCircles } from '@/app/tests/play/_components/AnswerCircles';
 import { AnswerFeedback } from '@/app/tests/play/_components/AnswerFeedback';
 import { QuestionPanel } from '@/app/tests/play/_components/QuestionPanel';
@@ -17,10 +18,12 @@ type PictureTestProps = {
   back: { href: string; label: string };
   simHref: string | null;
   simLinks: Record<string, string>; // question id → its simulation level
+  isRandom: boolean; // санамсаргүй 20 тест: төгсгөлд «Шинэ тест» товч
 };
 
 export function PictureTest(props: PictureTestProps) {
-  const { title, questions, startIndex, back, simHref, simLinks } = props;
+  const { title, questions, startIndex, back, simHref, simLinks, isRandom } = props;
+  const router = useRouter();
   const { canvasRef, secondsLeft, question, index, total, picked, results, isOver, ...actions } =
     usePictureTest(questions, startIndex);
   const isScene = hasScene(question);
@@ -69,6 +72,7 @@ export function PictureTest(props: PictureTestProps) {
           onRestart={actions.restart}
           simHref={simHref}
           simLinks={simLinks}
+          onNewTest={isRandom ? () => router.refresh() : undefined}
         />
       )}
     </div>
