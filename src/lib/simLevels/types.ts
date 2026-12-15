@@ -18,6 +18,7 @@ export type RoadTile = {
   crosswalk?: boolean; // zebra across the middle of the tile
   solidLine?: boolean; // solid centre line: no crossing it to pass
   feature?: 'bridge' | 'tunnel'; // the road crosses a river or runs through a tunnel here
+  living?: boolean; // a yard street (орон сууцны хороолол): 20 km/h, no passing, walkers first
   rail?: boolean; // railway tracks run along this tile (trains use it)
   limitKmh?: number; // speed limit on this tile, default the level's
   minKmh?: number; // minimum speed on this tile (blue "minimum speed" sign)
@@ -153,4 +154,5 @@ export type StopGoal = {
   withinM?: number;
   hazard?: boolean;
   bannedM?: Array<[number, number]>; // route stretches where standing still fails (red)
+  parkingOnly?: boolean; // only a long stop is forbidden there (2.28, dashed kerb line)
 };

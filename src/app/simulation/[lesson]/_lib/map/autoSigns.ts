@@ -1,10 +1,12 @@
 // Signs the road layout calls for, read from the same data the judge and the traffic use: priority
-// signs at junctions, warnings one tile before them and before plain-road zebras, speed limits where
-// they change. A level's own (hand-placed) signs always stay and switch the matching automatic ones off.
+// signs at junctions, warnings one tile before them, before plain-road zebras and before tunnels,
+// yard (living zone) ends, speed limits where they change. A level's own (hand-placed) signs always stay and switch the
+// matching automatic ones off.
 import type { SignType } from '@/lib/questions/types';
 import type { Cell, CrossTile, Dir, RoadTile, TileSign } from '@/lib/simLevels/types';
-import { crossIdOf, type Movement, type RoadMap } from './buildMap';
+import { crossIdOf, type Movement, type PlacedSign, type RoadMap } from './buildMap';
 import { axisOf, cellAt, cellKey, neighbour, opposite } from './geometry';
+import { livingZoneSigns } from './zoneSigns';
 
 export const PRIORITY_SIGNS: SignType[] = [
   'mainRoad',
@@ -40,7 +42,6 @@ export const END_SPEED_SIGN: Partial<Record<number, SignType>> = {
   50: 'endSpeed50',
 };
 
-type Placed = { cell: Cell; sign: TileSign };
 type JunctionSigns = { near?: SignType; warn?: SignType }; // at the junction / one tile before
 
 const isSpeedSign = (type: SignType) =>
@@ -82,7 +83,7 @@ function railSigns(tile: CrossTile): JunctionSigns {
     : { near: 'railCross', warn: 'railNoBarrier' };
 }
 
-function junctionSigns(map: RoadMap, tile: CrossTile): Placed[] {
+function junctionSigns(map: RoadMap, tile: CrossTile): PlacedSign[] {
   const isRail = isRailCrossing(map, tile);
   return DIRS.flatMap((dir) => {
     const before = neighbour(tile.at, opposite(dir));
@@ -91,42 +92,36 @@ function junctionSigns(map: RoadMap, tile: CrossTile): Placed[] {
     const group = isRail ? RAIL_SIGNS : PRIORITY_SIGNS;
     if (hasHand(map, [tile.at, before], dir, group)) return [];
     const { near, warn } = isRail ? railSigns(tile) : prioritySigns(map, tile, dir);
-    const placed: Placed[] = [];
+    const placed: PlacedSign[] = [];
     if (near) placed.push({ cell: tile.at, sign: { type: near, dir } });
     if (warn && plainRoad(map, before)) placed.push({ cell: before, sign: { type: warn, dir } });
     return placed;
   });
 }
 
-/** The road tile traffic going `dir` was on before `cell`, looking straight through junctions. */
-function previousRoad(map: RoadMap, cell: Cell, dir: Dir): RoadTile | null {
-  let at = neighbour(cell, opposite(dir));
-  for (let tile = map.byCell.get(cellKey(at)); tile; tile = map.byCell.get(cellKey(at))) {
-    if (tile.kind === 'road') return tile.rail ? null : tile;
-    at = neighbour(at, opposite(dir));
-  }
-  return null;
-}
-
+/** A speed sign rules up to the next junction: where the road starts or leaves a junction (or a
+ *  railway), any limit other than the town's is signed afresh and a zone that ended needs no "end". */
 function speedSign(map: RoadMap, tile: RoadTile, dir: Dir): SignType | undefined {
   const limitOf = (road: RoadTile) => road.limitKmh ?? map.defaultLimitKmh;
   const limit = limitOf(tile);
-  const previous = previousRoad(map, tile.at, dir);
-  if (!previous) return limit === TOWN_LIMIT_KMH ? undefined : SPEED_SIGN[limit];
+  const previous = map.byCell.get(cellKey(neighbour(tile.at, opposite(dir))));
+  if (previous?.kind !== 'road' || previous.rail || previous.living) {
+    return limit === TOWN_LIMIT_KMH ? undefined : SPEED_SIGN[limit];
+  }
   const before = limitOf(previous);
   if (before === limit) return undefined;
   if (limit === TOWN_LIMIT_KMH) return END_SPEED_SIGN[before] ?? SPEED_SIGN[limit];
   return SPEED_SIGN[limit];
 }
 
-function speedSigns(map: RoadMap): Placed[] {
+function speedSigns(map: RoadMap): PlacedSign[] {
   const handDirs = new Set(
     map.tiles.flatMap((tile) =>
       (tile.signs ?? []).filter((s) => isSpeedSign(s.type)).map((s) => s.dir),
     ),
   );
   return map.tiles.flatMap((tile) => {
-    if (tile.kind !== 'road' || tile.rail) return [];
+    if (tile.kind !== 'road' || tile.rail || tile.living) return []; // 5.23 sets a yard's limit
     const dirs: Dir[] = tile.axis === 'ns' ? ['n', 's'] : ['e', 'w'];
     return dirs.flatMap((dir) => {
       const type = handDirs.has(dir) ? undefined : speedSign(map, tile, dir);
@@ -136,7 +131,7 @@ function speedSigns(map: RoadMap): Placed[] {
 }
 
 /** "Явган хүний гарц" warnings one tile before every zebra that is not at a junction. */
-function walkerSigns(map: RoadMap): Placed[] {
+function walkerSigns(map: RoadMap): PlacedSign[] {
   return map.crosswalks.flatMap((zebra) => {
     if (zebra.crossId) return [];
     const cell = cellAt(zebra.x, zebra.z);
@@ -145,6 +140,21 @@ function walkerSigns(map: RoadMap): Placed[] {
       const before = neighbour(cell, opposite(dir));
       if (hasHand(map, [cell, before], dir, WALKER_SIGNS)) return [];
       return [{ cell: plainRoad(map, before) ? before : cell, sign: { type: 'pedWarn', dir } }];
+    });
+  });
+}
+
+/** "Хонгил" (1.27) one tile before a tunnel, for traffic heading into it from a plain road. */
+function tunnelSigns(map: RoadMap): PlacedSign[] {
+  return map.tiles.flatMap((tile) => {
+    if (tile.kind !== 'road' || tile.feature !== 'tunnel') return [];
+    const dirs: Dir[] = tile.axis === 'ns' ? ['n', 's'] : ['e', 'w'];
+    return dirs.flatMap((dir) => {
+      const before = neighbour(tile.at, opposite(dir));
+      const approach = plainRoad(map, before);
+      if (!approach || approach.feature === 'tunnel') return [];
+      if (hasHand(map, [tile.at, before], dir, ['tunnel'])) return [];
+      return [{ cell: before, sign: { type: 'tunnel' as const, dir } }];
     });
   });
 }
@@ -172,8 +182,11 @@ export function mergedSigns(map: RoadMap): Map<string, TileSign[]> {
   };
   for (const tile of map.tiles) for (const sign of tile.signs ?? []) add(tile.at, sign);
   const auto = [
+    ...map.extraSigns,
     ...map.tiles.flatMap((tile) => (tile.kind === 'cross' ? junctionSigns(map, tile) : [])),
     ...walkerSigns(map),
+    ...tunnelSigns(map),
+    ...livingZoneSigns(map),
     ...speedSigns(map),
   ];
   for (const { cell, sign } of auto) add(cell, sign);

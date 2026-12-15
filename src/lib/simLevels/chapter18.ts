@@ -4,7 +4,7 @@ import { column, plus, signAt, tee, withRows } from './tiles';
 import type { SimLevel } from './types';
 
 const BASE = { chapter: 18, limitKmh: 20 } as const;
-const YARD = { limitKmh: 20 } as const;
+const YARD = { limitKmh: 20, living: true } as const;
 
 export const CHAPTER_18: SimLevel[] = [
   {
@@ -98,7 +98,10 @@ export const CHAPTER_18: SimLevel[] = [
       clause: null,
       text: 'Хороолол руу эргэхдээ хурдаа бууруулж, явган зорчигчдод зам тавина.',
     },
-    tiles: plus(2, { control: 'none', crosswalks: true }),
+    // The street the player turns right into is the yard.
+    tiles: plus(2, { control: 'none', crosswalks: true }).map((tile) =>
+      tile.kind === 'road' && tile.axis === 'ew' && tile.at[0] > 0 ? { ...tile, ...YARD } : tile,
+    ),
     limitKmh: 40,
     player: { at: [0, 0], dir: 'n', turns: ['right'] },
     walkers: [{ id: 'walker', crosswalk: 1, fromSide: 'left', triggerM: 30 }],

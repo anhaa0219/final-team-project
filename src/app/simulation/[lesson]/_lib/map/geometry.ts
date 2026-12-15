@@ -89,3 +89,12 @@ export function offsetPoint(origin: Point, dir: Dir, ahead: number, right: numbe
     z: origin.z + forward.z * ahead + side.z * right,
   };
 }
+
+/** The compass direction closest to a heading. */
+export function nearestDir(heading: number): Dir {
+  const gap = (dir: Dir) =>
+    Math.abs(
+      Math.atan2(Math.sin(heading - DIR_HEADING[dir]), Math.cos(heading - DIR_HEADING[dir])),
+    );
+  return (['n', 'e', 's', 'w'] as Dir[]).reduce((best, dir) => (gap(dir) < gap(best) ? dir : best));
+}
