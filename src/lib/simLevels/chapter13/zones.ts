@@ -59,6 +59,7 @@ export const ZONES: SimLevel[] = [
       withRows(column([0, 1, 2, 3, 4]), [1, 2, 3, 4], { limitKmh: 20 }),
       [0, 1],
       [
+        { type: 'schoolZone', dir: 'n' },
         { type: 'children', dir: 'n' },
         { type: 'speed20', dir: 'n' },
       ],

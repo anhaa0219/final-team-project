@@ -3,6 +3,7 @@
 import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { useState, type ReactNode } from 'react';
+import { SceneLoader } from '@/components/loading/SceneLoader';
 import { useMobileSettings } from '../_hooks/useMobileSettings';
 import { useMobileViewport } from '../_hooks/useMobileViewport';
 
@@ -30,23 +31,26 @@ export function DriveCanvas({ children }: DriveCanvasProps) {
   const mobileDpr = [0.75, 1, 1.25][quality];
 
   return (
-    <div
-      className="absolute inset-0"
-      style={{ touchAction: isMobile ? 'none' : 'auto' }}
-      data-mobile-canvas={isMobile ? 'true' : 'false'}
-    >
-      <Canvas
-        shadows={!isMobile && quality === 2 ? 'percentage' : false}
-        dpr={isMobile ? mobileDpr : [0.5, 0.75, 1][quality]}
-        gl={{ antialias: quality > 0, powerPreference: 'high-performance' }}
+    <>
+      <div
+        className="absolute inset-0"
+        style={{ touchAction: isMobile ? 'none' : 'auto' }}
+        data-mobile-canvas={isMobile ? 'true' : 'false'}
       >
-        <PerformanceMonitor
-          bounds={() => [40, 58]}
-          onDecline={() => setQuality((level) => Math.max(0, level - 1))}
-          onIncline={() => setQuality((level) => Math.min(2, level + 1))}
-        />
-        {children}
-      </Canvas>
-    </div>
+        <Canvas
+          shadows={!isMobile && quality === 2 ? 'percentage' : false}
+          dpr={isMobile ? mobileDpr : [0.5, 0.75, 1][quality]}
+          gl={{ antialias: quality > 0, powerPreference: 'high-performance' }}
+        >
+          <PerformanceMonitor
+            bounds={() => [40, 58]}
+            onDecline={() => setQuality((level) => Math.max(0, level - 1))}
+            onIncline={() => setQuality((level) => Math.min(2, level + 1))}
+          />
+          {children}
+        </Canvas>
+      </div>
+      <SceneLoader />
+    </>
   );
 }

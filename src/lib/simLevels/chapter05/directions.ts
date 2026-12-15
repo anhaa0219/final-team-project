@@ -3,10 +3,11 @@ import type { SignType } from '@/lib/questions/types';
 import { comes } from '../actors';
 import { REASON } from '../common';
 import { column, plus, signAt, withRows } from '../tiles';
-import type { CrossTile, SimLevel, Tile } from '../types';
+import type { CrossTile, SimLevel, Tile, TileSign } from '../types';
 
 const BASE = { chapter: 5, limitKmh: 60 } as const;
 const WRONG_TURN = 'Буруу тийш эргэлээ.';
+const OUT_OF_TOWN: TileSign = { type: 'endTown', dir: 'n' }; // 5.4 «Суурин газрын төгсгөл»
 const DIRECTION_LAW =
   'Чиглэл заах тэмдэг уулзварын өмнө байвал тухайн уулзварт зөвхөн тэмдэгт заасан чиглэлд явахыг зөвшөөрнө.';
 
@@ -175,7 +176,7 @@ export const DIRECTIONS: SimLevel[] = [
       text: 'Хурдны дээд хязгаарын тэмдэг суурин газрын гадна ч тэмдэгт заасан хурдаас хэтрүүлэхгүй байхыг шаардана.',
     },
     limitKmh: 50,
-    tiles: column([0, 1, 2, 3, 4, 5]),
+    tiles: signAt(column([0, 1, 2, 3, 4, 5]), [0, 0], [OUT_OF_TOWN]),
     player: { at: [0, 0], dir: 'n' },
     rules: [],
     flaw: 'speed',
@@ -233,9 +234,13 @@ export const DIRECTIONS: SimLevel[] = [
       text: 'Цэнхэр дугуй тэмдэг хурдны доод хязгаарыг заана. Шалтгаангүйгээр хэт удаан явж бусдын хөдөлгөөнд саад учруулахыг хориглоно.',
     },
     tiles: signAt(
-      withRows(column([0, 1, 2, 3, 4, 5, 6, 7]), [2, 3, 4, 5, 6, 7], { minKmh: 50 }),
-      [0, 2],
-      [{ type: 'minSpeed50', dir: 'n' }],
+      signAt(
+        withRows(column([0, 1, 2, 3, 4, 5, 6, 7]), [2, 3, 4, 5, 6, 7], { minKmh: 50 }),
+        [0, 2],
+        [{ type: 'minSpeed50', dir: 'n' }],
+      ),
+      [0, 0],
+      [OUT_OF_TOWN],
     ),
     player: { at: [0, 0], dir: 'n' },
     rules: ['minSpeed'],
