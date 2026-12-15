@@ -1,5 +1,7 @@
 'use client';
 import { useMobileViewport } from '../_hooks/useMobileViewport';
+import { ControlsList } from './ControlsList';
+import { MobileSettingsForm } from './MobileSettingsForm';
 
 const KEYS = [
   ['W / ↑', 'Хурдасгах'],
@@ -17,30 +19,23 @@ const KEYS = [
 ];
 
 const TOUCH = [
-  ['GAS', 'Дарж байхад хурдасна'],
-  ['BRAKE', 'Тоормос'],
-  ['STEER', 'Хүрдийг зүүн, баруун тийш чирнэ'],
-  ['P R N D', 'Араа (зогссон үед)'],
+  ['⛓', 'Эхлээд хамгаалах бүсээ зүүнэ'],
+  ['GAS / BRAKE', 'Дарж байхад хурдасна / тоормосолно'],
+  ['P R N D', 'Араа (зогссон үед солино)'],
   ['◀ ⚠ ▶', 'Дохио'],
-  ['⛓', 'Хамгаалах бүс — эхлээд зүүнэ'],
-  ['📷', 'Камер солих'],
+  ['📷 ⚙', 'Камер, тохиргоо'],
 ];
 
-/** The controls list on the briefing: keyboard keys on a computer, touch buttons on a phone. */
+/** The briefing's controls: keyboard keys on a computer; on a phone, touch tips + the settings. */
 export function ControlsHint() {
   const { isMobile } = useMobileViewport();
-  return (
-    <dl className="grid grid-cols-[auto_1fr] gap-x-6 gap-y-1.5 text-sm">
-      {(isMobile ? TOUCH : KEYS).map(([key, action]) => (
-        <div key={key} className="contents">
-          <dt>
-            <kbd className="rounded-md border border-brand/50 text-brand px-2 py-0.5 font-mono text-xs">
-              {key}
-            </kbd>
-          </dt>
-          <dd className="text-white/60">{action}</dd>
-        </div>
-      ))}
-    </dl>
-  );
+  if (isMobile) {
+    return (
+      <div className="flex flex-col gap-4">
+        <ControlsList rows={TOUCH} />
+        <MobileSettingsForm />
+      </div>
+    );
+  }
+  return <ControlsList rows={KEYS} />;
 }

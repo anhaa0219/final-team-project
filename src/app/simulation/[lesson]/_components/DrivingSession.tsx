@@ -8,7 +8,7 @@ import { scenarioCourse } from '../_lib/scenarioCourse';
 import { lessonScenario } from '../_lib/scenarios';
 import { drawSpeedLimit } from '../_lib/signFaces';
 import { Briefing } from './Briefing';
-import { DriveCanvas, type QualityChoice } from './DriveCanvas';
+import { DriveCanvas } from './DriveCanvas';
 import { DrivingScene } from './DrivingScene';
 import { Hud } from './Hud';
 import { MobileDriveControls } from './MobileDriveControls';
@@ -19,7 +19,6 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
   const scenario = useMemo(() => lessonScenario(lessonNumber), [lessonNumber]);
   const drawLimit = useMemo(() => drawSpeedLimit(scenario.speedLimit), [scenario.speedLimit]);
   const [saveResult, setSaveResult] = useState<LevelPassResult | null>(null);
-  const [quality, setQuality] = useState<QualityChoice>('auto');
   const { isMobile } = useMobileViewport();
   const drive = useDrive(
     () => scenarioCourse(scenario),
@@ -48,7 +47,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
       className="touch-game relative h-full w-full overflow-hidden bg-black"
       onContextMenu={(event) => event.preventDefault()}
     >
-      <DriveCanvas quality={quality}>
+      <DriveCanvas>
         <DrivingScene
           scenario={scenario}
           sessionRef={drive.sessionRef}
@@ -68,9 +67,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
             input={drive.input}
             hud={drive.hud}
             view={drive.view}
-            quality={quality}
             onToggleView={drive.toggleView}
-            onQualityChange={setQuality}
           />
         </>
       )}

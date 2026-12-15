@@ -1,5 +1,6 @@
 'use client';
 import type { ReactNode } from 'react';
+import { useHaptics } from '../_hooks/useHaptics';
 
 type MobileTouchButtonProps = {
   label: string; // spoken name (aria-label)
@@ -17,6 +18,7 @@ export function MobileTouchButton({
   onPress,
   children,
 }: MobileTouchButtonProps) {
+  const buzz = useHaptics();
   const tone = isAlert
     ? 'animate-pulse border-rose-200 bg-rose-600/85 text-white'
     : isActive
@@ -27,7 +29,10 @@ export function MobileTouchButton({
       type="button"
       aria-label={label}
       aria-pressed={isActive}
-      onClick={onPress}
+      onClick={() => {
+        buzz();
+        onPress();
+      }}
       className={`pointer-events-auto grid h-11 min-w-11 select-none place-items-center rounded-xl border px-2 text-sm font-bold shadow-lg ${tone}`}
       style={{ touchAction: 'manipulation' }}
     >

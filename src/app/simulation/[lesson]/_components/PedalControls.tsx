@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useState } from 'react';
+import { useHaptics } from '../_hooks/useHaptics';
 import type { InputReader } from '../_hooks/useDrivingInput';
 import { capturePointer } from '../_lib/pointerCapture';
 
@@ -8,6 +9,7 @@ type Props = { input: InputReader };
 export function PedalControls({ input }: Props) {
   const [brakeId, setBrakeId] = useState<number | null>(null);
   const [accelId, setAccelId] = useState<number | null>(null);
+  const buzz = useHaptics();
   const brakePressed = brakeId !== null;
   const accelPressed = accelId !== null;
 
@@ -42,6 +44,7 @@ export function PedalControls({ input }: Props) {
           if (brakeId !== null) return;
           setBrakeId(event.pointerId);
           capturePointer(event.currentTarget, event.pointerId);
+          buzz();
           input.setTouchBrake(true);
         }}
         onPointerUp={(event) => {
@@ -74,6 +77,7 @@ export function PedalControls({ input }: Props) {
           if (accelId !== null) return;
           setAccelId(event.pointerId);
           capturePointer(event.currentTarget, event.pointerId);
+          buzz();
           input.setTouchThrottle(true);
         }}
         onPointerUp={(event) => {

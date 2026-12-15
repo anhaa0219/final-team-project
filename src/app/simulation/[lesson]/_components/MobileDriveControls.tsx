@@ -1,13 +1,15 @@
 'use client';
-import { useSyncExternalStore, type CSSProperties } from 'react';
+import { useState, useSyncExternalStore, type CSSProperties } from 'react';
 import type { InputReader } from '../_hooks/useDrivingInput';
+import { useMobileSettings } from '../_hooks/useMobileSettings';
 import { useWakeLock } from '../_hooks/useWakeLock';
 import type { CameraView } from '../_lib/carLayout';
 import { START_HUD, type HudStore } from '../_lib/hudStore';
-import type { QualityChoice } from './DriveCanvas';
 import { MobileCabinPanel } from './MobileCabinPanel';
 import { MobileGearSelector } from './MobileGearSelector';
+import { MobileSettingsSheet } from './MobileSettingsSheet';
 import { MobileSignalButtons } from './MobileSignalButtons';
+import { MobileSteerButtons } from './MobileSteerButtons';
 import { PedalControls } from './PedalControls';
 import { SteeringWheelControl } from './SteeringWheelControl';
 
@@ -18,24 +20,17 @@ type MobileDriveControlsProps = {
   input: InputReader;
   hud: HudStore;
   view: CameraView;
-  quality: QualityChoice;
   onToggleView: () => void;
-  onQualityChange: (quality: QualityChoice) => void;
 };
 
 /**
  * Every touch control of a phone drive. Thumbs: signals + wheel bottom left, pedals bottom right.
  * Rare switches top right: two columns in portrait (room for the HUD), two rows in landscape.
  */
-export function MobileDriveControls({
-  input,
-  hud,
-  view,
-  quality,
-  onToggleView,
-  onQualityChange,
-}: MobileDriveControlsProps) {
+export function MobileDriveControls({ input, hud, view, onToggleView }: MobileDriveControlsProps) {
   const snapshot = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
+  const settings = useMobileSettings();
+  const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   useWakeLock();
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none text-white" style={SIZES}>
@@ -49,31 +44,37 @@ export function MobileDriveControls({
         <MobileCabinPanel
           cabin={snapshot.cabin}
           view={view}
-          quality={quality}
           onPress={input.pressCabinKey}
           onToggleView={onToggleView}
-          onQualityChange={onQualityChange}
+          onOpenSettings={() => setIsSettingsOpen(true)}
         />
         <MobileGearSelector selector={snapshot.selector} onSelect={input.requestSelector} />
       </div>
       <div
-        className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3"
+        className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 ${settings.hand === 'left' ? 'flex-row-reverse' : ''}`}
         style={{
           paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
           paddingLeft: 'max(0.75rem, env(safe-area-inset-left))',
           paddingRight: 'max(0.75rem, env(safe-area-inset-right))',
         }}
       >
-        <div className="flex flex-col items-start gap-2">
+        <div
+          className={`flex flex-col gap-2 ${settings.hand === 'left' ? 'items-end' : 'items-start'}`}
+        >
           <MobileSignalButtons
             cabin={snapshot.cabin}
             timeSeconds={snapshot.timeSeconds}
             onPress={input.pressCabinKey}
           />
-          <SteeringWheelControl input={input} />
+          {settings.steering === 'wheel' ? (
+            <SteeringWheelControl input={input} />
+          ) : (
+            <MobileSteerButtons input={input} />
+          )}
         </div>
         <PedalControls input={input} />
       </div>
+      {isSettingsOpen && <MobileSettingsSheet onClose={() => setIsSettingsOpen(false)} />}
     </div>
   );
 }
