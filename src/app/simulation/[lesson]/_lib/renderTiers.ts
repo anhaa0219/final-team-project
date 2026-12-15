@@ -5,15 +5,16 @@
 export type RenderTier = {
   viewM: number | null; // camera range and fog end; null = the scene's own
   maxFps: number | null; // frame cap on phones; null = the screen's rate
-  mirrorEvery: number; // render a mirror on every Nth frame
+  mirrorHz: number | null; // mirror pictures per second, one mirror at a time; null = every frame, 0 = off
+  mirrorScale: number; // mirror picture size, 1 = full
   anisotropy: number; // most texture sharpening at grazing angles
   dpr: number; // phones; computers use DESKTOP_DPR
 };
 
 export const RENDER_TIERS: RenderTier[] = [
-  { viewM: 250, maxFps: 30, mirrorEvery: 2, anisotropy: 2, dpr: 0.75 },
-  { viewM: 400, maxFps: null, mirrorEvery: 1, anisotropy: 4, dpr: 1 },
-  { viewM: null, maxFps: null, mirrorEvery: 1, anisotropy: 8, dpr: 1.25 },
+  { viewM: 250, maxFps: 30, mirrorHz: 15, mirrorScale: 0.5, anisotropy: 2, dpr: 0.75 },
+  { viewM: 400, maxFps: null, mirrorHz: 30, mirrorScale: 0.75, anisotropy: 4, dpr: 1 },
+  { viewM: null, maxFps: null, mirrorHz: null, mirrorScale: 1, anisotropy: 8, dpr: 1.25 },
 ];
 
 export const DESKTOP_DPR = [0.5, 0.75, 1];

@@ -46,7 +46,8 @@ export function DriveCanvas({ isIdle = false, children }: DriveCanvasProps) {
       style={{ touchAction: isMobile ? 'none' : 'auto' }}
       data-mobile-canvas={isMobile ? 'true' : 'false'}
     >
-      <RenderTierContext value={tier}>
+      {/* Behind the cards the mirrors stop: nobody can see them. */}
+      <RenderTierContext value={isIdle ? { ...tier, mirrorHz: 0 } : tier}>
         <Canvas
           shadows={!isMobile && quality === 2 ? 'percentage' : false}
           dpr={dpr}

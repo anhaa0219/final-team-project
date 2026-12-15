@@ -17,13 +17,18 @@ export type CarLayout = {
   hip: Point; // x is relative to seatX
   // Mirror cameras: just behind each wing-mirror glass, and inside the cabin looking out the back.
   mirrors: { left: Point; rear: Point; right: Point };
+  // The model's own mirror glass, where the live mirror pictures are drawn.
+  glass: Record<MirrorSide, { at: Point; size: [number, number] }>;
 };
+
+export type MirrorSide = 'left' | 'rear' | 'right';
 
 const EYE_ABOVE_RIM = 0.29;
 const EYE_BEHIND_RIM = 0.46;
 
 function layoutFor(model: StreetCarModel): CarLayout {
-  const { steeringCentre, wingMirror } = STREET_CARS[model];
+  const { steeringCentre, wingMirror, mirrorGlass } = STREET_CARS[model];
+  const [glassX, glassY, glassZ] = mirrorGlass.wing;
   const [seatX, rimY, rimZ] = steeringCentre;
   const eye: Point = [seatX, rimY + EYE_ABOVE_RIM, rimZ + EYE_BEHIND_RIM];
   const [mirrorX, mirrorY, mirrorZ] = wingMirror;
@@ -39,6 +44,11 @@ function layoutFor(model: StreetCarModel): CarLayout {
       left: [mirrorX, mirrorY, mirrorZ],
       rear: [0, eye[1], eye[2] + 0.9],
       right: [-mirrorX, mirrorY, mirrorZ],
+    },
+    glass: {
+      left: { at: [glassX, glassY, glassZ], size: mirrorGlass.wingSize },
+      rear: { at: mirrorGlass.rear, size: mirrorGlass.rearSize },
+      right: { at: [-glassX, glassY, glassZ], size: mirrorGlass.wingSize },
     },
   };
 }

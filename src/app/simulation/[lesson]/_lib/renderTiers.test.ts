@@ -3,11 +3,16 @@ import { RENDER_TIERS, renderTier } from './renderTiers';
 
 describe('renderTier', () => {
   it('keeps the full look on high', () => {
-    expect(renderTier(2)).toMatchObject({ viewM: null, maxFps: null, mirrorEvery: 1 });
+    expect(renderTier(2)).toMatchObject({
+      viewM: null,
+      maxFps: null,
+      mirrorHz: null,
+      mirrorScale: 1,
+    });
   });
 
   it('draws less and caps the frame rate on low', () => {
-    expect(renderTier(0)).toMatchObject({ viewM: 250, maxFps: 30, mirrorEvery: 2 });
+    expect(renderTier(0)).toMatchObject({ viewM: 250, maxFps: 30, mirrorHz: 15, mirrorScale: 0.5 });
   });
 
   it('clamps out-of-range levels', () => {
