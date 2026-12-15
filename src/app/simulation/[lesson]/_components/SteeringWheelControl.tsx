@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { InputReader } from '../_hooks/useDrivingInput';
+import { capturePointer } from '../_lib/pointerCapture';
 
 type Props = { input: InputReader };
 
@@ -45,7 +46,7 @@ export function SteeringWheelControl({ input }: Props) {
         if (pointerId.current !== null) return;
         pointerId.current = event.pointerId;
         startX.current = event.clientX;
-        event.currentTarget.setPointerCapture(event.pointerId);
+        capturePointer(event.currentTarget, event.pointerId);
       }}
       onPointerMove={(event) => {
         if (pointerId.current !== event.pointerId) return;

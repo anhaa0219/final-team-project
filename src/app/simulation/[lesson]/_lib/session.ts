@@ -2,6 +2,7 @@
 // No React here so it can be reasoned about alone.
 import { followCabin, START_CABIN, type Cabin } from './cabin';
 import { DRIVING, type Course, type Verdict } from './course';
+import { canSelect, selectorInput, type Selector } from './gearbox';
 import {
   createVehicle,
   selectDirection,
@@ -17,6 +18,7 @@ export type Session<C extends Course = Course> = {
   course: C;
   car: VehicleState;
   cabin: Cabin;
+  selector: Selector; // P / R / N / D; starts in D so keyboard play is unchanged
   verdict: Verdict;
   time: number;
   running: boolean;
@@ -30,6 +32,7 @@ export function createSession<C extends Course>(course: C): Session<C> {
     course,
     car: createVehicle(x, z, heading),
     cabin: START_CABIN,
+    selector: 'D',
     verdict: DRIVING,
     time: 0,
     running: false,
@@ -51,7 +54,11 @@ export function advanceSession(session: Session, input: DriveInput, frameSeconds
   const before = session.verdict.status;
   while (session.leftover >= STEP) {
     session.leftover -= STEP;
-    session.car = stepVehicle(session.car, beltedInput(session.cabin, input), STEP);
+    session.car = stepVehicle(
+      session.car,
+      selectorInput(session.selector, beltedInput(session.cabin, input)),
+      STEP,
+    );
     session.time += STEP;
     session.cabin = followCabin(session.cabin, session.car.heading);
     session.verdict = session.course.step(session.car, session.cabin, session.time, STEP);
@@ -60,6 +67,17 @@ export function advanceSession(session: Session, input: DriveInput, frameSeconds
   return session.verdict.status !== before;
 }
 
+/** The R key: D (or P / N) ↔ R, only when stopped. */
 export function shiftDirection(session: Session, reverse: boolean): void {
-  session.car = selectDirection(session.car, reverse);
+  selectGear(session, reverse ? 'R' : 'D');
+}
+
+/** Moves the gear selector. Returns false (and changes nothing) when the car is moving. */
+export function selectGear(session: Session, selector: Selector): boolean {
+  if (!canSelect(session.car, selector)) return false;
+  if (selector === 'R' || selector === 'D') {
+    session.car = selectDirection(session.car, selector === 'R');
+  }
+  session.selector = selector;
+  return true;
 }

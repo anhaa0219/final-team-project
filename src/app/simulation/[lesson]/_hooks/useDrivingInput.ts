@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
 import type { CabinKey } from '../_lib/cabin';
+import type { Selector } from '../_lib/gearbox';
 import type { DriveInput } from '../_lib/vehicle';
 
 const STEER_SPEED = 1.1;
@@ -20,6 +21,9 @@ export type InputReader = {
   read: (dt: number) => DriveInput;
   consumeReverseToggle: () => boolean;
   consumeCabinKeys: () => CabinKey[];
+  pressCabinKey: (key: CabinKey) => void; // touch buttons, same queue as Q / E / H / L / B
+  requestSelector: (selector: Selector) => void;
+  consumeSelector: () => Selector | null;
   setTouchSteer: (value: number) => void;
   setTouchThrottle: (active: boolean) => void;
   setTouchBrake: (active: boolean) => void;
@@ -49,6 +53,7 @@ export function useDrivingInput(): InputReader {
   const smooth = useRef({ steer: 0, throttle: 0, brake: 0 });
   const reverseToggle = useRef(false);
   const cabinKeys = useRef<CabinKey[]>([]);
+  const selector = useRef<Selector | null>(null);
   const touch = useRef<TouchState>({ steer: 0, throttle: 0, brake: 0 });
 
   useEffect(() => {
@@ -106,6 +111,17 @@ export function useDrivingInput(): InputReader {
       return wanted;
     },
     consumeCabinKeys: () => cabinKeys.current.splice(0),
+    pressCabinKey: (key) => {
+      cabinKeys.current.push(key);
+    },
+    requestSelector: (wanted) => {
+      selector.current = wanted;
+    },
+    consumeSelector: () => {
+      const wanted = selector.current;
+      selector.current = null;
+      return wanted;
+    },
     setTouchSteer: (value) => {
       touch.current.steer = clamp(value, -1, 1);
     },

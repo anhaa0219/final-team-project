@@ -1,6 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import type { InputReader } from '../_hooks/useDrivingInput';
+import { capturePointer } from '../_lib/pointerCapture';
 
 type Props = { input: InputReader };
 
@@ -40,7 +41,7 @@ export function PedalControls({ input }: Props) {
         onPointerDown={(event) => {
           if (brakeId !== null) return;
           setBrakeId(event.pointerId);
-          event.currentTarget.setPointerCapture(event.pointerId);
+          capturePointer(event.currentTarget, event.pointerId);
           input.setTouchBrake(true);
         }}
         onPointerUp={(event) => {
@@ -72,7 +73,7 @@ export function PedalControls({ input }: Props) {
         onPointerDown={(event) => {
           if (accelId !== null) return;
           setAccelId(event.pointerId);
-          event.currentTarget.setPointerCapture(event.pointerId);
+          capturePointer(event.currentTarget, event.pointerId);
           input.setTouchThrottle(true);
         }}
         onPointerUp={(event) => {

@@ -1,20 +1,16 @@
 'use client';
 
 import { useSyncExternalStore } from 'react';
+import { selectorLabel } from '../_lib/gearbox';
 import { START_HUD, type HudStore } from '../_lib/hudStore';
 
 type Props = {
   hud: HudStore;
   speedLimit?: number;
-  isPortrait: boolean;
 };
 
-function gearLabel(gear: number): string {
-  return gear < 0 ? 'R' : `D${gear}`;
-}
-
-/** Display-only mobile HUD foundation. Shows existing HUD state; no input controls. */
-export function MobileDrivingHud({ hud, speedLimit, isPortrait }: Props) {
+/** Display-only phone HUD: speed, limit, gear and time and a belt reminder. */
+export function MobileDrivingHud({ hud, speedLimit }: Props) {
   const snapshot = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
   const limit = speedLimit ?? snapshot.limitKmh ?? 60;
   const isOverLimit = snapshot.speedKmh > limit + 3;
@@ -35,17 +31,17 @@ export function MobileDrivingHud({ hud, speedLimit, isPortrait }: Props) {
           <span className="text-xs font-semibold tracking-wide text-white/70">км/ц</span>
         </div>
         <div className="text-[10px] uppercase tracking-wider text-white/70">
-          Хязгаар {limit} • {gearLabel(snapshot.gear)} • {snapshot.timeSeconds.toFixed(1)}с
+          Хязгаар {limit} • {selectorLabel(snapshot.selector, snapshot.gear)}
         </div>
-        <div className="text-[10px] uppercase tracking-wider text-white/60">
-          {Math.round(snapshot.rpm)} rpm
+        <div className="text-[10px] tracking-wider text-white/60 tabular-nums">
+          {Math.round(snapshot.rpm)} rpm • {snapshot.timeSeconds.toFixed(1)} с
         </div>
+        {!snapshot.cabin.belt && (
+          <div role="alert" className="mt-1 text-[11px] font-bold text-rose-300">
+            ⛓ Бүсээ зүүнэ үү
+          </div>
+        )}
       </div>
-      {isPortrait && (
-        <div className="absolute left-1/2 top-1/2 w-[min(18rem,calc(100%-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-2xl border border-white/10 bg-slate-950/80 px-4 py-3 text-center text-sm font-semibold shadow-xl">
-          Утсаа хэвтээ байрлалд эргүүлээд жолоодно уу.
-        </div>
-      )}
     </div>
   );
 }
