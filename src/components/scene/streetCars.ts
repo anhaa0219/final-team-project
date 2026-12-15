@@ -25,7 +25,7 @@ type StreetCarSpec = {
 export const STREET_CARS: Record<StreetCarModel, StreetCarSpec> = {
   hatchback: {
     url: '/models/car/Hatchback.glb',
-    label: 'Хэтчбек',
+    label: 'Жижиг тэрэг',
     paintMaterial: 'Color.002',
     tyreRadius: 0.327,
     glassMaterials: ['Windows.002', 'Glass0031Mtl'],
@@ -35,7 +35,7 @@ export const STREET_CARS: Record<StreetCarModel, StreetCarSpec> = {
   },
   sedan: {
     url: '/models/car/Sedan.glb',
-    label: 'Седан',
+    label: 'Суудлын тэрэг',
     paintMaterial: 'Meshespaint1Mtl',
     tyreRadius: 0.331,
     glassMaterials: ['Mesheswindows21Mtl', 'MeshesglassR1Mtl', 'Meshesglass0051Mtl'],
@@ -45,7 +45,7 @@ export const STREET_CARS: Record<StreetCarModel, StreetCarSpec> = {
   },
   crossover: {
     url: '/models/car/Crossover.glb',
-    label: 'Кроссовер',
+    label: 'Жийп',
     paintMaterial: 'M_2023_Lexus_RX450h__Sonic_Silver',
     tyreRadius: 0.408,
     glassMaterials: [
