@@ -74,7 +74,7 @@ export function LevelSession({
       className="touch-game relative h-full w-full overflow-hidden bg-black"
       onContextMenu={(event) => event.preventDefault()}
     >
-      <DriveCanvas>
+      <DriveCanvas isIdle={drive.isBriefing || drive.status !== 'driving'}>
         <LevelScene
           map={map}
           sim={sim}

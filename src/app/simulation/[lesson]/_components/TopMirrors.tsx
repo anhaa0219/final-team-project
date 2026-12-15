@@ -2,6 +2,7 @@
 import { RoundedBox, useFBO } from '@react-three/drei';
 import { useFrame } from '@react-three/fiber';
 import { useRef } from 'react';
+import { useRenderTier } from '../_hooks/useRenderTier';
 import { MeshBasicMaterial, type Group, type PerspectiveCamera } from 'three';
 import type { CarLayout } from '../_lib/carLayout';
 
@@ -14,6 +15,7 @@ type MirrorSpec = {
 };
 
 const STRIP_DISTANCE = 0.3;
+const MIRROR_VIEW_M = 450;
 const BEZEL = new MeshBasicMaterial({ color: '#0a0a0b', depthTest: false });
 // Left wing, rear-view, right wing — side mirrors look back and slightly outward.
 const MIRRORS: MirrorSpec[] = [
@@ -46,8 +48,13 @@ export function TopMirrors({ layout }: { layout: CarLayout }) {
   const cameras = useRef<(PerspectiveCamera | null)[]>([null, null, null]);
   const strip = useRef<Group>(null);
   const turn = useRef(0);
+  const frame = useRef(0);
+  const tier = useRenderTier();
+  const mirrorView = Math.min(MIRROR_VIEW_M, tier.viewM ?? MIRROR_VIEW_M);
 
   useFrame(({ gl, scene }) => {
+    frame.current += 1;
+    if (frame.current % tier.mirrorEvery !== 0) return; // low tier: every other frame
     const index = turn.current;
     turn.current = (index + 1) % MIRRORS.length;
     const camera = cameras.current[index];
@@ -70,7 +77,7 @@ export function TopMirrors({ layout }: { layout: CarLayout }) {
           ref={(camera) => {
             cameras.current[i] = camera;
           }}
-          args={[mirror.fov, mirror.size[0] / mirror.size[1], 0.1, 450]}
+          args={[mirror.fov, mirror.size[0] / mirror.size[1], 0.1, mirrorView]}
           position={layout.mirrors[mirror.camera]}
           rotation={[0, mirror.turn, 0]}
         />
