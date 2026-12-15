@@ -1,13 +1,21 @@
 'use client';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
+import { useHaptics } from '../_hooks/useHaptics';
 import type { InputReader } from '../_hooks/useDrivingInput';
 import { capturePointer } from '../_lib/pointerCapture';
 
 type Props = { input: InputReader };
 
+// Rubber ribs across each pedal, drawn with a gradient (no image).
+const RIBS: CSSProperties = {
+  backgroundImage:
+    'repeating-linear-gradient(0deg, rgba(255,255,255,0.14) 0 3px, transparent 3px 11px)',
+};
+
 export function PedalControls({ input }: Props) {
   const [brakeId, setBrakeId] = useState<number | null>(null);
   const [accelId, setAccelId] = useState<number | null>(null);
+  const buzz = useHaptics();
   const brakePressed = brakeId !== null;
   const accelPressed = accelId !== null;
 
@@ -36,12 +44,14 @@ export function PedalControls({ input }: Props) {
     >
       <button
         type="button"
+        style={RIBS}
         aria-label="Тоормос"
-        className={`h-[calc(var(--ctl)*1.2)] w-[var(--ctl)] rounded-2xl border text-sm font-bold shadow-xl ${brakePressed ? 'border-rose-200 bg-rose-500/55 text-white' : 'border-rose-300/40 bg-rose-500/25 text-rose-100'}`}
+        className={`flex h-[calc(var(--ctl)*1.3)] w-[calc(var(--ctl)*0.85)] flex-col items-center justify-end rounded-2xl pb-2 text-xs font-bold ring-1 ${brakePressed ? 'bg-rose-500/50 text-white ring-rose-200' : 'bg-black/30 text-white/85 ring-white/15'}`}
         onPointerDown={(event) => {
           if (brakeId !== null) return;
           setBrakeId(event.pointerId);
           capturePointer(event.currentTarget, event.pointerId);
+          buzz();
           input.setTouchBrake(true);
         }}
         onPointerUp={(event) => {
@@ -63,17 +73,18 @@ export function PedalControls({ input }: Props) {
           }
         }}
       >
-        BRAKE
-        <span className="mt-1 block text-[10px]">Тоормос</span>
+        Тоормос
       </button>
       <button
         type="button"
+        style={RIBS}
         aria-label="Хурд"
-        className={`h-[calc(var(--ctl)*1.45)] w-[calc(var(--ctl)*1.1)] rounded-2xl border text-sm font-bold shadow-xl ${accelPressed ? 'border-emerald-200 bg-emerald-500/55 text-white' : 'border-emerald-300/40 bg-emerald-500/25 text-emerald-100'}`}
+        className={`flex h-[calc(var(--ctl)*1.7)] w-[calc(var(--ctl)*0.85)] flex-col items-center justify-end rounded-2xl pb-2 text-xs font-bold ring-1 ${accelPressed ? 'bg-emerald-500/50 text-white ring-emerald-200' : 'bg-black/30 text-white/85 ring-white/15'}`}
         onPointerDown={(event) => {
           if (accelId !== null) return;
           setAccelId(event.pointerId);
           capturePointer(event.currentTarget, event.pointerId);
+          buzz();
           input.setTouchThrottle(true);
         }}
         onPointerUp={(event) => {
@@ -95,8 +106,7 @@ export function PedalControls({ input }: Props) {
           }
         }}
       >
-        GAS
-        <span className="mt-1 block text-[10px]">Хурд</span>
+        Хурд
       </button>
     </div>
   );
