@@ -60,3 +60,15 @@ Each is one commit and one PR, merged in order.
    Check: lesson 3 passes with only the brake pedal; tilt moves the wheel with synthetic events.
 
 Gate for every PR: `npm run lint && npm run typecheck && npm test && npm run build`.
+
+# Plan — PR7 game-style layout (`feat/mobile-layout`, stacked on `feat/mobile-assists`)
+
+1. `MobileIcon.tsx`: our own SVG icons (settings, camera, headlight, belt, hazard, arrows).
+2. `MobileSpeedometer.tsx` (SVG gauge + gear letter), `MobileGearLever.tsx` (P/R/N/D column).
+3. Restyle `MobileTouchButton`, `MobileSignalButtons`, `PedalControls` (translucent, ribbed);
+   `SteeringWheelControl` drawn as a wheel and turned by angle.
+4. `MobileDriveControls`: new arrangement; `MobileDrivingHud` → readout without a card;
+   sessions stop rendering the HUD separately; delete `MobileCabinPanel`, `MobileGearSelector`.
+5. Default steering → wheel (`mobileSettings.ts` + test).
+   Check: 568×320, 740×360, 844×390, 932×430 landscape and 390×844 portrait have no overlaps;
+   lesson 3 passes by touch only; lint, typecheck, tests, build.

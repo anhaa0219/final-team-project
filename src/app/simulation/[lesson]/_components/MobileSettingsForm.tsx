@@ -45,8 +45,8 @@ export function MobileSettingsForm() {
         label="Жолоо"
         value={settings.steering}
         options={[
-          { value: 'buttons', label: '◀ ▶ Товч' },
           { value: 'wheel', label: 'Хүрд' },
+          { value: 'buttons', label: '◀ ▶ Товч' },
           ...(canTilt ? [{ value: 'tilt' as const, label: 'Хазайлт' }] : []),
         ]}
         onChange={(steering) => void chooseSteering(steering)}
