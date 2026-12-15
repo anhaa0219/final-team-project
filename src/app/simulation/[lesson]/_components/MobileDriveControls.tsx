@@ -34,8 +34,6 @@ const TOP = 'max(0.75rem, env(safe-area-inset-top))';
 const LEFT = 'max(0.75rem, env(safe-area-inset-left))';
 const RIGHT = 'max(0.75rem, env(safe-area-inset-right))';
 const BOTTOM = 'max(0.75rem, env(safe-area-inset-bottom))';
-// Short landscape phones put the lever beside the pedals; taller screens stack it above them.
-const TALL = '[@media(min-height:380px)]';
 
 /**
  * Every touch control of a phone drive, floating over a full-screen road (game layout):
@@ -127,7 +125,8 @@ export function MobileDriveControls({
             <MobileIcon name="auto" />
           </MobileTouchButton>
         </div>
-        <div className={`flex items-end gap-2 ${TALL}:flex-col ${TALL}:items-end`}>
+        {/* Short landscape phones: lever beside the pedals; taller screens stack it above. */}
+        <div className="flex items-end gap-2 [@media(min-height:380px)]:flex-col [@media(min-height:380px)]:items-end">
           <MobileGearLever selector={snapshot.selector} onSelect={input.requestSelector} />
           <PedalControls input={input} />
         </div>

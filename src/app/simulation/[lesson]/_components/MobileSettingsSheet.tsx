@@ -1,11 +1,11 @@
 'use client';
 import { MobileSettingsForm } from './MobileSettingsForm';
 
-/** The ⚙ panel over the road while driving. */
+/** The ⚙ settings panel, over the road while driving or over the briefing. */
 export function MobileSettingsSheet({ onClose }: { onClose: () => void }) {
   return (
     <div
-      className="pointer-events-auto absolute inset-0 z-30 flex items-center justify-center bg-black/60 p-4"
+      className="pointer-events-auto fixed inset-0 z-50 flex items-center-safe justify-center overflow-y-auto bg-black/60 p-4"
       onClick={onClose}
     >
       <div
