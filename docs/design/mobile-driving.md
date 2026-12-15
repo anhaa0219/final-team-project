@@ -145,3 +145,46 @@ The quality button moves into the sheet, so the top row is ⛓ · ◐ · 📷 ·
 
 Out of scope: haptics on iPhone (Safari has no Vibration API), gamepad layout editor, mirrors off on
 low quality (follow-up).
+
+## PR7 — game-style layout (`feat/mobile-layout`)
+
+The user asked for the phone screen to be arranged like a phone parking/driving game they sent as
+a reference: a full-bleed 3D view with translucent controls on top and no cards over the road. We
+copy the **arrangement and feel only**; every icon is drawn by us (`MobileIcon`), and no art,
+logos or labels from that game are reused.
+
+```
+┌───────────────────────────────────────────────────────────────┐
+│ 38 км/ц (60)                ⛓ Бүсээ зүүнэ үү        ⚙   📷  │
+│ ◀   ⚠   ▶                                                     │
+│ 💡  ⛓                                               ┌─┐       │
+│                                                    │P│       │
+│                                                    │R│ lever │
+│                                                    │N│       │
+│   ╭──────╮                                         │D│       │
+│  ( wheel  )          ╭ speedo ╮  [A]          ┌──┐ └─┐┌──┐  │
+│   ╰──────╯           ╰  D2   ╯              │BR│   │GAS│  │
+└───────────────────────────────────────────────────────────────┘
+```
+
+| Spot          | What                                                                     |
+| ------------- | ------------------------------------------------------------------------ |
+| top-left      | speed readout + limit, then big ◀ ⚠ ▶ arrows, then headlights and belt   |
+| top-centre    | belt reminder line while the belt is off (text only, no card)            |
+| top-right     | ⚙ settings and 📷 camera                                                 |
+| right         | vertical P / R / N / D lever above the pedals; tap a letter              |
+| bottom-left   | steering: big translucent wheel (default now), ◀ ▶ buttons or tilt       |
+| bottom-centre | small analogue speedometer with the gear letter; Авто хурд toggle [A]    |
+| bottom-right  | brake (shorter, left) and gas (taller, right), ribbed translucent pedals |
+
+- **Wheel becomes the default** steering, as in the reference. It now turns by dragging around its
+  centre (like a real wheel), ±120° = full lock, and springs back on release. ◀ ▶ buttons and tilt
+  stay in ⚙.
+- Everything is translucent (`bg-black/25`, white icons with a soft shadow) and sized from
+  `--ctl`, so 568×320 phones and tablets both work.
+- Left-handed setting mirrors the bottom row: wheel right, pedals + lever left.
+- **Portrait** keeps the same pieces; the speedometer hides (the readout shows the speed) so the
+  wheel and pedals fit 320 px.
+- `MobileDrivingHud` becomes the plain readout inside the controls; the sessions stop rendering it.
+- `MobileCabinPanel` and `MobileGearSelector` are replaced by `MobileGearLever` and the corner
+  groups.

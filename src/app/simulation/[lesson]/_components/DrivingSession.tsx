@@ -12,7 +12,6 @@ import { DriveCanvas } from './DriveCanvas';
 import { DrivingScene } from './DrivingScene';
 import { Hud } from './Hud';
 import { MobileDriveControls } from './MobileDriveControls';
-import { MobileDrivingHud } from './MobileDrivingHud';
 import { ResultPanel } from './ResultPanel';
 
 export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
@@ -61,16 +60,13 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
         <Hud hud={drive.hud} speedLimit={scenario.speedLimit} />
       )}
       {!drive.isBriefing && drive.status === 'driving' && isMobile && (
-        <>
-          <MobileDrivingHud hud={drive.hud} speedLimit={scenario.speedLimit} />
-          <MobileDriveControls
-            input={drive.input}
-            hud={drive.hud}
-            view={drive.view}
-            speedLimit={scenario.speedLimit}
-            onToggleView={drive.toggleView}
-          />
-        </>
+        <MobileDriveControls
+          input={drive.input}
+          hud={drive.hud}
+          view={drive.view}
+          speedLimit={scenario.speedLimit}
+          onToggleView={drive.toggleView}
+        />
       )}
       {drive.isBriefing && <Briefing scenario={scenario} onStart={drive.start} />}
       {drive.status !== 'driving' && (
