@@ -1,5 +1,12 @@
 @import 'tailwindcss';
 
+/* Screen-height variants: `short` = phones with browser bars, `tiny` = phones held sideways,
+   `laptop` = wide but short windows. */
+@custom-variant tall (@media (min-height: 641px));
+@custom-variant short (@media (max-height: 640px));
+@custom-variant tiny (@media (max-height: 480px));
+@custom-variant laptop (@media (min-width: 1024px) and (max-height: 760px));
+
 @theme inline {
   --font-sans: var(--font-geist-sans), system-ui, sans-serif;
   --font-display: var(--font-nunito), var(--font-geist-sans), sans-serif;
@@ -40,9 +47,75 @@ body {
   animation: brand-shine 3.2s ease-in-out infinite;
 }
 
+/* Milestone card on /menu: a slowly turning yellow → orange border with a soft glow behind it.
+   The 0deg fallback keeps the card painted (static) where @property is unsupported (iOS 15). */
+@property --milestone-angle {
+  syntax: '<angle>';
+  inherits: true;
+  initial-value: 0deg;
+}
+
+@keyframes milestone-spin {
+  to {
+    --milestone-angle: 360deg;
+  }
+}
+
+@keyframes milestone-pulse {
+  0%,
+  100% {
+    opacity: 0.5;
+  }
+  50% {
+    opacity: 0.9;
+  }
+}
+
+.milestone-glow {
+  position: relative;
+  isolation: isolate;
+  --milestone-ring: conic-gradient(
+    from var(--milestone-angle, 0deg),
+    var(--color-brand),
+    var(--color-brand-hot) 22%,
+    rgb(255 138 0 / 0) 42%,
+    rgb(255 196 0 / 0) 58%,
+    var(--color-brand-hot) 78%,
+    var(--color-brand)
+  );
+  animation: milestone-spin 6s linear infinite;
+}
+
+.milestone-aura {
+  position: absolute;
+  inset: -4px;
+  border-radius: inherit;
+  background: var(--milestone-ring);
+  filter: blur(18px);
+  opacity: 0.7;
+  pointer-events: none;
+  animation: milestone-pulse 3s ease-in-out infinite;
+}
+
+.milestone-ring {
+  position: relative;
+  border: 1.5px solid transparent;
+  border-radius: inherit;
+  background:
+    linear-gradient(160deg, #26272c, #121316) padding-box,
+    var(--milestone-ring) border-box;
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .brand-shine::after {
+  .milestone-glow,
+  .milestone-aura {
     animation: none;
+  }
+
+  /* A frozen shine would sit as a white band, so hide it. */
+  .brand-shine::after {
+    display: none;
   }
 }
 

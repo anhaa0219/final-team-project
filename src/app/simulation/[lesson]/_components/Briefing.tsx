@@ -2,6 +2,7 @@ import { ArrowCircle } from '@/components/game/ArrowCircle';
 import { GRADIENT_TEXT, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { Scenario } from '../_lib/scenarios';
 import { ControlsHint } from './ControlsHint';
+import { CLEAR_OF_BACK } from '../_lib/safeArea';
 
 type BriefingProps = { scenario: Scenario; onStart: () => void };
 
@@ -12,9 +13,8 @@ type BriefingProps = { scenario: Scenario; onStart: () => void };
 export function Briefing({ scenario, onStart }: BriefingProps) {
   return (
     <div
-      className="absolute inset-0 flex items-center-safe overflow-y-auto overscroll-contain bg-black/30 px-4 py-6 text-white sm:px-16 sm:py-8"
+      className={`absolute inset-0 flex items-center-safe overflow-y-auto overscroll-contain bg-black/30 px-4 py-6 text-white sm:px-16 sm:py-8 ${CLEAR_OF_BACK}`}
       style={{
-        paddingTop: 'max(0.75rem, env(safe-area-inset-top))',
         paddingBottom: 'max(0.75rem, env(safe-area-inset-bottom))',
       }}
     >

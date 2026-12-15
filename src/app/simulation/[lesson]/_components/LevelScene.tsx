@@ -7,11 +7,13 @@ import type { HudStore } from '../_lib/hudStore';
 import type { LevelCourse } from '../_lib/levelCourse';
 import { crossIdOf, type RoadMap } from '../_lib/map/buildMap';
 import { cellCentre } from '../_lib/map/geometry';
+import { noStopKerbs } from '../_lib/map/stopZones';
 import type { Session } from '../_lib/session';
 import { CitySky } from './CitySky';
 import { DirectionBoards } from './DirectionBoards';
 import { GoalMarker } from './GoalMarker';
 import { JunctionLights } from './JunctionLights';
+import { KerbLines } from './KerbLines';
 import { LevelCity } from './LevelCity';
 import { MapGround } from './MapGround';
 import { MapMarkings } from './MapMarkings';
@@ -47,14 +49,22 @@ export function LevelScene({ map, sim, seed, sessionRef, input, hud, view }: Lev
       {sim.towing && <TowedCar sessionRef={sessionRef} />}
       <MapGround map={map} />
       <MapMarkings map={map} />
+      <KerbLines map={map} />
       <RoadPaint map={map} />
       <RailTracks map={map} />
       <RoadStructures map={map} />
       <MapSigns map={map} />
       <DirectionBoards map={map} />
       {sim.goal && <GoalMarker map={map} route={sim.player} goal={sim.goal} />}
-      {sim.goal?.bannedM?.map(([fromM, toM]) => (
-        <NoStopStretch key={fromM} map={map} route={sim.player} fromM={fromM} toM={toM} />
+      {noStopKerbs(sim).map(({ fromM, toM, dashed }) => (
+        <NoStopStretch
+          key={fromM}
+          map={map}
+          route={sim.player}
+          fromM={fromM}
+          toM={toM}
+          dashed={dashed}
+        />
       ))}
       <JunctionLights
         map={map}

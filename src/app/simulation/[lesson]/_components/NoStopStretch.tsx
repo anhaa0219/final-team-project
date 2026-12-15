@@ -2,22 +2,28 @@
 import { useMemo } from 'react';
 import type { RouteDef } from '@/lib/simLevels/types';
 import type { RoadMap } from '../_lib/map/buildMap';
+import { LANE_WIDTH } from '../_lib/map/geometry';
+import { dashSpans } from '../_lib/map/kerbLines';
 import { pointAlong, routePath } from '../_lib/map/route';
 
 const WIDTH_M = 2.6;
 const EDGE_M = 0.25;
+const KERB_LINE_M = 0.2; // yellow line along the kerb (MNS marking)
 
-/** A red stretch painted on the lane where the level forbids stopping. */
+/** A red stretch painted on the lane where the level forbids stopping, and the yellow kerb line of
+ *  the real road: solid where stopping is forbidden, dashed where only a long stop is. */
 export function NoStopStretch({
   map,
   route,
   fromM,
   toM,
+  dashed,
 }: {
   map: RoadMap;
   route: RouteDef;
   fromM: number;
   toM: number;
+  dashed: boolean;
 }) {
   const spot = useMemo(
     () => pointAlong(routePath(map, route), (fromM + toM) / 2),
@@ -38,6 +44,16 @@ export function NoStopStretch({
         >
           <planeGeometry args={[EDGE_M, length]} />
           <meshBasicMaterial color="#c0392b" />
+        </mesh>
+      ))}
+      {dashSpans(length, dashed).map(({ at, long }) => (
+        <mesh
+          key={at}
+          position={[LANE_WIDTH / 2 - KERB_LINE_M, 0.015, at]}
+          rotation={[-Math.PI / 2, 0, 0]}
+        >
+          <planeGeometry args={[KERB_LINE_M, long]} />
+          <meshBasicMaterial color="#f2c200" />
         </mesh>
       ))}
     </group>

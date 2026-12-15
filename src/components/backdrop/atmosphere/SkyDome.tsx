@@ -19,6 +19,9 @@ const vertexShader = /* glsl */ `
   void main() {
     vDirection = position;
     gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+    // Keep the dome inside the depth range so a short camera view (low quality) never clips
+    // the sky; depth test and write are off, so this changes nothing else.
+    gl_Position.z = 0.0;
   }
 `;
 

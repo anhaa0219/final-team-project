@@ -11,7 +11,7 @@ type MobileSignalButtonsProps = {
 
 const ICON = 'size-5';
 
-/** Left arrow, hazard, right arrow (top centre). They blink like the dash lamps while on. */
+/** Left arrow, hazard, right arrow (above the steering). They blink like the dash lamps while on. */
 export function MobileSignalButtons({ cabin, timeSeconds, onPress }: MobileSignalButtonsProps) {
   const blinkOn = Math.floor(timeSeconds * 3) % 2 === 0;
   const isLeft = cabin.signal === 'left' || cabin.hazard;

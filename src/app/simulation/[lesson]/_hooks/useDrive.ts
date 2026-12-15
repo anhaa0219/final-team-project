@@ -53,6 +53,13 @@ export function useDrive<C extends Course>(
     setIsBriefing(false);
   };
 
+  // "Гарах уу?" stops the clock and the car; closing it carries on from the same moment.
+  const setPaused = (isPaused: boolean) => {
+    const session = sessionRef.current;
+    if (isBriefing || session.verdict.status !== 'driving') return;
+    session.running = !isPaused;
+  };
+
   const retry = () => {
     sessionRef.current = createSession(makeCourse());
     hud.set(START_HUD);
@@ -70,5 +77,6 @@ export function useDrive<C extends Course>(
     toggleView,
     start,
     retry,
+    setPaused,
   };
 }
