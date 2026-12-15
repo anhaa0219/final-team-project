@@ -7,6 +7,8 @@ import { latestAccessUntil, paymentForUser, reconcilePayment } from '@/lib/payme
 import { formatDay } from '@/lib/pricing';
 import { OUTLINE_BUTTON, PRIMARY_BUTTON } from '@/lib/ui';
 import { DoneCard } from '../_components/DoneCard';
+import { QrPay } from '../_components/QrPay';
+import { loadQr } from '../_lib/loadQr';
 import { RefreshWhilePending } from '../_components/RefreshWhilePending';
 
 const PAYMENT_ID = /^pi_[A-Za-z0-9_]+$/;
@@ -69,8 +71,10 @@ export async function PayDoneFeature({ searchParams }: PayDoneProps) {
       </DoneCard>
     );
   }
+  const qr = await loadQr(intentId);
   return (
-    <DoneCard title="Түр хүлээнэ үү" tone="wait">
+    <DoneCard title={qr ? 'Төлбөр төлөх' : 'Түр хүлээнэ үү'} tone="wait">
+      {qr && <QrPay qr={qr} />}
       <RefreshWhilePending />
       <Link href="/menu" className={OUTLINE_BUTTON}>
         Цэс рүү

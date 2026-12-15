@@ -3,21 +3,30 @@ import { auth } from '@clerk/nextjs/server';
 import { redirect } from 'next/navigation';
 import { getAccess } from '@/lib/access';
 import { insertPending } from '@/lib/payments';
-import { createCheckoutUrl, createIntent } from '@/lib/wire';
+import { confirmIntent, createCheckoutUrl, createIntent } from '@/lib/wire';
 
-/** Wire's hosted checkout URL for a new 19 900₮ payment, or null if any step failed. */
+/**
+ * Where to send the user for a new 19 900₮ payment, or null if any step failed: our own page with
+ * the QPay QR and bank apps, or Wire's hosted page if the QPay invoice could not be opened.
+ */
 async function openCheckout(userId: string): Promise<string | null> {
   try {
     const intent = await createIntent(userId);
     if (!(await insertPending(intent.id, userId))) return null;
-    return await createCheckoutUrl(intent.id);
+    try {
+      await confirmIntent(intent.id);
+      return `/pay/done?payment=${encodeURIComponent(intent.id)}`;
+    } catch (error) {
+      console.error('confirmIntent failed, using hosted checkout', error);
+      return await createCheckoutUrl(intent.id);
+    }
   } catch (error) {
     console.error('startCheckout failed', error);
     return null;
   }
 }
 
-/** "Төлбөр төлөх": a pending row, then off to Wire's page. The user id comes from the session. */
+/** "Төлбөр төлөх": a pending row, then the QR page. The user id comes from the session. */
 export async function startCheckout(): Promise<void> {
   const { userId } = await auth();
   if (!userId) redirect('/');
