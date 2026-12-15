@@ -6,7 +6,12 @@ import type { LessonStatus } from './rules';
 import type { VehicleState } from './vehicle';
 import type { LightPhase } from './world';
 
-export type Verdict = { status: LessonStatus; reason: string; clause?: string };
+export type Verdict = {
+  status: LessonStatus;
+  reason: string;
+  clause?: string;
+  moveTo?: { x: number; z: number; heading: number }; // put the car here, standing (free drive)
+};
 
 export const DRIVING: Verdict = { status: 'driving', reason: '' };
 

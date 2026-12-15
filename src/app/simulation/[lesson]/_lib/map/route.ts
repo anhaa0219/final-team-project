@@ -138,12 +138,23 @@ export function routePath(map: RoadMap, route: RouteDef): RoutePath {
   return { points, cumulative, length: along(), crossings };
 }
 
+/** First point index from 1 whose distance along the path reaches `distance` (else the last). */
+function indexAt({ cumulative }: RoutePath, distance: number): number {
+  let low = 1;
+  let high = Math.max(1, cumulative.length - 1);
+  while (low < high) {
+    const middle = (low + high) >> 1;
+    if (cumulative[middle] < distance) low = middle + 1;
+    else high = middle;
+  }
+  return low;
+}
+
 /** Position and heading `distance` metres along the path (clamped to its ends). */
 export function pointAlong(path: RoutePath, distance: number): Point & { heading: number } {
   const { points, cumulative } = path;
   const d = Math.max(0, Math.min(path.length, distance));
-  let i = 1;
-  while (i < points.length - 1 && cumulative[i] < d) i++;
+  const i = indexAt(path, d);
   const a = points[i - 1];
   const b = points[i] ?? a;
   const span = cumulative[i] - cumulative[i - 1] || 1;
@@ -164,8 +175,9 @@ export function projectOnPath(
   toM = Infinity,
 ): { distance: number; along: number } {
   let best = { distance: Infinity, along: 0 };
-  for (let i = 1; i < path.points.length; i++) {
-    if (path.cumulative[i] < fromM || path.cumulative[i - 1] > toM) continue;
+  for (let i = indexAt(path, fromM); i < path.points.length; i++) {
+    if (path.cumulative[i] < fromM) continue;
+    if (path.cumulative[i - 1] > toM) break;
     const a = path.points[i - 1];
     const b = path.points[i];
     const dx = b.x - a.x;
