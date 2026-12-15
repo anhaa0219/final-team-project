@@ -5,6 +5,7 @@ describe('saved phone settings', () => {
   it('defaults to the easiest controls', () => {
     expect(DEFAULT_SETTINGS).toEqual({
       steering: 'buttons',
+      autoGas: true,
       hand: 'right',
       haptics: true,
       quality: 'auto',

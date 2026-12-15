@@ -1,6 +1,7 @@
 'use client';
-import { useSyncExternalStore } from 'react';
+import { useState, useSyncExternalStore } from 'react';
 import { updateMobileSettings, useMobileSettings } from '../_hooks/useMobileSettings';
+import { requestTiltPermission } from '../_hooks/useTiltSteering';
 import type { QualityChoice, SteeringMode } from '../_lib/mobileSettings';
 import { MobileOptionRow } from './MobileOptionRow';
 
@@ -21,6 +22,17 @@ export function MobileSettingsForm() {
     () => typeof navigator.vibrate === 'function',
     () => false,
   );
+  const canTilt = useSyncExternalStore(
+    noSubscribe,
+    () => 'DeviceOrientationEvent' in window,
+    () => false,
+  );
+  const [isTiltRefused, setIsTiltRefused] = useState(false);
+  const chooseSteering = async (steering: SteeringMode) => {
+    const isAllowed = steering !== 'tilt' || (await requestTiltPermission());
+    setIsTiltRefused(!isAllowed);
+    if (isAllowed) updateMobileSettings({ steering });
+  };
   // iPhone Safari has no Fullscreen API: the button only shows where it works.
   const canFullscreen = useSyncExternalStore(
     noSubscribe,
@@ -35,8 +47,23 @@ export function MobileSettingsForm() {
         options={[
           { value: 'buttons', label: '◀ ▶ Товч' },
           { value: 'wheel', label: 'Хүрд' },
+          ...(canTilt ? [{ value: 'tilt' as const, label: 'Хазайлт' }] : []),
         ]}
-        onChange={(steering) => updateMobileSettings({ steering })}
+        onChange={(steering) => void chooseSteering(steering)}
+      />
+      {isTiltRefused && (
+        <p role="alert" className="-mt-1 text-xs text-rose-300">
+          Утас хөдөлгөөн мэдрэгчийг зөвшөөрсөнгүй. Товч эсвэл хүрдээр жолоодно уу.
+        </p>
+      )}
+      <MobileOptionRow
+        label="Авто хурд"
+        value={settings.autoGas ? 'on' : 'off'}
+        options={[
+          { value: 'on', label: 'Асаах' },
+          { value: 'off', label: 'Унтраах' },
+        ]}
+        onChange={(value) => updateMobileSettings({ autoGas: value === 'on' })}
       />
       <MobileOptionRow
         label="Жолооны тал"

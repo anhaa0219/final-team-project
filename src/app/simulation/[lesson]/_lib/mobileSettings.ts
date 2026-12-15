@@ -6,7 +6,8 @@ export type QualityChoice = 'auto' | 0 | 1 | 2;
 
 // Every field falls back to its default, so old or broken saved data never breaks the game.
 const SettingsSchema = z.object({
-  steering: z.enum(['buttons', 'wheel']).catch('buttons'),
+  steering: z.enum(['buttons', 'wheel', 'tilt']).catch('buttons'),
+  autoGas: z.boolean().catch(true),
   hand: z.enum(['right', 'left']).catch('right'),
   haptics: z.boolean().catch(true),
   quality: z.union([z.literal('auto'), z.literal(0), z.literal(1), z.literal(2)]).catch('auto'),

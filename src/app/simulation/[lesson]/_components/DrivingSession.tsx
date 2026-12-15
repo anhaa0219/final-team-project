@@ -67,6 +67,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
             input={drive.input}
             hud={drive.hud}
             view={drive.view}
+            speedLimit={scenario.speedLimit}
             onToggleView={drive.toggleView}
           />
         </>

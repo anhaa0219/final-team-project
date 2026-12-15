@@ -140,7 +140,8 @@ The quality button moves into the sheet, so the top row is ⛓ · ◐ · 📷 ·
   `cruiseThrottle(speed, target)` in `_lib/assist.ts`, applied inside `useDrivingInput.read()`.
 - **Tilt steering:** `deviceorientation`; portrait uses `gamma`, landscape uses `±beta` by
   `screen.orientation.angle`; 3° dead zone, full lock at 25°. Asks permission on iPhone from the
-  settings tap; falls back to buttons if refused.
+  settings tap; if refused, the old mode stays and a line says why. The tilt box is a "recentre"
+  button, and rotating the phone recentres too.
 
 Out of scope: haptics on iPhone (Safari has no Vibration API), gamepad layout editor, mirrors off on
 low quality (follow-up).

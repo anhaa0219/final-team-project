@@ -1,8 +1,9 @@
 'use client';
-import { useState, useSyncExternalStore, type CSSProperties } from 'react';
+import { useEffect, useState, useSyncExternalStore, type CSSProperties } from 'react';
 import type { InputReader } from '../_hooks/useDrivingInput';
 import { useMobileSettings } from '../_hooks/useMobileSettings';
 import { useWakeLock } from '../_hooks/useWakeLock';
+import { cruiseTarget } from '../_lib/assist';
 import type { CameraView } from '../_lib/carLayout';
 import { START_HUD, type HudStore } from '../_lib/hudStore';
 import { MobileCabinPanel } from './MobileCabinPanel';
@@ -10,6 +11,7 @@ import { MobileGearSelector } from './MobileGearSelector';
 import { MobileSettingsSheet } from './MobileSettingsSheet';
 import { MobileSignalButtons } from './MobileSignalButtons';
 import { MobileSteerButtons } from './MobileSteerButtons';
+import { MobileTiltControl } from './MobileTiltControl';
 import { PedalControls } from './PedalControls';
 import { SteeringWheelControl } from './SteeringWheelControl';
 
@@ -20,6 +22,7 @@ type MobileDriveControlsProps = {
   input: InputReader;
   hud: HudStore;
   view: CameraView;
+  speedLimit?: number; // the first-chapter lessons have one fixed limit
   onToggleView: () => void;
 };
 
@@ -27,11 +30,24 @@ type MobileDriveControlsProps = {
  * Every touch control of a phone drive. Thumbs: signals + wheel bottom left, pedals bottom right.
  * Rare switches top right: two columns in portrait (room for the HUD), two rows in landscape.
  */
-export function MobileDriveControls({ input, hud, view, onToggleView }: MobileDriveControlsProps) {
+export function MobileDriveControls({
+  input,
+  hud,
+  view,
+  speedLimit,
+  onToggleView,
+}: MobileDriveControlsProps) {
   const snapshot = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
   const settings = useMobileSettings();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   useWakeLock();
+
+  // Авто хурд only in D with the belt on; otherwise the pedals alone drive the car.
+  const limit = speedLimit ?? snapshot.limitKmh ?? 60;
+  const isCruising = settings.autoGas && snapshot.selector === 'D' && snapshot.cabin.belt;
+  const cruise = isCruising ? cruiseTarget(limit) : null;
+  useEffect(() => input.setCruise(cruise), [input, cruise]);
+  useEffect(() => () => input.setCruise(null), [input]);
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none text-white" style={SIZES}>
       <div
@@ -66,11 +82,9 @@ export function MobileDriveControls({ input, hud, view, onToggleView }: MobileDr
             timeSeconds={snapshot.timeSeconds}
             onPress={input.pressCabinKey}
           />
-          {settings.steering === 'wheel' ? (
-            <SteeringWheelControl input={input} />
-          ) : (
-            <MobileSteerButtons input={input} />
-          )}
+          {settings.steering === 'wheel' && <SteeringWheelControl input={input} />}
+          {settings.steering === 'tilt' && <MobileTiltControl input={input} />}
+          {settings.steering === 'buttons' && <MobileSteerButtons input={input} />}
         </div>
         <PedalControls input={input} />
       </div>
