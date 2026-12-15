@@ -8,6 +8,8 @@ import {
   type AdminUser,
   buildRows,
   type PaymentRow,
+  type PaymentView,
+  paymentViews,
   summarize,
   type UserRow,
 } from './summary';
@@ -15,7 +17,13 @@ import {
 /** Newest first; Clerk returns at most 500 per page, 100 keeps the page quick. */
 const USER_LIMIT = 100;
 
-export type AdminData = { rows: UserRow[]; stats: AdminStats; notices: string[] };
+export type AdminData = {
+  rows: UserRow[];
+  payments: PaymentView[];
+  stats: AdminStats;
+  notices: string[];
+  now: Date;
+};
 
 async function loadUsers(notices: string[]): Promise<AdminUser[]> {
   try {
@@ -28,6 +36,7 @@ async function loadUsers(notices: string[]): Promise<AdminUser[]> {
       email: user.primaryEmailAddress?.emailAddress ?? null,
       createdAt: user.createdAt,
       lastActiveAt: user.lastActiveAt,
+      isAdmin: user.publicMetadata.role === 'admin',
     }));
   } catch (error) {
     console.error('admin: Clerk user list failed', error);
@@ -56,11 +65,17 @@ async function loadPayments(notices: string[]): Promise<PaymentRow[]> {
   try {
     return await db
       .select({
+        id: payments.id,
         userId: payments.userId,
         amountMnt: payments.amountMnt,
         status: payments.status,
+        createdAt: payments.createdAt,
         paidAt: payments.paidAt,
+        accessFrom: payments.accessFrom,
         accessUntil: payments.accessUntil,
+        refundedAt: payments.refundedAt,
+        refundedMnt: payments.refundedMnt,
+        chargeId: payments.chargeId,
       })
       .from(payments);
   } catch (error) {
@@ -81,5 +96,11 @@ export async function loadAdminData(): Promise<AdminData> {
   ]);
   const now = new Date();
   const rows = buildRows(users, lessons, paymentRows, now);
-  return { rows, stats: summarize(rows, paymentRows, now), notices };
+  return {
+    rows,
+    payments: paymentViews(paymentRows, users),
+    stats: summarize(rows, paymentRows, now),
+    notices,
+    now,
+  };
 }

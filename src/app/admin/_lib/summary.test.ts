@@ -1,115 +1,139 @@
 import { describe, expect, it } from 'vitest';
-import {
-  type AdminUser,
-  buildRows,
-  filterRows,
-  parseTierFilter,
-  type PaymentRow,
-  summarize,
-  tierOf,
-} from './summary';
+import { filterUsers, parsePaymentFilter, parseUserFilter, parseView } from './filters';
+import { type AdminUser, buildRows, type PaymentRow, summarize, userStatus } from './summary';
 
 const NOW = new Date('2026-12-15T12:00:00Z');
 const DAY = 24 * 60 * 60 * 1000;
+const at = (days: number) => new Date(NOW.getTime() + days * DAY);
 
-const user = (id: string, daysAgo: number): AdminUser => ({
+const user = (id: string, daysAgo: number, isAdmin = false): AdminUser => ({
   id,
   name: id,
   email: `${id}@example.com`,
   createdAt: NOW.getTime() - daysAgo * DAY,
   lastActiveAt: null,
+  isAdmin,
 });
 
+let nextId = 0;
 const payment = (userId: string, overrides: Partial<PaymentRow> = {}): PaymentRow => ({
+  id: `pi_${(nextId += 1)}`,
   userId,
-  amountMnt: 15000,
+  amountMnt: 19900,
   status: 'paid',
-  paidAt: new Date(NOW.getTime() - DAY),
-  accessUntil: null,
+  createdAt: at(-1),
+  paidAt: at(-1),
+  accessFrom: at(-1),
+  accessUntil: at(29),
+  refundedAt: null,
+  refundedMnt: null,
+  chargeId: null,
   ...overrides,
 });
 
-describe('tierOf', () => {
-  it('is paid for a paid payment with no end date', () => {
-    expect(tierOf([payment('a')], NOW)).toBe('paid');
+const refunded = (userId: string, overrides: Partial<PaymentRow> = {}) =>
+  payment(userId, {
+    status: 'refunded',
+    accessFrom: null,
+    accessUntil: null,
+    refundedAt: NOW,
+    refundedMnt: 19900,
+    ...overrides,
   });
 
-  it('is paid while accessUntil is in the future', () => {
-    expect(tierOf([payment('a', { accessUntil: new Date(NOW.getTime() + DAY) })], NOW)).toBe(
-      'paid',
-    );
+describe('userStatus', () => {
+  it('is admin for an admin, whatever they paid', () => {
+    expect(userStatus(true, [], NOW)).toBe('admin');
   });
 
-  it('is free once accessUntil has passed', () => {
-    expect(tierOf([payment('a', { accessUntil: new Date(NOW.getTime() - DAY) })], NOW)).toBe(
-      'free',
-    );
+  it('is paid while a paid month is running', () => {
+    expect(userStatus(false, [payment('a')], NOW)).toBe('paid');
   });
 
-  it('is free with only pending, failed or canceled payments', () => {
-    const notPaid = (['pending', 'failed', 'canceled'] as const).map((status) =>
-      payment('a', { status, paidAt: null }),
+  it('is refunded when the only payment was refunded', () => {
+    expect(userStatus(false, [refunded('a')], NOW)).toBe('refunded');
+  });
+
+  it('is expired once the paid months have ended', () => {
+    expect(userStatus(false, [payment('a', { accessUntil: at(-2) })], NOW)).toBe('expired');
+  });
+
+  it('is free with no payment or only pending, failed or canceled ones', () => {
+    expect(userStatus(false, [], NOW)).toBe('free');
+    const open = (['pending', 'failed', 'canceled'] as const).map((status) =>
+      payment('a', { status, paidAt: null, accessUntil: null }),
     );
-    expect(tierOf(notPaid, NOW)).toBe('free');
-    expect(tierOf([], NOW)).toBe('free');
+    expect(userStatus(false, open, NOW)).toBe('free');
+  });
+
+  it('is refunded when the latest payment was refunded after an expired one', () => {
+    const old = payment('a', { paidAt: at(-60), accessUntil: at(-30) });
+    expect(userStatus(false, [old, refunded('a', { paidAt: at(-5) })], NOW)).toBe('refunded');
   });
 });
 
 describe('buildRows', () => {
-  it('joins lessons and payments by user id, defaulting lessons to 0', () => {
-    const rows = buildRows([user('a', 1), user('b', 2)], new Map([['a', 54]]), [payment('b')], NOW);
-    expect(rows.map((r) => [r.id, r.lessonsPassed, r.tier])).toEqual([
-      ['a', 54, 'free'],
-      ['b', 0, 'paid'],
-    ]);
-  });
-
-  it('shows the newest paid payment as lastPayment, ignoring pending ones', () => {
-    const older = payment('a', { amountMnt: 10000, paidAt: new Date(NOW.getTime() - 5 * DAY) });
-    const newer = payment('a', { amountMnt: 20000, paidAt: new Date(NOW.getTime() - DAY) });
-    const pending = payment('a', { amountMnt: 99000, status: 'pending', paidAt: null });
-    const [row] = buildRows([user('a', 9)], new Map(), [older, pending, newer], NOW);
-    expect(row.lastPayment).toEqual({ amountMnt: 20000, paidAt: newer.paidAt });
-  });
-
-  it('has no lastPayment for a user who never paid', () => {
-    const [row] = buildRows([user('a', 1)], new Map(), [], NOW);
-    expect(row.lastPayment).toBeNull();
-  });
-});
-
-describe('summarize', () => {
-  it('counts signups, tiers, revenue from paid payments only, and new users this week', () => {
-    const users = [user('a', 1), user('b', 6), user('c', 8), user('d', 30)];
-    const payments = [
-      payment('a'),
-      payment('c', { accessUntil: new Date(NOW.getTime() - DAY), amountMnt: 5000 }),
-      payment('d', { status: 'pending', paidAt: null, amountMnt: 70000 }),
-    ];
-    const rows = buildRows(users, new Map(), payments, NOW);
-    expect(summarize(rows, payments, NOW)).toEqual({
-      signedUp: 4,
-      paid: 1,
-      free: 3,
-      revenueMnt: 20000,
-      newThisWeek: 2,
+  it('fills bought date, end date, days left, times and money kept', () => {
+    const rows = buildRows(
+      [user('a', 3)],
+      new Map([['a', 7]]),
+      [payment('a'), refunded('a', { paidAt: at(-2) })],
+      NOW,
+    );
+    expect(rows[0]).toMatchObject({
+      lessonsPassed: 7,
+      status: 'paid',
+      boughtAt: at(-1),
+      accessUntil: at(29),
+      daysLeft: 29,
+      timesPaid: 2,
+      totalPaidMnt: 19900,
+      refundedMnt: 19900,
     });
   });
 });
 
-describe('tier filter', () => {
-  it('accepts paid and free, and treats anything else as all', () => {
-    expect(parseTierFilter('paid')).toBe('paid');
-    expect(parseTierFilter('free')).toBe('free');
-    expect(parseTierFilter('<script>')).toBe('all');
-    expect(parseTierFilter(undefined)).toBe('all');
-    expect(parseTierFilter(['paid', 'free'])).toBe('all');
+describe('summarize', () => {
+  it('counts each status once, ending soon at 3 days, and revenue minus refunds', () => {
+    const users = [
+      user('admin', 1, true),
+      user('paid', 2),
+      user('soon', 30),
+      user('gone', 30),
+      user('back', 30),
+      user('free', 30),
+    ];
+    const payments = [
+      payment('paid'),
+      payment('soon', { accessUntil: at(3) }),
+      payment('gone', { accessUntil: at(-1) }),
+      refunded('back', { refundedMnt: 5000 }),
+    ];
+    const rows = buildRows(users, new Map(), payments, NOW);
+    expect(summarize(rows, payments, NOW)).toEqual({
+      signedUp: 6,
+      paid: 2,
+      free: 1,
+      expired: 1,
+      refunded: 1,
+      endingSoon: 1,
+      netRevenueMnt: 4 * 19900 - 5000,
+      refundedTotalMnt: 5000,
+      newThisWeek: 2,
+    });
+    expect(filterUsers(rows, 'ending', NOW).map((row) => row.id)).toEqual(['soon']);
+    expect(filterUsers(rows, 'admin', NOW).map((row) => row.id)).toEqual(['admin']);
   });
+});
 
-  it('keeps only rows of the chosen tier', () => {
-    const rows = buildRows([user('a', 1), user('b', 1)], new Map(), [payment('b')], NOW);
-    expect(filterRows(rows, 'paid').map((r) => r.id)).toEqual(['b']);
-    expect(filterRows(rows, 'free').map((r) => r.id)).toEqual(['a']);
-    expect(filterRows(rows, 'all')).toHaveLength(2);
+describe('filters', () => {
+  it('reads known values and treats anything else as all', () => {
+    expect(parseUserFilter('refunded')).toBe('refunded');
+    expect(parseUserFilter('<script>')).toBe('all');
+    expect(parseUserFilter(['paid', 'free'])).toBe('all');
+    expect(parsePaymentFilter('pending')).toBe('pending');
+    expect(parsePaymentFilter(undefined)).toBe('all');
+    expect(parseView('payments')).toBe('payments');
+    expect(parseView('x')).toBe('users');
   });
 });

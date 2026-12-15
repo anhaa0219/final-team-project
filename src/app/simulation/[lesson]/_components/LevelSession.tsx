@@ -29,6 +29,7 @@ type LevelSessionProps = {
 const SAVE_FAILED: LevelPassResult = {
   saved: false,
   nextLevelId: null,
+  nextLocked: false,
   message: 'Үр дүнг хадгалж чадсангүй. Дахин оролдоно уу.',
 };
 

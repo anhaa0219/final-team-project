@@ -87,21 +87,42 @@ export function parseQuestionId(raw: string | string[] | undefined): string | nu
   return parsed.success ? parsed.data : null;
 }
 
-/** First level of every chapter is open; any other opens once the level before it is passed. */
-export function isLevelUnlocked(level: Level, passed: ReadonlySet<number>): boolean {
+/**
+ * Level 1 of every chapter is free and always open. Every other level needs full access (admin or
+ * a paid month) and opens once the level before it is passed.
+ */
+export function isLevelUnlocked(
+  level: Level,
+  passed: ReadonlySet<number>,
+  fullAccess: boolean,
+): boolean {
   if (level.position === 1) return true;
+  if (!fullAccess) return false;
   const previous = chapterLevels(level.chapter)[level.position - 2];
   return previous !== undefined && passed.has(previous.number);
 }
 
-/** Unlocked on the map, or opened from a test question this level teaches. */
+/** Unlocked on the map, or (with full access only) opened from a test question this level teaches. */
 export function canOpenLevel(
   level: Level,
   passed: ReadonlySet<number>,
   questionId: string | null,
+  fullAccess: boolean,
 ): boolean {
-  if (isLevelUnlocked(level, passed)) return true;
+  if (isLevelUnlocked(level, passed, fullAccess)) return true;
+  if (!fullAccess) return false;
   return questionId !== null && (level.sim?.questions ?? []).includes(questionId);
+}
+
+/** Why a level will not open: it needs a payment, or the level before it first; null = it opens. */
+export function lockReason(
+  level: Level,
+  passed: ReadonlySet<number>,
+  questionId: string | null,
+  fullAccess: boolean,
+): 'payment' | 'progress' | null {
+  if (canOpenLevel(level, passed, questionId, fullAccess)) return null;
+  return fullAccess ? 'progress' : 'payment';
 }
 
 export function nextLevel(level: Level): Level | null {

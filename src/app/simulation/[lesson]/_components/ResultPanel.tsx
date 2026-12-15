@@ -1,5 +1,6 @@
 'use client';
 import Link from 'next/link';
+import { formatMnt, PRICE_MNT } from '@/lib/pricing';
 import { OUTLINE_BUTTON, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { LevelPassResult } from '../_lib/levelActions';
 import { CLEAR_OF_BACK } from '../_lib/safeArea';
@@ -51,6 +52,11 @@ export function ResultPanel({
               className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}
             >
               Дараагийн шат →
+            </Link>
+          )}
+          {isPassed && saveResult?.nextLocked && (
+            <Link href="/pay" className={`${PRIMARY_BUTTON} w-full text-center sm:w-auto`}>
+              Дараагийн түвшин {formatMnt(PRICE_MNT)}-өөр нээгдэнэ →
             </Link>
           )}
           <Link
