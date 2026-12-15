@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { formatDate, formatMnt } from './format';
+import { formatDate } from './format';
 
 describe('formatDate', () => {
   it('shows YYYY-MM-DD in Ulaanbaatar time for a timestamp or a Date', () => {
@@ -9,13 +9,5 @@ describe('formatDate', () => {
 
   it('shows a dash when there is no date', () => {
     expect(formatDate(null)).toBe('—');
-  });
-});
-
-describe('formatMnt', () => {
-  it('groups thousands and adds the tögrög sign', () => {
-    expect(formatMnt(15000)).toBe('15,000₮');
-    expect(formatMnt(0)).toBe('0₮');
-    expect(formatMnt(1250000)).toBe('1,250,000₮');
   });
 });

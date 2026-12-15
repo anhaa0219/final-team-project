@@ -1,23 +1,28 @@
 // What the level map shows: every chapter with its levels and whether each is passed, open or locked.
 import { z } from 'zod';
-import { CHAPTERS, chapterLevels, isLevelUnlocked } from '@/lib/levels';
+import { CHAPTERS, chapterLevels, isLevelUnlocked, type Level } from '@/lib/levels';
 
-export type TileState = 'passed' | 'open' | 'locked';
+export type TileState = 'passed' | 'open' | 'locked-progress' | 'locked-pay';
 export type ChapterTile = { id: string; position: number; state: TileState };
 export type MapChapter = { index: number; title: string; done: number; tiles: ChapterTile[] };
 
-export function buildChapters(passed: ReadonlySet<number>): MapChapter[] {
+function tileState(level: Level, passed: ReadonlySet<number>, fullAccess: boolean): TileState {
+  // Without full access every level after the first is a paid lock, even one passed before.
+  if (!fullAccess && level.position > 1) return 'locked-pay';
+  if (passed.has(level.number)) return 'passed';
+  return isLevelUnlocked(level, passed, fullAccess) ? 'open' : 'locked-progress';
+}
+
+export function buildChapters(passed: ReadonlySet<number>, fullAccess: boolean): MapChapter[] {
   return CHAPTERS.map(({ index, title }) => {
-    const tiles = chapterLevels(index).map((level) => ({
+    const levels = chapterLevels(index);
+    const tiles = levels.map((level) => ({
       id: level.id,
       position: level.position,
-      state: (passed.has(level.number)
-        ? 'passed'
-        : isLevelUnlocked(level, passed)
-          ? 'open'
-          : 'locked') satisfies TileState as TileState,
+      state: tileState(level, passed, fullAccess),
     }));
-    return { index, title, done: tiles.filter((t) => t.state === 'passed').length, tiles };
+    const done = levels.filter((level) => passed.has(level.number)).length;
+    return { index, title, done, tiles };
   });
 }
 

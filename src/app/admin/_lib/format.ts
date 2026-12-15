@@ -10,8 +10,3 @@ export function formatDate(value: number | Date | null): string {
   if (value === null) return '—';
   return DATE.format(value);
 }
-
-/** "15,000₮" — whole tögrög, thousands grouped. */
-export function formatMnt(amount: number): string {
-  return `${amount.toLocaleString('en-US')}₮`;
-}

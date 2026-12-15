@@ -30,6 +30,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
           setSaveResult({
             saved: false,
             nextLevelId: null,
+            nextLocked: false,
             message: 'Үр дүнг хадгалж чадсангүй. Дахин оролдоно уу.',
           });
         });

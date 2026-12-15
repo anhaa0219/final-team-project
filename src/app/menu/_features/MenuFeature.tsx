@@ -1,10 +1,11 @@
-import { UserButton } from '@clerk/nextjs';
 import { Suspense } from 'react';
 import { DrivingBackdrop } from '@/components/backdrop/DrivingBackdrop';
 import { CtaLink } from '@/components/game/CtaLink';
 import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { HintChips } from '@/components/game/HintChips';
+import { NavActions } from '@/components/game/NavActions';
+import { formatMnt, PRICE_MNT } from '@/lib/pricing';
 import { GRADIENT_TEXT } from '@/lib/ui';
 import { ProgressCount } from '../_components/ProgressCount';
 
@@ -19,7 +20,7 @@ export function MenuFeature() {
       <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/50 via-ink/20 to-ink/85 md:bg-gradient-to-r md:from-ink/85 md:via-ink/15 md:to-transparent" />
       <div className="pointer-events-none relative flex h-full flex-col overflow-y-auto overscroll-contain [@media(max-height:480px)]:pointer-events-auto">
         <div className="pointer-events-auto">
-          <GameNav active="menu" right={<UserButton />} />
+          <GameNav active="menu" right={<NavActions />} />
         </div>
         <div className="flex flex-1 flex-col justify-center gap-5 px-4 sm:gap-7 sm:px-8 md:px-16 short:gap-3!">
           <p className="text-xs uppercase tracking-[0.35em] text-brand sm:text-sm">
@@ -30,8 +31,7 @@ export function MenuFeature() {
             <span className={`block ${GRADIENT_TEXT}`}>Симуляци</span>
           </h1>
           <p className="max-w-lg text-sm text-white/75 sm:text-base short:hidden">
-            20 бүлэг, 800 хичээл. Бүлэг бүрийн эхний хичээл нээлттэй — зөв жолоодвол дараагийнх нь
-            нээгдэнэ.
+            Бүлэг бүрийн эхний түвшин үнэгүй · бүгдийг сард {formatMnt(PRICE_MNT)}.
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <CtaLink href="/simulation" label="Симуляци эхлэх" />
