@@ -37,8 +37,9 @@ const BOTTOM = 'max(0.75rem, env(safe-area-inset-bottom))';
 
 /**
  * Every touch control of a phone drive, floating over a full-screen road (game layout):
- * speed, signals, lights and belt top left; settings and camera top right; wheel bottom left;
- * speedometer bottom centre; gear lever and pedals bottom right. Left-handed mirrors the bottom.
+ * speed top left; small signals top centre; settings, camera, lights and belt top right;
+ * wheel bottom left; speedometer bottom centre; gear lever and pedals bottom right.
+ * Left-handed mirrors the bottom.
  */
 export function MobileDriveControls({
   input,
@@ -61,46 +62,46 @@ export function MobileDriveControls({
   const { cabin } = snapshot;
   return (
     <div className="pointer-events-none absolute inset-0 z-20 select-none text-white" style={SIZES}>
-      <div className="absolute flex flex-col items-start gap-1.5" style={{ top: TOP, left: LEFT }}>
+      <div className="absolute flex flex-col items-start gap-1" style={{ top: TOP, left: LEFT }}>
         <MobileDrivingHud speedKmh={snapshot.speedKmh} limitKmh={limit} />
+        {!cabin.belt && (
+          <p
+            role="alert"
+            className="text-sm font-bold text-rose-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)]"
+          >
+            Бүсээ зүүнэ үү
+          </p>
+        )}
+      </div>
+      {/* Signals: top centre over the rear-view mirror; in portrait below the right buttons. */}
+      <div className="absolute left-1/2 -translate-x-1/2 portrait:mt-[6.5rem]" style={{ top: TOP }}>
         <MobileSignalButtons
           cabin={cabin}
           timeSeconds={snapshot.timeSeconds}
           onPress={input.pressCabinKey}
         />
-        <div className="flex gap-1.5">
-          <MobileTouchButton
-            label="Гэрэл"
-            isActive={cabin.lights !== 'off'}
-            onPress={() => input.pressCabinKey('lights')}
-          >
-            <MobileIcon name="headlight" />
-          </MobileTouchButton>
-          <MobileTouchButton
-            label={cabin.belt ? 'Хамгаалах бүс зүүсэн' : 'Хамгаалах бүс зүүх'}
-            isActive={cabin.belt}
-            isAlert={!cabin.belt}
-            onPress={() => input.pressCabinKey('belt')}
-          >
-            <MobileIcon name="belt" />
-          </MobileTouchButton>
-        </div>
       </div>
-      {!cabin.belt && (
-        <p
-          role="alert"
-          className="absolute left-1/2 w-max -translate-x-1/2 text-sm font-bold text-rose-300 drop-shadow-[0_1px_2px_rgba(0,0,0,0.9)] portrait:hidden"
-          style={{ top: TOP }}
-        >
-          Бүсээ зүүнэ үү
-        </p>
-      )}
-      <div className="absolute flex gap-1.5" style={{ top: TOP, right: RIGHT }}>
+      <div className="absolute grid grid-cols-2 gap-1.5" style={{ top: TOP, right: RIGHT }}>
         <MobileTouchButton label="Удирдлагын тохиргоо" onPress={() => setIsSettingsOpen(true)}>
           <MobileIcon name="settings" />
         </MobileTouchButton>
         <MobileTouchButton label="Камер солих" isActive={view === 'chase'} onPress={onToggleView}>
           <MobileIcon name="camera" />
+        </MobileTouchButton>
+        <MobileTouchButton
+          label="Гэрэл"
+          isActive={cabin.lights !== 'off'}
+          onPress={() => input.pressCabinKey('lights')}
+        >
+          <MobileIcon name="headlight" />
+        </MobileTouchButton>
+        <MobileTouchButton
+          label={cabin.belt ? 'Хамгаалах бүс зүүсэн' : 'Хамгаалах бүс зүүх'}
+          isActive={cabin.belt}
+          isAlert={!cabin.belt}
+          onPress={() => input.pressCabinKey('belt')}
+        >
+          <MobileIcon name="belt" />
         </MobileTouchButton>
       </div>
       <div
