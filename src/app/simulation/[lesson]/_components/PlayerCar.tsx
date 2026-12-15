@@ -37,7 +37,7 @@ export function PlayerCar({ sessionRef, input, hud, view, night = false }: Playe
 
   useFrame((_, delta) => {
     const session = sessionRef.current;
-    const controls = input.read(delta);
+    const controls = input.read(delta, speedKmh(session.car));
     if (input.consumeReverseToggle()) shiftDirection(session, session.car.gear > 0);
     const wantedGear = input.consumeSelector();
     if (wantedGear && selectGear(session, wantedGear)) motion.current.sinceHud = HUD_INTERVAL;

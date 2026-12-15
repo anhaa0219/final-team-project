@@ -1,5 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
+import { cruiseThrottle } from '../_lib/assist';
 import type { CabinKey } from '../_lib/cabin';
 import type { Selector } from '../_lib/gearbox';
 import type { DriveInput } from '../_lib/vehicle';
@@ -18,7 +19,7 @@ const CABIN_KEYS: Record<string, CabinKey> = {
 type TouchState = { steer: number; throttle: number; brake: number };
 
 export type InputReader = {
-  read: (dt: number) => DriveInput;
+  read: (dt: number, speedKmh?: number) => DriveInput;
   consumeReverseToggle: () => boolean;
   consumeCabinKeys: () => CabinKey[];
   pressCabinKey: (key: CabinKey) => void; // touch buttons, same queue as Q / E / H / L / B
@@ -28,6 +29,7 @@ export type InputReader = {
   setTouchThrottle: (active: boolean) => void;
   setTouchBrake: (active: boolean) => void;
   clearTouchInput: () => void;
+  setCruise: (targetKmh: number | null) => void; // "Авто хурд"; null = off
 };
 
 function approach(current: number, target: number, maxDelta: number): number {
@@ -54,6 +56,7 @@ export function useDrivingInput(): InputReader {
   const reverseToggle = useRef(false);
   const cabinKeys = useRef<CabinKey[]>([]);
   const selector = useRef<Selector | null>(null);
+  const cruise = useRef<number | null>(null);
   const touch = useRef<TouchState>({ steer: 0, throttle: 0, brake: 0 });
 
   useEffect(() => {
@@ -86,14 +89,18 @@ export function useDrivingInput(): InputReader {
   }, []);
 
   const [reader] = useState<InputReader>(() => ({
-    read: (dt) => {
+    read: (dt, speedKmh = 0) => {
       const pad = readGamepad();
       if (pad) return pad;
       const held = (...codes: string[]) => codes.some((code) => keys.current.has(code));
       const keySteer = (held('KeyD', 'ArrowRight') ? 1 : 0) - (held('KeyA', 'ArrowLeft') ? 1 : 0);
       const steerTarget = touch.current.steer !== 0 ? touch.current.steer : keySteer;
-      const throttleTarget = Math.max(held('KeyW', 'ArrowUp') ? 1 : 0, touch.current.throttle);
+      const pedal = Math.max(held('KeyW', 'ArrowUp') ? 1 : 0, touch.current.throttle);
       const brakeTarget = Math.max(held('KeyS', 'ArrowDown') ? 1 : 0, touch.current.brake);
+      // Авто хурд: with no pedal pressed the car eases up to the cruise speed; braking wins.
+      const cruiseGas =
+        cruise.current === null || brakeTarget > 0 ? 0 : cruiseThrottle(speedKmh, cruise.current);
+      const throttleTarget = Math.max(pedal, cruiseGas);
       const state = smooth.current;
       const steerRate = steerTarget === 0 && touch.current.steer === 0 ? RETURN_SPEED : STEER_SPEED;
       state.steer = approach(state.steer, clamp(steerTarget, -1, 1), steerRate * dt);
@@ -130,6 +137,9 @@ export function useDrivingInput(): InputReader {
     },
     setTouchBrake: (active) => {
       touch.current.brake = active ? 1 : 0;
+    },
+    setCruise: (targetKmh) => {
+      cruise.current = targetKmh;
     },
     clearTouchInput: () => {
       touch.current = { steer: 0, throttle: 0, brake: 0 };
