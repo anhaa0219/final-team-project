@@ -126,8 +126,8 @@ export function MobileDriveControls({
             <MobileIcon name="auto" />
           </MobileTouchButton>
         </div>
-        {/* Short landscape phones: lever beside the pedals; taller screens stack it above. */}
-        <div className="flex items-end gap-2 [@media(min-height:380px)]:flex-col [@media(min-height:380px)]:items-end">
+        {/* Landscape phones: lever beside the pedals; tall screens (portrait) stack it above. */}
+        <div className="flex items-end gap-2 [@media(min-height:520px)]:flex-col [@media(min-height:520px)]:items-end">
           <MobileGearLever selector={snapshot.selector} onSelect={input.requestSelector} />
           <PedalControls input={input} />
         </div>
