@@ -8,7 +8,9 @@ import { CHAPTERS, chapterLevels, levelById, lockReason, parseQuestionId } from 
 import { getPassedLessons } from '@/lib/progress';
 import { coveredQuestions } from '@/lib/questionLinks';
 import { DrivingSession } from '../_components/DrivingSession';
+import { FreeDriveSession } from '../_components/free/FreeDriveSession';
 import { LevelSession } from '../_components/LevelSession';
+import { FREE_CITY } from '../_lib/free/city';
 
 type LessonFeatureProps = {
   params: Promise<{ lesson: string }>;
@@ -20,10 +22,19 @@ type LessonFeatureProps = {
  * from its test question), then drives. Paid levels send free users to /pay.
  */
 export async function LessonFeature({ params, searchParams }: LessonFeatureProps) {
-  const level = levelById((await params).lesson);
-  if (!level) notFound();
+  const { lesson } = await params;
+  const isFree = lesson === FREE_CITY.id; // /simulation/free: the city without a lesson
+  const level = levelById(lesson);
+  if (!level && !isFree) notFound();
   const { userId } = await auth();
   if (!userId) redirect('/');
+  if (!level) {
+    return (
+      <GameFrame>
+        <FreeDriveSession />
+      </GameFrame>
+    );
+  }
   const [access, passed, query] = await Promise.all([
     getAccess(),
     getPassedLessons(userId),

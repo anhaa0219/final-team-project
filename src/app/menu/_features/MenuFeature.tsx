@@ -5,8 +5,10 @@ import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { HintChips } from '@/components/game/HintChips';
 import { NavActions } from '@/components/game/NavActions';
+import { FREE_DRIVE_HREF } from '@/lib/freeDriveHref';
 import { formatMnt, PRICE_MNT } from '@/lib/pricing';
 import { GRADIENT_TEXT } from '@/lib/ui';
+import { FreeDriveInvite } from '../_components/FreeDriveInvite';
 import { ProgressCount } from '../_components/ProgressCount';
 
 /**
@@ -36,6 +38,7 @@ export function MenuFeature() {
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <CtaLink href="/simulation" label="Симуляци эхлэх" />
             <CtaLink href="/tests" label="800 тест эхлэх" variant="outline" />
+            <CtaLink href={FREE_DRIVE_HREF} label="Чөлөөт жолоодлого" variant="outline" />
           </div>
         </div>
         <footer className="flex flex-col gap-4 px-4 pb-4 sm:px-8 sm:pb-8 md:flex-row md:items-end md:justify-between md:px-16 short:gap-2! short:pb-2!">
@@ -53,6 +56,7 @@ export function MenuFeature() {
           </div>
         </footer>
       </div>
+      <FreeDriveInvite />
     </GameFrame>
   );
 }
