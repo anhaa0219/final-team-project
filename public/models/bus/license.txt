@@ -1,0 +1,13 @@
+Model Information:
+* title:	MAN Lion's City 12G (EfficiencyHybrid)
+* source:	https://sketchfab.com/3d-models/man-lions-city-12g-efficiencyhybrid-f4910577387c491bb37832d4abb1b01e
+* author:	KarpWorkz (https://sketchfab.com/karpworkz)
+
+Model License:
+* license type:	CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+* requirements:	Author must be credited. Commercial use is allowed.
+
+If you use this 3D model in your project be sure to copy paste this credit wherever you share it:
+This work is based on "MAN Lion's City 12G (EfficiencyHybrid)" (https://sketchfab.com/3d-models/man-lions-city-12g-efficiencyhybrid-f4910577387c491bb37832d4abb1b01e) by KarpWorkz (https://sketchfab.com/karpworkz) licensed under CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/)
+
+Adapted for Joloo: aligned, grouped wheels, merged meshes and packed textures into GLB.
