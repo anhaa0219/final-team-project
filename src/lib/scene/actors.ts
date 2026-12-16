@@ -77,11 +77,15 @@ export function updateActor(actor: Actor, t: number, seconds: number) {
   }
   if (!actor.car) return;
   for (const wheel of actor.car.wheels) wheel.rotation.x -= moved / actor.car.wheelRadius;
-  const blinking = Math.floor(seconds / 0.38) % 2 === 0 && distance < motion.path.length - 0.01;
+  // Эргэх дохио замын төгсгөлд унтарна, ослын дохио зогссон машин дээр ч анивчсаар байна
+  const isBlinkOn = Math.floor(seconds / 0.38) % 2 === 0;
+  const isUnderWay = distance < motion.path.length - 0.01;
   const signal = motion.signal ?? actor.def.signal;
   const isHazard = signal === 'hazard';
-  actor.car.blinkLeft.emissiveIntensity = (signal === 'left' || isHazard) && blinking ? 3 : 0;
-  actor.car.blinkRight.emissiveIntensity = (signal === 'right' || isHazard) && blinking ? 3 : 0;
+  const isLeftOn = isHazard || (signal === 'left' && isUnderWay);
+  const isRightOn = isHazard || (signal === 'right' && isUnderWay);
+  actor.car.blinkLeft.emissiveIntensity = isLeftOn && isBlinkOn ? 3 : 0;
+  actor.car.blinkRight.emissiveIntensity = isRightOn && isBlinkOn ? 3 : 0;
   actor.siren?.(seconds);
 }
 
