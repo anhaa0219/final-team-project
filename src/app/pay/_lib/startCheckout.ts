@@ -6,7 +6,7 @@ import { insertPending } from '@/lib/payments';
 import { confirmIntent, createCheckoutUrl, createIntent } from '@/lib/wire';
 
 /**
- * Where to send the user for a new 19 900₮ payment, or null if any step failed: our own page with
+ * Where to send the user for a new payment, or null if any step failed: our own page with
  * the QPay QR and bank apps, or Wire's hosted page if the QPay invoice could not be opened.
  */
 async function openCheckout(userId: string): Promise<string | null> {

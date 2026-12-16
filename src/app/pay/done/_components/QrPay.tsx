@@ -1,14 +1,14 @@
 import Image from 'next/image';
 import type { PayQr } from '@/lib/wire';
-import { formatMnt, PRICE_MNT } from '@/lib/pricing';
+import { formatMnt } from '@/lib/pricing';
 
-type QrPayProps = { qr: PayQr };
+type QrPayProps = { qr: PayQr; amountMnt: number };
 
 /** The QPay QR to scan with any bank app, and on a phone a button for each bank app. */
-export function QrPay({ qr }: QrPayProps) {
+export function QrPay({ qr, amountMnt }: QrPayProps) {
   return (
     <div className="flex w-full flex-col items-center gap-5">
-      <p className="font-display text-2xl font-black text-brand">{formatMnt(PRICE_MNT)}</p>
+      <p className="font-display text-2xl font-black text-brand">{formatMnt(amountMnt)}</p>
       {qr.image && (
         <div className="flex flex-col items-center gap-2">
           <Image

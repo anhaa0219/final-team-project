@@ -3,6 +3,7 @@ import { clerkClient } from '@clerk/nextjs/server';
 import { count } from 'drizzle-orm';
 import { db } from '@/db';
 import { lessonProgress, payments } from '@/db/schema';
+import { readAllPages } from './readAllPages';
 import {
   type AdminStats,
   type AdminUser,
@@ -14,8 +15,8 @@ import {
   type UserRow,
 } from './summary';
 
-/** Newest first; Clerk returns at most 500 per page, 100 keeps the page quick. */
-const USER_LIMIT = 100;
+/** The most users Clerk returns at once. */
+const USERS_PER_PAGE = 500;
 
 export type AdminData = {
   rows: UserRow[];
@@ -25,12 +26,19 @@ export type AdminData = {
   now: Date;
 };
 
+/** Everyone who ever signed up, newest first. */
 async function loadUsers(notices: string[]): Promise<AdminUser[]> {
   try {
     const client = await clerkClient();
-    const { data } = await client.users.getUserList({ limit: USER_LIMIT, orderBy: '-created_at' });
-    if (data.length === USER_LIMIT) notices.push(`Зөвхөн хамгийн сүүлийн ${USER_LIMIT} хэрэглэгч.`);
-    return data.map((user) => ({
+    const users = await readAllPages(async (startingAfter) => {
+      const { data } = await client.users.getUserListWithoutCount({
+        limit: USERS_PER_PAGE,
+        orderBy: '-created_at',
+        startingAfter,
+      });
+      return data;
+    }, USERS_PER_PAGE);
+    return users.map((user) => ({
       id: user.id,
       name: user.fullName || user.username || '—',
       email: user.primaryEmailAddress?.emailAddress ?? null,

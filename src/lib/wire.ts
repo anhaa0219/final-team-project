@@ -136,7 +136,7 @@ async function wireFetch(path: string, init: { method: 'GET' | 'POST'; body?: ob
   return body;
 }
 
-/** A 19 900₮ PaymentIntent for this user (`metadata.user_id` ties it back to them). */
+/** A PaymentIntent of one month's price for this user (`metadata.user_id` ties it back to them). */
 export async function createIntent(userId: string): Promise<WireIntent> {
   const body = await wireFetch('/v1/payment_intents', {
     method: 'POST',

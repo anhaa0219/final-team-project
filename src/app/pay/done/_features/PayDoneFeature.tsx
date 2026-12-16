@@ -74,7 +74,7 @@ export async function PayDoneFeature({ searchParams }: PayDoneProps) {
   const qr = await loadQr(intentId);
   return (
     <DoneCard title={qr ? 'Төлбөр төлөх' : 'Түр хүлээнэ үү'} tone="wait">
-      {qr && <QrPay qr={qr} />}
+      {qr && <QrPay qr={qr} amountMnt={own.amountMnt} />}
       <RefreshWhilePending />
       <Link href="/menu" className={OUTLINE_BUTTON}>
         Цэс рүү
