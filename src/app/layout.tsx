@@ -1,6 +1,9 @@
 import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata, Viewport } from 'next';
 import { Geist, Nunito } from 'next/font/google';
+import { Suspense } from 'react';
+import { FeedbackButton } from '@/components/feedback/FeedbackButton';
+import { UpdateWatcher } from '@/components/update/UpdateWatcher';
 import './globals.css';
 
 const nunito = Nunito({
@@ -42,7 +45,13 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         lang="mn"
         className={`${geist.variable} ${nunito.variable} h-full bg-[#0b0b0d] antialiased`}
       >
-        <body className="min-h-full font-sans text-white">{children}</body>
+        <body className="min-h-full font-sans text-white">
+          {children}
+          <Suspense fallback={null}>
+            <FeedbackButton />
+            <UpdateWatcher />
+          </Suspense>
+        </body>
       </html>
     </ClerkProvider>
   );

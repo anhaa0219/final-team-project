@@ -1,7 +1,11 @@
 import type { NextConfig } from 'next';
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  // One id per Vercel deployment, baked into the server and the browser code at build time. Open
+  // tabs compare theirs with /api/version to notice a new release (see UpdateWatcher).
+  env: {
+    APP_VERSION: process.env.VERCEL_DEPLOYMENT_ID ?? process.env.VERCEL_GIT_COMMIT_SHA ?? 'dev',
+  },
   experimental: {
     agentFeedback: true,
   },

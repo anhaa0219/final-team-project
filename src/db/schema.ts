@@ -59,3 +59,16 @@ export const payments = pgTable(
   },
   (table) => [index('payments_user_id_idx').on(table.userId)],
 );
+
+/** A message a signed-in user sent to the developers from the "Санал хүсэлт" button. */
+export const feedback = pgTable(
+  'feedback',
+  {
+    id: serial('id').primaryKey(),
+    userId: text('user_id').notNull(),
+    message: text('message').notNull(),
+    pagePath: text('page_path').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [index('feedback_user_created_idx').on(table.userId, table.createdAt)],
+);
