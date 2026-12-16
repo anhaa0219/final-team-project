@@ -1,4 +1,5 @@
 // Бүлэг 15 — Явган хүний гарц нэвтрэх.
+import { jamPast, REASON } from './common';
 import { column, plus, withRows } from './tiles';
 import type { SimLevel } from './types';
 
@@ -102,5 +103,40 @@ export const CHAPTER_15: SimLevel[] = [
     ],
     flawReason: FLAW_REASON,
     questions: ['15.1'],
+  },
+  {
+    ...BASE,
+    rules: ['keepClear'],
+    id: '15.6',
+    position: 6,
+    title: 'Гарцын цаана түгжрэл',
+    task: 'Явган хүний гарцын цаана машинууд зогсож байна. Гарц дээр зогсож болохгүй: гарцын өмнө хүлээгээд, цаана зай гарсны дараа гар.',
+    law: {
+      clause: null,
+      text: 'Гарцын цаана түгжрэл байвал гарц дээр зогсохоор орохыг хориглоно: явган зорчигчийн замыг хаана.',
+    },
+    tiles: withRows(column([0, 1, 2, 3, 4, 5]), [2], { crosswalk: true }),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: jamPast(108, 22),
+    flaw: 'enterBlocked',
+    flawReason: REASON.keepClear,
+    questions: ['15.10'],
+  },
+  {
+    ...BASE,
+    rules: [...BASE.rules],
+    id: '15.7',
+    position: 7,
+    title: 'Цагаан таягтай хүнд хаана ч зам тавина',
+    task: 'Цагаан таягтай хараагүй хүн гарцгүй газраар зам хөндлөн гарч байна. Гарц биш ч гэсэн түүний өмнө зогсож, бүрэн гарч дуустал хүлээгээд яв.',
+    law: {
+      clause: null,
+      text: 'Цагаан таягтай хараагүй явган зорчигч зорчих хэсгийг хаана ч хөндлөн гарсан жолооч түүнд зам тавьж өгнө.',
+    },
+    tiles: withRows(column([0, 1, 2, 3, 4]), [2], { unmarkedCrossing: true }),
+    player: { at: [0, 0], dir: 'n' },
+    walkers: [{ id: 'blind', crosswalk: 0, fromSide: 'right', triggerM: 40 }],
+    flawReason: FLAW_REASON,
+    questions: ['15.7'],
   },
 ];

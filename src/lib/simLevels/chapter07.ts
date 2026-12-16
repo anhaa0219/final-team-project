@@ -1,5 +1,6 @@
 // Бүлэг 7 — Замын хөдөлгөөн зохицуулах дохио: замын цагдаагийн дохиог уншиж жолоодох.
-import { GREEN_WAVE, REASON } from './common';
+import { comes } from './actors';
+import { GREEN_WAVE, REASON, RED_ON_ARRIVAL } from './common';
 import { plus, signAt } from './tiles';
 import type { SimLevel } from './types';
 
@@ -242,5 +243,44 @@ export const CHAPTER_7: SimLevel[] = [
     flaw: 'noSignal',
     flawReason: REASON.signal,
     questions: ['7.25', '7.37'],
+  },
+  {
+    ...BASE,
+    id: '7.11',
+    position: 11,
+    title: 'Зүүн нэмэгдэл сумаар буцаж эргэх',
+    task: 'Үндсэн гэрэл улаан, зүүн тийш нэмэгдэл ногоон сум асаж байна: тэмдэг хориглоогүй тул буцаж эргэж болно. Зүүн дохио (Q) асааж эргэ — ногоон гэрлээр хоёр талаас ирж буй машинуудыг өнгөрөө.',
+    law: {
+      clause: null,
+      text: 'Зүүн тийш заасан нэмэгдэл сум асвал, тэмдэг ба тэмдэглэлээр хориглоогүй бол буцаж эргэхийг мөн зөвшөөрнө. Ингэхдээ бусад чигээс явж буй бүх тээврийн хэрэгсэлд зам тавина.',
+    },
+    tiles: plus(2, { control: 'light' }),
+    light: { ...RED_ON_ARRIVAL, arrow: 'left' },
+    player: { at: [0, 0], dir: 'n', turns: ['uturn'] },
+    traffic: [comes('right', 'fromRight', 18), comes('left', 'fromLeft', 25)],
+    rules: ['redLight', 'yieldVehicle', 'signal'],
+    flaw: 'noYield',
+    flawReason: REASON.yieldCar,
+    questions: ['7.12'],
+  },
+  {
+    id: '7.12',
+    chapter: 7,
+    position: 12,
+    limitKmh: 60,
+    title: 'Уулзварт орсны дараа гэрэл солигдвол',
+    task: 'Ногоон гэрлээр зогс-шугамыг давж уулзварт орно. Таныг орсны дараа гэрэл шар, улаан болж солигдоно: уулзварын дунд бүү зогс, зорьсон чигтээ аюулгүй гарч яв. Хөндлөн замынхан таныг гарахыг хүлээнэ.',
+    law: {
+      clause: null,
+      text: 'Зөвшөөрсөн дохиогоор уулзварт орсон буюу «Зогс-шугам»-ыг давсан жолооч дохио солигдсон ч зорьсон чигтээ уулзвараас гарна. Бусад жолооч түүнийг гарахыг хүлээнэ.',
+    },
+    tiles: plus(2, { control: 'light' }, { lanes: 2 }),
+    light: { greenS: 11.5, offsetS: 0 }, // yellow just after the careful driver passes the line
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [comes('left', 'fromLeft', 10), comes('right', 'fromRight', 25)],
+    rules: ['redLight', 'leaveJunction'],
+    flaw: 'haltInJunction',
+    flawReason: 'Уулзварт орсныхоо дараа зогсож, уулзварыг хаалаа.',
+    questions: ['7.17', '7.18'],
   },
 ];

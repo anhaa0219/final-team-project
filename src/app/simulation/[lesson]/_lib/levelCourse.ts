@@ -28,7 +28,7 @@ export function levelCourse(level: SimLevel): LevelCourse {
       rules = judged.state;
       return judged.verdict;
     },
-    limitKmh: (x, z) => limitAt(world.map, x, z),
+    limitKmh: (x, z) => Math.min(limitAt(world.map, x, z), level.capKmh ?? Infinity),
     light: (time) => {
       const front = world.player.along + HALF_LENGTH.player;
       const next = world.player.path.crossings.find((c) => front < c.endM);

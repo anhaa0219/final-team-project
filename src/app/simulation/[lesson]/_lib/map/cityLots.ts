@@ -4,7 +4,7 @@ import type { Axis } from '@/lib/simLevels/types';
 import { seeded, STYLE_COUNT, type Spot } from '@/components/backdrop/city/cityPlan';
 import type { UbBuilding } from '@/components/backdrop/city/ubCity';
 import type { RoadMap } from './buildMap';
-import { boxHalf, cellCentre, cellKey, LANE_WIDTH, lanesOf, TILE } from './geometry';
+import { boxHalfOf, cellCentre, cellKey, roadEdge, TILE } from './geometry';
 import { inStructure } from './structures';
 import { directionBoards } from './directionBoards';
 import { lightPosts, signSpots, walkerPosts } from './props';
@@ -32,9 +32,8 @@ function bounds(map: RoadMap) {
 function roadside(map: RoadMap): Lot[] {
   return map.tiles.flatMap((tile): Lot[] => {
     const c = cellCentre(tile.at);
-    const lanes = lanesOf(tile);
     if (tile.kind === 'cross') {
-      const near = boxHalf(lanes) + SETBACK_M;
+      const near = boxHalfOf(tile) + SETBACK_M;
       const size = TILE / 2 - near + 4;
       return [-1, 1].flatMap((sx) =>
         [-1, 1].map((sz) => {
@@ -44,7 +43,7 @@ function roadside(map: RoadMap): Lot[] {
         }),
       );
     }
-    const near = lanes * LANE_WIDTH + SETBACK_M;
+    const near = roadEdge(tile) + SETBACK_M;
     return [-1, 1].flatMap((side) =>
       [-1, 1].map((half): Lot => {
         const [a, b] = half < 0 ? [-19, -1] : [1, 19];
@@ -149,7 +148,7 @@ function pavementSpots(map: RoadMap, offset: number, alongs: number[]): LampSpot
     .flatMap((tile) => {
       if (tile.kind !== 'road') return [];
       const c = cellCentre(tile.at);
-      const reach = lanesOf(tile) * LANE_WIDTH + offset;
+      const reach = roadEdge(tile) + offset;
       return [-1, 1].flatMap((sideSign) =>
         alongs.map((along): LampSpot => {
           if (tile.axis === 'ns')

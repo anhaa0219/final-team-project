@@ -1,6 +1,6 @@
 // Бүлэг 8 — Анхааруулах дохио ба таних тэмдэг: эргэх, эгнээ солихын өмнө чиглэл заагчаар дохиолох.
 import { GREEN_WAVE, REASON } from './common';
-import { column, plus, tee } from './tiles';
+import { bendRight, column, plus, signAt, tee } from './tiles';
 import type { SimLevel } from './types';
 
 const BASE = { chapter: 8, limitKmh: 60, rules: ['signal'], flaw: 'noSignal' } as const;
@@ -8,6 +8,107 @@ const LAW = {
   clause: null,
   text: 'Хөдөлгөөн эхлэх, эгнээ солих, эргэх, буцаж эргэх, зогсохын өмнө тухайн чиглэлийн чиглэл заагч гэрлээр урьдчилан дохио өгч, үйлдлээ дуусмагц унтраана.',
 };
+
+const STOP_BASE = {
+  chapter: 8,
+  limitKmh: 60,
+  flaw: 'noTriangle',
+  flawReason: REASON.noTriangle,
+} as const;
+const TRIANGLE_LAW = {
+  clause: null,
+  text: 'Зам тээврийн осол гарсан, эсвэл ослын дохионы гэрэл ажиллахгүй, хараа хязгаарлагдмал газар зайлшгүй зогссон бол ослын зогсолтын тэмдгийг суурин газарт 15 м, суурин газрын гадна 30 м, тууш замд 50 м-ээс багагүй зайд, ирж буй урсгал руу харуулж байрлуулна.',
+};
+const ROWS = [0, 1, 2, 3, 4, 5];
+
+/** Stopping for good: hazard lights (H) where they work, the warning triangle (T) behind the car. */
+const TRIANGLE: SimLevel[] = [
+  {
+    ...STOP_BASE,
+    id: '8.6',
+    position: 6,
+    title: 'Ослын дараа тэмдэг тавих',
+    task: 'Мөргөлдөөн болжээ. Ногоон хайрцагт зогсоод осол ослын дохио (H) асаа, дараа нь ослын зогсолтын тэмдгийг (T) машины ард 15 м-т тавь.',
+    law: TRIANGLE_LAW,
+    tiles: column(ROWS),
+    player: { at: [0, 0], dir: 'n' },
+    goal: { atM: 130, hazard: true, triangleM: 15 },
+    rules: [],
+    questions: ['8.14'],
+  },
+  {
+    ...STOP_BASE,
+    limitKmh: 80,
+    id: '8.7',
+    position: 7,
+    title: 'Хотын гадна 30 м',
+    task: 'Хотын гадна машин эвдэрлээ. Баруун дохио (E) асааж хөвөөн дээр гараад ногоон хайрцагт зогс, осол ослын дохио (H) асааж, ослын зогсолтын тэмдгийг (T) 30 м-ийн цаана тавь.',
+    law: TRIANGLE_LAW,
+    tiles: column(ROWS, { side: 'shoulder', limitKmh: 80 }),
+    player: { at: [0, 0], dir: 'n', laneChange: { afterM: 100, lane: -1 } },
+    goal: { atM: 160, side: true, hazard: true, triangleM: 30 },
+    rules: ['signal'],
+    questions: ['8.12'],
+  },
+  {
+    ...STOP_BASE,
+    limitKmh: 90,
+    id: '8.8',
+    position: 8,
+    title: 'Тууш замд 50 м',
+    task: 'Тууш замд машин эвдэрлээ. Баруун дохио (E) асааж хөвөөн дээр гараад ногоон хайрцагт зогс, осол ослын дохио (H) асааж, ослын зогсолтын тэмдгийг (T) 50 м-ийн цаана тавь.',
+    law: TRIANGLE_LAW,
+    tiles: signAt(
+      column([0, 1, 2, 3, 4, 5, 6], { lanes: 2, side: 'shoulder', limitKmh: 90 }),
+      [0, 0],
+      [{ type: 'motorway', dir: 'n' }],
+    ),
+    player: { at: [0, 0], dir: 'n', lane: 0, laneChange: { afterM: 140, lane: -1 } },
+    goal: { atM: 200, side: true, hazard: true, triangleM: 50 },
+    rules: ['signal'],
+    questions: ['8.13'],
+  },
+  {
+    ...STOP_BASE,
+    id: '8.9',
+    position: 9,
+    title: 'Ослын дохио ажиллахгүй',
+    task: 'Машин эвдэрч, осол ослын дохио ч ажиллахгүй байна. Ногоон хайрцагт зогсоод оронд нь ослын зогсолтын тэмдгийг (T) машины ард тавь.',
+    law: TRIANGLE_LAW,
+    tiles: column(ROWS),
+    player: { at: [0, 0], dir: 'n' },
+    goal: { atM: 130, triangleM: 15 },
+    rules: [],
+    questions: ['8.15'],
+  },
+  {
+    ...STOP_BASE,
+    id: '8.10',
+    position: 10,
+    title: 'Харанхуйд гэрэлгүй зогслоо',
+    task: 'Шөнө, гэрэлтүүлэггүй зам. Машины гэрэл, осол ослын дохио гэнэт унтарлаа: ногоон хайрцагт зогсоод ослын зогсолтын тэмдгийг (T) машины ард тавь, тэгэхгүй бол хэн ч таныг харахгүй.',
+    law: TRIANGLE_LAW,
+    tiles: column(ROWS),
+    player: { at: [0, 0], dir: 'n' },
+    night: true,
+    goal: { atM: 130, triangleM: 15 },
+    rules: [],
+    questions: ['8.19'],
+  },
+  {
+    ...STOP_BASE,
+    id: '8.11',
+    position: 11,
+    title: 'Тойруу дээр зогслоо',
+    task: 'Тойруугийн цаана машин эвдэрлээ. Ногоон хайрцагт зогсоод осол ослын дохио (H) асаа. Араас ирэгчид таныг цагт нь харахгүй тул ослын зогсолтын тэмдгийг (T) ч тавь.',
+    law: TRIANGLE_LAW,
+    tiles: bendRight(3),
+    player: { at: [0, 0], dir: 'n', turns: ['right'] },
+    goal: { atM: 185, hazard: true, triangleM: 15 },
+    rules: [],
+    questions: ['8.16', '8.17'],
+  },
+];
 
 export const CHAPTER_8: SimLevel[] = [
   {
@@ -73,4 +174,5 @@ export const CHAPTER_8: SimLevel[] = [
     player: { at: [0, 0], dir: 'n', turns: ['left'] },
     flawReason: REASON.signal,
   },
+  ...TRIANGLE,
 ];

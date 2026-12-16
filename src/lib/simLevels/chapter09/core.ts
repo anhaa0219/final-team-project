@@ -1,12 +1,12 @@
 // Бүлэг 9 — Хөдөлгөөн эхлэх болон чиг өөрчлөх: эргэх, эгнээ солихдоо бусдад зам тавих.
-import { comes } from './actors';
-import { GREEN_WAVE, RED_ON_ARRIVAL, REASON } from './common';
-import { column, plus, railAcross, signAt, withRows } from './tiles';
-import type { SimLevel } from './types';
+import { comes } from '../actors';
+import { GREEN_WAVE, RED_ON_ARRIVAL, REASON } from '../common';
+import { column, plus, railAcross, signAt, withRows } from '../tiles';
+import type { SimLevel } from '../types';
 
 const BASE = { chapter: 9, limitKmh: 60 } as const;
 
-export const CHAPTER_9: SimLevel[] = [
+export const CORE: SimLevel[] = [
   {
     ...BASE,
     id: '9.1',

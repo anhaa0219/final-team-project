@@ -37,6 +37,16 @@ export function LightHead({ post, arrow, sessionRef }: LightHeadProps) {
     const { world } = sessionRef.current.course;
     const def = world.level.light;
     if (!def) return;
+    if (def.flashing) {
+      // Unregulated junction: only the yellow lamp blinks, once a second, and no countdown.
+      const isLit = world.time % 1 < 0.5;
+      LAMPS.forEach((lamp, i) => {
+        const material = lamps.current[i];
+        if (material) material.emissiveIntensity = lamp.phase === 'yellow' && isLit ? 3 : 0.05;
+      });
+      countdown.show(null, '#ffffff');
+      return;
+    }
     const phase = lightFor(def, post.dir, world.time);
     LAMPS.forEach((lamp, i) => {
       const material = lamps.current[i];

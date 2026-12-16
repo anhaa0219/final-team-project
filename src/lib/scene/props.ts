@@ -46,7 +46,7 @@ function makeCone() {
 }
 
 // Осолын зогсолтын тэмдэг: улаан гурвалжин, тулгууртай
-function makeWarningTriangle() {
+export function makeWarningTriangle() {
   const shape = new THREE.Shape();
   shape.moveTo(-0.3, 0);
   shape.lineTo(0.3, 0);

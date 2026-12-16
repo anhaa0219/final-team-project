@@ -2,6 +2,7 @@
 import { Suspense, useMemo } from 'react';
 import type { RoadMap, Rect } from '../_lib/map/buildMap';
 import { Kerbs } from './Kerbs';
+import { SurfacePatches } from './SurfacePatches';
 import { TexturedSlab } from './TexturedSlab';
 
 const PAVEMENT_M = 4;
@@ -35,6 +36,7 @@ export function MapGround({ map }: { map: RoadMap }) {
       {map.asphalt.map((rect, i) => (
         <TexturedSlab key={`a${i}`} rect={rect} grow={0} y={0.005} kind="asphalt" tileM={8} />
       ))}
+      <SurfacePatches map={map} />
       <Kerbs map={map} />
     </Suspense>
   );

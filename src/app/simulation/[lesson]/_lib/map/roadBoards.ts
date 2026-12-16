@@ -10,13 +10,14 @@ import type { RoadMap } from './buildMap';
 import {
   cellCentre,
   cellKey,
-  LANE_WIDTH,
   lanesOf,
   neighbour,
   offsetPoint,
   opposite,
+  roadEdge,
   TILE,
 } from './geometry';
+import { carries } from './junction';
 import { faceTowards } from './props';
 
 export type LaneBoard = { x: number; z: number; face: Face; dir: Dir; lanes: Turn[][] }; // left → right
@@ -40,12 +41,12 @@ export function laneBoards(map: RoadMap): LaneBoard[] {
     if (tile.kind !== 'cross' || lanesOf(tile) < 2 || isRailCrossing(map, tile)) return [];
     return DIRS.flatMap((dir) => {
       const before = plainRoadAt(map, neighbour(tile.at, opposite(dir)));
-      if (!before) return [];
+      if (!before || !carries(before, dir) || tile.middle) return [];
       const spot = offsetPoint(
         cellCentre(before.at),
         dir,
         -TILE / 2 + LANE_BOARD_FROM_START_M,
-        lanesOf(before) * LANE_WIDTH + LANE_BOARD_BEYOND_KERB_M,
+        roadEdge(before) + LANE_BOARD_BEYOND_KERB_M,
       );
       const lanes = laneTurns(map, tile, dir).reverse();
       return [{ ...spot, face: faceTowards(dir), dir, lanes }];
@@ -78,7 +79,7 @@ export function namePlates(map: RoadMap): NamePlate[] {
           cellCentre(tile.at),
           dir,
           -TILE / 2 + PLATE_FROM_START_M,
-          lanesOf(tile) * LANE_WIDTH + PLATE_BEYOND_KERB_M,
+          roadEdge(tile) + PLATE_BEYOND_KERB_M,
         ),
         face: faceTowards(dir),
         dir,

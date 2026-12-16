@@ -1,24 +1,23 @@
 // A road user driving its route: car-following (intelligent driver model), lights, giving way at
 // junctions and to pedestrians. The same code drives traffic and the test ghost.
-import type { RouteDef } from '@/lib/simLevels/types';
+import type { RouteDef, TrafficDef } from '@/lib/simLevels/types';
 import type { RoadMap } from '../map/buildMap';
 import { headingDelta } from '../cabin';
-import {
-  pointAlong,
-  projectOnPath,
-  routePath,
-  type RouteCrossing,
-  type RoutePath,
-} from '../map/route';
+import { LANE_CHANGE_M, pointAlong, projectOnPath, routePath, type RoutePath } from '../map/route';
 import { hasStopSign } from '../map/autoSigns';
 import { limitAt } from '../map/surface';
-import { arrowFor, lightAllows, lightFor } from './lights';
+import { lightAllows, lightFor } from './lights';
 import { officerCall } from './officer';
-import { conflictBetween, yieldsTo } from './priority';
+import { overtakerBlocksPass, uTurnBlocked } from './courtesy';
+import { keepClearGap, laneBlocksMerge, oncomingBlocksPass, slowPastCap } from './waits';
 import { walkerBlocks } from './walkers';
 import type { World } from './world';
+import { crossTileOf, mustYield } from './yielding';
+import { uphillWaitGap } from './hills';
 
-export type AgentKind = 'car' | 'bus' | 'truck' | 'train' | 'player';
+export { etaTo, mustYield } from './yielding';
+
+export type AgentKind = TrafficDef['kind'] | 'player';
 
 export type DriverStyle = {
   speedKmh: number; // cruising speed cap
@@ -29,6 +28,8 @@ export type DriverStyle = {
   obeysOfficer: boolean;
   yields: boolean; // gives way at junctions and to pedestrians
   haltsAtStop: boolean; // full stop at a "STOP" sign's line
+  keepsClear: boolean; // never drives into a junction or onto a zebra it cannot leave
+  slowsPast?: boolean; // slows down past a standing vehicle that asks for it (default true)
 };
 
 export type CrosswalkOnPath = { index: number; along: number };
@@ -55,6 +56,11 @@ export type Agent = {
   siren: boolean; // beacons on: every other road user gives way to it
   hazard: boolean;
   halted: string[]; // connectors whose "STOP" line it has stopped at
+  goAfterS: number | null; // its `stopAtM` is lifted at this time (a queue moving on)
+  passFirst: boolean; // its pass has priority over oncoming traffic
+  keepSide: 'right' | 'both' | null; // a works barrier: the side traffic may pass it
+  beacon: boolean; // yellow beacon (works, slow vehicle): drawn flashing, gets no priority
+  slowPastKmh: number | null; // while it stands, others pass it no faster than this
 };
 
 export const HALF_LENGTH: Record<AgentKind, number> = {
@@ -62,6 +68,8 @@ export const HALF_LENGTH: Record<AgentKind, number> = {
   bus: 5,
   truck: 5,
   train: 14,
+  bike: 0.9,
+  works: 1.2,
   player: 2.18,
 };
 export const TRAFFIC_STYLE: Omit<DriverStyle, 'speedKmh'> = {
@@ -72,15 +80,16 @@ export const TRAFFIC_STYLE: Omit<DriverStyle, 'speedKmh'> = {
   obeysOfficer: true,
   yields: true,
   haltsAtStop: true,
+  keepsClear: true,
 };
 
 const MAX_ACCEL = 1.5;
 const COMFORT_BRAKE = 2.5;
 const LOOK_AHEAD_M = 80;
 const SAME_PATH_M = 1.6;
-const YIELD_WINDOW_S = 4;
 const TURN_SPEED = 5; // m/s through a junction turn
 const SIGNAL_BEFORE_M = 40;
+const PASS_SIGNAL_M = 25; // signals this far before pulling out to pass or back in
 
 function crosswalksOnPath(map: RoadMap, path: RoutePath): CrosswalkOnPath[] {
   return map.crosswalks.flatMap((zebra, index) => {
@@ -105,6 +114,11 @@ export function createAgent(
     stopAtM?: number;
     siren?: boolean;
     hazard?: boolean;
+    goAfterS?: number;
+    passFirst?: boolean;
+    keepSide?: 'right' | 'both';
+    beacon?: boolean;
+    slowPastKmh?: number;
   },
 ): Agent {
   const path = routePath(map, init.route);
@@ -131,70 +145,12 @@ export function createAgent(
     siren: init.siren ?? false,
     hazard: init.hazard ?? false,
     halted: [],
+    goAfterS: init.goAfterS ?? null,
+    passFirst: init.passFirst ?? false,
+    keepSide: init.keepSide ?? null,
+    beacon: init.beacon ?? false,
+    slowPastKmh: init.slowPastKmh ?? null,
   };
-}
-
-/** Seconds until the front of `agent` reaches `alongM` on its path (0 if it is there). */
-export function etaTo(agent: Agent, alongM: number): number {
-  const distance = alongM - (agent.along + agent.halfLength);
-  if (distance <= 0) return 0;
-  if (agent.speed < 0.5) return distance < 3 ? 0 : Infinity;
-  return distance / agent.speed;
-}
-
-function conflictAlong(world: World, mine: string, theirs: string) {
-  const key = `${mine}|${theirs}`;
-  if (!world.conflicts.has(key)) {
-    const a = world.map.connectors.find((c) => c.id === mine);
-    const b = world.map.connectors.find((c) => c.id === theirs);
-    world.conflicts.set(key, a && b ? conflictBetween(a, b) : null);
-  }
-  return world.conflicts.get(key) ?? null;
-}
-
-/** Someone with priority over `agent` at `next` will be at the shared spot within `windowS`. */
-export function mustYield(
-  world: World,
-  agent: Agent,
-  next: RouteCrossing,
-  windowS = YIELD_WINDOW_S,
-): boolean {
-  const tile = world.map.tiles.find(
-    (t) => t.kind === 'cross' && `x${t.at[0]},${t.at[1]}` === next.movement.crossId,
-  );
-  if (!tile || tile.kind !== 'cross') return false;
-  for (const other of [world.player, ...world.agents]) {
-    if (other === agent || !other.active || other.done) continue;
-    const theirs = other.path.crossings.find(
-      (c) =>
-        c.movement.crossId === next.movement.crossId && other.along - other.halfLength < c.endM,
-    );
-    if (!theirs) continue;
-    // On a green arrow (main light red) everyone else on the move goes first.
-    const isOnArrow =
-      tile.control === 'light' &&
-      lightFor(world.level.light, next.movement.from, world.time) === 'red' &&
-      arrowFor(world.level.light, next.movement.from, world.time) === next.movement.turn;
-    const hasPriority =
-      other.siren ||
-      isOnArrow ||
-      yieldsTo(next.movement, theirs.movement, tile.control, tile.mainAxis);
-    if (!hasPriority) continue;
-    if (
-      !other.siren &&
-      tile.control === 'light' &&
-      lightFor(world.level.light, theirs.movement.from, world.time) === 'red'
-    )
-      continue;
-    if (!other.siren && tile.control === 'officer' && officerCall(world, theirs.movement) !== 'go')
-      continue;
-    const conflict = conflictAlong(world, next.connectorId, theirs.connectorId);
-    if (!conflict) continue;
-    const spot = theirs.startM + conflict.atB;
-    if (other.along - other.halfLength > spot + 1) continue; // already past it
-    if (etaTo(other, spot) < windowS) return true;
-  }
-  return false;
 }
 
 function cruiseSpeed(world: World, agent: Agent): number {
@@ -206,19 +162,32 @@ function cruiseSpeed(world: World, agent: Agent): number {
     target = Math.min(target, Math.sqrt(limit * limit + 2 * 1.2 * ahead));
   }
   for (const crossing of agent.path.crossings) {
-    if (crossing.movement.turn === 'straight' || agent.along > crossing.endM) continue;
+    if (agent.along > crossing.endM) continue;
+    const isRound = crossTileOf(world, crossing.movement.crossId)?.round === true;
+    if (crossing.movement.turn === 'straight' && !isRound) continue; // a roundabout is a turn
     const toTurn = Math.max(0, crossing.startM - (agent.along + agent.halfLength));
     target = Math.min(target, Math.sqrt(TURN_SPEED * TURN_SPEED + 2 * 1.5 * toTurn));
   }
+  if (agent.style.slowsPast !== false) target = Math.min(target, slowPastCap(world, agent));
   return Math.max(target, 0.1);
 }
 
-function signalOf(agent: Agent): 'left' | 'right' | null {
+function signalOf(world: World, agent: Agent): 'left' | 'right' | null {
   const front = agent.along + agent.halfLength;
   const turn = agent.path.crossings.find(
     (c) => front < c.endM && c.startM - front < SIGNAL_BEFORE_M,
   );
-  if (turn && turn.movement.turn !== 'straight') return turn.movement.turn;
+  const isBend = turn && crossTileOf(world, turn.movement.crossId)?.bend;
+  if (turn && turn.movement.turn !== 'straight' && !isBend) {
+    return turn.movement.turn === 'right' ? 'right' : 'left';
+  }
+  const pass = agent.route.pass;
+  if (pass && agent.along > pass[0] - PASS_SIGNAL_M && agent.along < pass[0] + LANE_CHANGE_M) {
+    return 'left'; // pulling out to pass
+  }
+  if (pass && agent.along > pass[1] - LANE_CHANGE_M - PASS_SIGNAL_M && agent.along < pass[1]) {
+    return 'right'; // back into the own lane
+  }
   const change = agent.route.laneChange;
   if (!change || agent.along < change.afterM - SIGNAL_BEFORE_M || agent.along > change.afterM + 25)
     return null;
@@ -252,6 +221,17 @@ function nearestObstacle(world: World, agent: Agent, others: Agent[]): [number, 
     );
   }
   if (agent.stopAtM !== null) stopAt(agent.stopAtM - front);
+  const pass = agent.route.pass;
+  if (pass && oncomingBlocksPass(world, agent)) stopAt(pass[0] - agent.along);
+  if (pass && overtakerBlocksPass(world, agent)) stopAt(pass[0] - agent.along);
+  const uTurnAtM = agent.route.uTurnAtM;
+  if (uTurnAtM !== undefined && uTurnBlocked(world, agent)) stopAt(uTurnAtM + 1 - front);
+  const change = agent.route.laneChange;
+  if (change && laneBlocksMerge(world, agent)) stopAt(change.afterM - 1 - agent.along);
+  const clearGap = keepClearGap(world, agent);
+  if (clearGap !== null) stopAt(clearGap);
+  const uphillGap = uphillWaitGap(world, agent);
+  if (uphillGap !== null) stopAt(uphillGap);
   const next = agent.path.crossings.find((c) => front < c.startM + 0.5);
   if (next && front <= next.stopM + 0.5) {
     const tile = world.map.tiles.find(
@@ -293,8 +273,12 @@ export function driveAgent(world: World, agent: Agent, others: Agent[], dt: numb
     if (world.time < agent.startS) return;
     if (agent.startAtPlayerM !== null && world.player.along < agent.startAtPlayerM) return;
     agent.active = true;
-    agent.speed = cruiseSpeed(world, agent); // traffic enters the scene already moving
+    // traffic enters the scene already moving, unless it pulls out from the kerb (lane -1)
+    const isAtKerb = (agent.route.lane ?? 0) < 0;
+    if (!isAtKerb && agent.style.speedKmh > 0) agent.speed = cruiseSpeed(world, agent);
   }
+  if (agent.style.speedKmh <= 0) return; // parked: a broken-down car, a works barrier
+  if (agent.goAfterS !== null && world.time >= agent.goAfterS) agent.stopAtM = null;
   const [gap, leadSpeed] = nearestObstacle(world, agent, others);
   const { timeGapS, minGapM } = agent.style;
   const v = agent.speed;
@@ -315,6 +299,6 @@ export function driveAgent(world: World, agent: Agent, others: Agent[], dt: numb
   agent.along = Math.min(agent.path.length, agent.along + agent.speed * dt);
   const pose = pointAlong(agent.path, agent.along);
   [agent.x, agent.z, agent.heading] = [pose.x, pose.z, pose.heading];
-  agent.signal = signalOf(agent);
+  agent.signal = signalOf(world, agent);
   if (agent.along >= agent.path.length - 0.01) agent.done = true;
 }

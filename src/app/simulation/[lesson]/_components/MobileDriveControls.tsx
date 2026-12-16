@@ -26,6 +26,7 @@ type MobileDriveControlsProps = {
   hud: HudStore;
   view: CameraView;
   speedLimit?: number; // the first-chapter lessons have one fixed limit
+  hasTriangle?: boolean; // the level asks for the warning triangle: show its button
   onToggleView: () => void;
   canCruise?: boolean; // Авто хурд: off where the car must creep (parking)
 };
@@ -48,6 +49,7 @@ export function MobileDriveControls({
   hud,
   view,
   speedLimit,
+  hasTriangle = false,
   onToggleView,
   canCruise = true,
 }: MobileDriveControlsProps) {
@@ -102,6 +104,15 @@ export function MobileDriveControls({
         >
           <MobileIcon name="belt" />
         </MobileTouchButton>
+        {hasTriangle && (
+          <MobileTouchButton
+            label="Ослын зогсолтын тэмдэг"
+            isActive={cabin.triangle}
+            onPress={() => input.pressCabinKey('triangle')}
+          >
+            <MobileIcon name="triangle" />
+          </MobileTouchButton>
+        )}
       </div>
       <div
         className={`absolute inset-x-0 bottom-0 flex items-end justify-between gap-2 ${settings.hand === 'left' ? 'flex-row-reverse' : ''}`}

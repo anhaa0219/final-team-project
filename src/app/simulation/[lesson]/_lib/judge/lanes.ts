@@ -1,7 +1,17 @@
 // Rules about lanes: following distance, turning lane, signals, keeping to the right lane.
+import type { RouteCrossing } from '../map/route';
 import { projectOnPath } from '../map/route';
 import { laneAt } from '../map/surface';
+import type { World } from '../traffic/world';
+import { crossTileOf } from '../traffic/yielding';
 import { crossed, type Rule } from './context';
+
+/** A turn at a real junction (a bend in the road needs no signal and no turning lane). */
+export function isJunctionTurn(world: World, crossing: RouteCrossing): boolean {
+  return (
+    crossing.movement.turn !== 'straight' && !crossTileOf(world, crossing.movement.crossId)?.bend
+  );
+}
 
 const FOLLOW_MIN_S = 1;
 const FOLLOW_GRACE_S = 2;
@@ -28,8 +38,9 @@ export const followDistance: Rule = ({ world, car, front, dt }, state) => {
 export const laneForTurn: Rule = (ctx, state) => {
   for (const crossing of ctx.world.player.path.crossings) {
     const { turn } = crossing.movement;
-    if (turn === 'straight' || !crossed(ctx, state, crossing.startM) || !state.lane) continue;
-    const needed = turn === 'left' ? state.lane.lanes - 1 : 0;
+    if (!isJunctionTurn(ctx.world, crossing) || !crossed(ctx, state, crossing.startM)) continue;
+    if (!state.lane) continue;
+    const needed = turn === 'right' ? 0 : state.lane.lanes - 1;
     if (state.lane.index !== needed) return 'Эргэх эгнээнээс эргэсэнгүй.';
   }
   return null;
@@ -43,8 +54,9 @@ export const signal: Rule = (ctx, state) => {
     world.time - cabin.signalOnSince >= SIGNAL_LEAD_S;
   const fail = 'Эргэх, эгнээ солихоос өмнө дохио асаасангүй.';
   for (const crossing of world.player.path.crossings) {
-    const { turn } = crossing.movement;
-    if (turn !== 'straight' && crossed(ctx, state, crossing.startM) && !isOn(turn)) return fail;
+    const side = crossing.movement.turn === 'right' ? 'right' : 'left';
+    const isTurn = isJunctionTurn(world, crossing) && crossed(ctx, state, crossing.startM);
+    if (isTurn && !isOn(side)) return fail;
   }
   const before = state.lane;
   const now = ctx.lane;

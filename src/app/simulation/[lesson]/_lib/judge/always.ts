@@ -42,8 +42,8 @@ export const offRoad: Rule = ({ world, car }) =>
 const SLOW_DOWN_S = 1;
 
 /** Over the limit fails at once, except in the short braking window after a lower-limit sign. */
-export const speeding: Rule = ({ world, car, dt }, state) => {
-  const limit = limitAt(world.map, car.x, car.z);
+export const speeding: Rule = ({ world, level, car, dt }, state) => {
+  const limit = Math.min(limitAt(world.map, car.x, car.z), level.capKmh ?? Infinity);
   const isLower = state.limitKmh !== null && limit < state.limitKmh;
   state.slowDownS = isLower ? SLOW_DOWN_S : Math.max(0, state.slowDownS - dt);
   state.limitKmh = limit;
@@ -77,7 +77,7 @@ export const minSpeed: Rule = ({ world, car, dt }, state) => {
 
 export const keepRight: Rule = ({ level, car, lane, routeDir, front, dt }, state) => {
   const isAcross = Math.cos(car.heading - DIR_HEADING[routeDir]) < TURNING_COS;
-  const isWrongWay = lane !== null && lane.dir === opposite(routeDir) && !isAcross;
+  const isWrongWay = lane !== null && !lane.shared && lane.dir === opposite(routeDir) && !isAcross;
   state.wrongWayS = isWrongWay ? state.wrongWayS + dt : 0;
   if (state.wrongWayS <= WRONG_WAY_GRACE_S) return null;
   const zone = level.passing?.find(({ fromM, toM }) => front >= fromM && front <= toM);

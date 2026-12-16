@@ -6,11 +6,15 @@ import type { RuleContext, RuleState } from './context';
 const STOPPED_MS = 0.3;
 const SETTLE_S = 1;
 const HAZARD_GRACE_S = 4;
+const TRIANGLE_GRACE_S = 8; // stepping out and walking the triangle back takes longer
 const DEFAULT_WITHIN_M = 8;
 
 export const MISSED_GOAL = 'Заасан газар зогссонгүй.';
 export const NO_HAZARD = 'Зогсоод осол ослын дохио асаасангүй.';
 export const BANNED_STOP = 'Зогсохыг хориглосон газар зогслоо.';
+export const ON_CARRIAGEWAY = 'Зорчих хэсэг дээр зогслоо.';
+export const NO_TRIANGLE = 'Ослын зогсолтын тэмдгийг байрлуулсангүй.';
+export const DARK_STOP = 'Харанхуйд зогсохдоо гэрлээ асаасангүй.';
 
 /** Passed, failed or still driving, judged after every other rule. */
 export function judgeGoal(goal: StopGoal, ctx: RuleContext, state: RuleState): Verdict | null {
@@ -26,8 +30,17 @@ export function judgeGoal(goal: StopGoal, ctx: RuleContext, state: RuleState): V
   if (ctx.front > goal.atM + within && isMissed) return { status: 'failed', reason: MISSED_GOAL };
   const isThere = Math.abs(ctx.front - goal.atM) <= within;
   if (!isThere || state.stoppedS < SETTLE_S) return null;
-  if (!goal.hazard || ctx.cabin.hazard) return { status: 'passed', reason: 'Зөв жолоодлоо!' };
-  return state.stoppedS > SETTLE_S + HAZARD_GRACE_S
-    ? { status: 'failed', reason: NO_HAZARD }
-    : null;
+  if (goal.side && ctx.lane?.index !== -1) return { status: 'failed', reason: ON_CARRIAGEWAY };
+  const missing = missingAfterStop(goal, ctx);
+  if (!missing) return { status: 'passed', reason: 'Зөв жолоодлоо!' };
+  const grace = goal.triangleM !== undefined ? TRIANGLE_GRACE_S : HAZARD_GRACE_S;
+  return state.stoppedS > SETTLE_S + grace ? { status: 'failed', reason: missing } : null;
+}
+
+/** What the driver still has to switch on or put out once standing at the goal. */
+function missingAfterStop(goal: StopGoal, { cabin }: RuleContext): string | null {
+  if (goal.hazard && !cabin.hazard) return NO_HAZARD;
+  if (goal.lightsOn && cabin.lights === 'off') return DARK_STOP;
+  if (goal.triangleM !== undefined && !cabin.triangle) return NO_TRIANGLE;
+  return null;
 }

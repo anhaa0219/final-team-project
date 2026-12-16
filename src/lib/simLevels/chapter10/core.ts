@@ -1,11 +1,11 @@
 // Бүлэг 10 — Тээврийн хэрэгсэл байрлан явах.
-import { leader, REASON } from './common';
-import { column, plus } from './tiles';
-import type { SimLevel, TrafficDef } from './types';
+import { leader, REASON } from '../common';
+import { column, plus } from '../tiles';
+import type { SimLevel, TrafficDef } from '../types';
 
 const BASE = { chapter: 10, limitKmh: 60 } as const;
 
-export const CHAPTER_10: SimLevel[] = [
+export const CORE: SimLevel[] = [
   {
     ...BASE,
     id: '10.1',

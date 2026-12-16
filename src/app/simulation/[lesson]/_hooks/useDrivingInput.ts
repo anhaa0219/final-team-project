@@ -14,6 +14,7 @@ const CABIN_KEYS: Record<string, CabinKey> = {
   KeyH: 'hazard',
   KeyL: 'lights',
   KeyB: 'belt',
+  KeyT: 'triangle',
 };
 
 type TouchState = { steer: number; throttle: number; brake: number };
@@ -22,7 +23,7 @@ export type InputReader = {
   read: (dt: number, speedKmh?: number) => DriveInput;
   consumeReverseToggle: () => boolean;
   consumeCabinKeys: () => CabinKey[];
-  pressCabinKey: (key: CabinKey) => void; // touch buttons, same queue as Q / E / H / L / B
+  pressCabinKey: (key: CabinKey) => void; // touch buttons, same queue as Q / E / H / L / B / T
   requestSelector: (selector: Selector) => void;
   consumeSelector: () => Selector | null;
   setTouchSteer: (value: number) => void;

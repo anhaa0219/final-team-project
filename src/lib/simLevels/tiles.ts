@@ -74,3 +74,45 @@ export function railAcross(rows: number[], railRow: number): Tile[] {
     ...rails,
   ];
 }
+
+/** Sets extra fields on every east–west road tile (the cross road of a `plus` / `tee`). */
+export function withCrossRoad(tiles: Tile[], extra: Partial<RoadTile>): Tile[] {
+  return tiles.map((tile) =>
+    tile.kind === 'road' && tile.axis === 'ew' ? { ...tile, ...extra } : tile,
+  );
+}
+
+/** Column 0 up to a right-hand bend at [0, `row`] (no junction: the road just turns), then east. */
+export function bendRight(row: number): Tile[] {
+  const range = (count: number) => Array.from({ length: count }, (_, i) => i);
+  return signAt(
+    [
+      ...column(range(row)),
+      { kind: 'cross', at: [0, row], control: 'none', bend: true },
+      ...[1, 2, 3, 4].map((col): Tile => ({ kind: 'road', at: [col, row], axis: 'ew' })),
+    ],
+    [0, row - 1],
+    [{ type: 'bend', dir: 'n' }],
+  );
+}
+
+/** Column 0 up to an S bend: right at [0, `row`], one tile east, left at [2, `row`], then north on
+ *  column 2 for `after` tiles. "Аюултай тойруунууд" (1.12) warns of it both ways. */
+export function sBend(row: number, after = 4): Tile[] {
+  const range = (from: number, count: number) => Array.from({ length: count }, (_, i) => from + i);
+  return signAt(
+    signAt(
+      [
+        ...column(range(0, row)),
+        { kind: 'cross', at: [0, row], control: 'none', bend: true },
+        { kind: 'road', at: [1, row], axis: 'ew' },
+        { kind: 'cross', at: [2, row], control: 'none', bend: true },
+        ...range(row + 1, after).map((r): Tile => ({ kind: 'road', at: [2, r], axis: 'ns' })),
+      ],
+      [0, row - 1],
+      [{ type: 'doubleBend', dir: 'n' }],
+    ),
+    [2, row + 1],
+    [{ type: 'doubleBend', dir: 's' }],
+  );
+}

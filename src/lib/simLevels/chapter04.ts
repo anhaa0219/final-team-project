@@ -1,4 +1,5 @@
 // Бүлэг 4 — Тусгай дуут болон гэрлэн дохио ажиллуулсан тээврийн хэрэгсэл: түүнд үргэлж зам тавих.
+import { convoy } from './actors';
 import { GREEN_WAVE, REASON } from './common';
 import { column, plus } from './tiles';
 import type { SimLevel, TrafficDef } from './types';
@@ -106,5 +107,23 @@ export const CHAPTER_4: SimLevel[] = [
     rules: ['signal'],
     flaw: 'noSignal',
     flawReason: REASON.signal,
+  },
+  {
+    ...BASE,
+    id: '4.6',
+    position: 6,
+    title: 'Цуваа бүхэлдээ өнгөрөх хүртэл',
+    task: 'Зүүн талаас дуут дохиотой цагдаагийн машин, араас нь хоёр машинтай цуваа ирж байна. Цагдаагийн машин төдийгүй цуваа бүхэлдээ өнгөрөх хүртэл хүлээгээд шулуун яв.',
+    law: {
+      clause: null,
+      text: 'Тусгай дохиотой машин ба түүний дагалдан явуулж буй цуваанд бүхэлд нь зам тавина: цувааны дундуур огтлон гарах, цуваанд байр эзлэхийг хориглоно.',
+    },
+    tiles: plus(2, { control: 'none' }, { arm: 4 }),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: convoy('left', 5),
+    rules: ['yieldVehicle'],
+    flaw: 'noYield',
+    flawReason: REASON.yieldCar,
+    questions: ['4.7'],
   },
 ];
