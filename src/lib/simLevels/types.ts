@@ -1,6 +1,7 @@
 // Simulation levels as data: road tiles on a 40 m grid, the player's route, other road users and
 // the rules checked. Pure types, shared by the level map page and the drive.
 import type { OfficerPose, SignType } from '@/lib/questions/types';
+import type { ParkingLot } from './parking/types';
 
 export type Dir = 'n' | 'e' | 's' | 'w'; // n = heading 0 = towards -z
 export type Cell = [col: number, row: number]; // centre (col * 40, -row * 40)
@@ -143,6 +144,7 @@ export type SimLevel = {
   questions?: string[]; // test bank ids this level teaches, e.g. '9.39'
   passing?: PassZone[]; // where the oncoming lane may (or may not) be used to pass
   noUTurnM?: Array<[number, number]>; // route stretches where turning back is forbidden
+  parking?: ParkingLot; // pass by parking in its target bay; replaces the road rules and the route
 };
 
 /** Route metres where the front may be in the oncoming lane to pass (allowed) or must not be. */

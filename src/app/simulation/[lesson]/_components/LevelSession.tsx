@@ -16,6 +16,7 @@ import { LevelBriefing } from './LevelBriefing';
 import { LevelResult } from './LevelResult';
 import { LevelScene } from './LevelScene';
 import { MobileDriveControls } from './MobileDriveControls';
+import { ParkingAssist } from './parking/ParkingAssist';
 
 type LevelSessionProps = {
   sim: SimLevel;
@@ -88,13 +89,22 @@ export function LevelSession({
           view={drive.view}
         />
       </DriveCanvas>
-      {!drive.isBriefing && drive.status === 'driving' && !showMobileUi && <Hud hud={drive.hud} />}
-      {!drive.isBriefing && drive.status === 'driving' && showMobileUi && (
+      {isDriving && !showMobileUi && <Hud hud={drive.hud} />}
+      {isDriving && showMobileUi && (
         <MobileDriveControls
           input={drive.input}
           hud={drive.hud}
           view={drive.view}
           onToggleView={drive.toggleView}
+          canCruise={!sim.parking}
+        />
+      )}
+      {isDriving && sim.parking && (
+        <ParkingAssist
+          sim={sim}
+          lot={sim.parking}
+          sessionRef={drive.sessionRef}
+          isCompact={showMobileUi}
         />
       )}
       {drive.isBriefing && (

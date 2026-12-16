@@ -9,9 +9,11 @@ import { stopZoneSigns } from './stopZones';
 export function buildLevelMap(level: SimLevel): RoadMap {
   const options = { hasLight: level.light !== undefined };
   const base = buildMap(level.tiles, level.limitKmh, options);
+  const { parking } = level;
   const extraCrosswalks = autoCrosswalkCells(level, base);
   const extraSigns = busStopSigns(level, base);
   const signed = buildMap(level.tiles, level.limitKmh, { ...options, extraCrosswalks, extraSigns });
   // The stretch signs keep clear of every other post, the extra zebras' and bus stops' included.
-  return { ...signed, extraSpots: stopZoneSigns(level, signed) };
+  const map = { ...signed, extraSpots: stopZoneSigns(level, signed) };
+  return parking ? { ...map, asphalt: [...map.asphalt, ...parking.asphalt], parking } : map;
 }

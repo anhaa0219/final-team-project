@@ -20,4 +20,5 @@ export type Course = {
   step: (car: VehicleState, cabin: Cabin, time: number, dt: number) => Verdict;
   light: (time: number) => LightPhase; // the light facing the player, for the HUD
   limitKmh?: (x: number, z: number) => number; // speed limit where the car is, for the HUD
+  creepKmh?: number; // the gas fades out towards this speed (parking); default = full gas
 };

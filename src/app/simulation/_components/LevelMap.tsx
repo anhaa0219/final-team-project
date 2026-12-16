@@ -6,15 +6,16 @@ import { LevelTile } from './LevelTile';
 
 type LevelMapProps = { chapters: MapChapter[]; initialChapter: number };
 
-/** Chapter list on the left (same names as the tests), that chapter's levels on the right. */
+/** Chapter list on the left (practice first, then the tests' own chapters), that chapter's levels on the right. */
 export function LevelMap({ chapters, initialChapter }: LevelMapProps) {
   const [selected, setSelected] = useState(initialChapter);
   const chapter = chapters[selected] ?? chapters[0];
+  const listed = [...chapters].sort((a, b) => Number(b.isPractice) - Number(a.isPractice));
 
   return (
     <div className="grid gap-10 md:grid-cols-[20rem_1fr]">
       <ol className={`${PANEL} max-h-[70dvh] space-y-1 overflow-y-auto p-3`}>
-        {chapters.map(({ index, title, done, tiles }) => {
+        {listed.map(({ index, title, badge, done, tiles }) => {
           const isActive = index === chapter.index;
           return (
             <li key={index}>
@@ -27,7 +28,7 @@ export function LevelMap({ chapters, initialChapter }: LevelMapProps) {
                     : 'border-transparent text-white/55 hover:border-white/20 hover:text-white'
                 }`}
               >
-                <span className="w-6 text-xs tabular-nums text-white/40">{index || '★'}</span>
+                <span className="w-6 text-xs tabular-nums text-white/40">{badge}</span>
                 <span className="flex-1">{title}</span>
                 <span className="text-xs tabular-nums text-white/40">
                   {tiles.length ? `${done}/${tiles.length}` : 'Удахгүй'}
