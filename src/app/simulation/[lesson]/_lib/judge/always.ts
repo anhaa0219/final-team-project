@@ -3,7 +3,7 @@ import { cellCentre, DIR_HEADING, opposite, turnTo } from '../map/geometry';
 import { limitAt, minimumAt, onAsphalt } from '../map/surface';
 import { speedKmh } from '../vehicle';
 import { bodyOf, overlaps, PLAYER_BODY, WALKER_BODY } from './bodies';
-import type { Rule } from './context';
+import type { Rule, RuleContext } from './context';
 import type { Dir } from '@/lib/simLevels/types';
 import { isOverLimit } from '../speedLimit';
 
@@ -16,7 +16,7 @@ export const timeout: Rule = ({ world, level }) => {
   return world.time > limit ? 'Хугацаа дууслаа.' : null;
 };
 
-export const collision: Rule = ({ world, car }) => {
+export const collision = ({ world, car }: Pick<RuleContext, 'world' | 'car'>): string | null => {
   const me = { x: car.x, z: car.z, angle: car.heading };
   for (const agent of world.agents) {
     if (!agent.active || agent.done) continue;

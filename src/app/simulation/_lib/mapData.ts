@@ -1,10 +1,20 @@
 // What the level map shows: every chapter with its levels and whether each is passed, open or locked.
 import { z } from 'zod';
 import { CHAPTERS, chapterLevels, isLevelUnlocked, type Level } from '@/lib/levels';
+import { PARKING_CHAPTER } from '@/lib/simLevels/parking';
 
 export type TileState = 'passed' | 'open' | 'locked-progress' | 'locked-pay';
 export type ChapterTile = { id: string; position: number; state: TileState };
-export type MapChapter = { index: number; title: string; done: number; tiles: ChapterTile[] };
+export type MapChapter = {
+  index: number;
+  title: string;
+  badge: string; // the test chapter's number; ★ and P for the two that only exist here
+  isPractice: boolean; // not a test chapter: listed first
+  done: number;
+  tiles: ChapterTile[];
+};
+
+const PRACTICE_BADGES: Record<number, string> = { 0: '★', [PARKING_CHAPTER]: 'P' };
 
 function tileState(level: Level, passed: ReadonlySet<number>, fullAccess: boolean): TileState {
   // Without full access every level after the first is a paid lock, even one passed before.
@@ -22,7 +32,9 @@ export function buildChapters(passed: ReadonlySet<number>, fullAccess: boolean):
       state: tileState(level, passed, fullAccess),
     }));
     const done = levels.filter((level) => passed.has(level.number)).length;
-    return { index, title, done, tiles };
+    const practice = PRACTICE_BADGES[index];
+    const isPractice = practice !== undefined;
+    return { index, title, badge: practice ?? String(index), isPractice, done, tiles };
   });
 }
 

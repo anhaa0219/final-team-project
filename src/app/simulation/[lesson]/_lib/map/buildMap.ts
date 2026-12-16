@@ -1,6 +1,7 @@
 // Turns a level's tiles into what traffic and rules need: lanes, junction connectors, stop lines,
 // crosswalks and the asphalt area.
 import type { Face, SignType } from '@/lib/questions/types';
+import type { ParkingLot } from '@/lib/simLevels/parking/types';
 import type {
   Axis,
   Cell,
@@ -65,6 +66,7 @@ export type RoadMap = {
   asphalt: Rect[];
   extraSigns: PlacedSign[]; // signs read from the level's traffic (bus stops)
   extraSpots: SignSpot[]; // signs at a route metre rather than a tile start (no-stopping stretches)
+  parking?: ParkingLot; // a car park or kerb spaces beside the road
 };
 
 const DIRS: Dir[] = ['n', 'e', 's', 'w'];

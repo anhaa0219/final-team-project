@@ -179,7 +179,8 @@ function pavementSpots(map: RoadMap, offset: number, alongs: number[]): LampSpot
 
 export function streetTrees(map: RoadMap, seed: number): Spot[] {
   const random = seeded(seed * 31 + 3);
-  return pavementSpots(map, 2.6, [-15, -5, 5, 15]).filter(() => random() < 0.85);
+  const street = pavementSpots(map, 2.6, [-15, -5, 5, 15]).filter(() => random() < 0.85);
+  return [...street, ...(map.parking?.trees ?? []).map((tree) => ({ ...tree, side: 1 as const }))];
 }
 
 export function streetLamps(map: RoadMap): LampSpot[] {

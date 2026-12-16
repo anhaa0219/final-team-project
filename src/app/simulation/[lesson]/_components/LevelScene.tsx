@@ -27,6 +27,7 @@ import { RoadStructures } from './RoadStructures';
 import { TowedCar } from './TowedCar';
 import { TrafficCars } from './TrafficCars';
 import { Walkers } from './Walkers';
+import { ParkingArea } from './parking/ParkingArea';
 
 type LevelSceneProps = {
   map: RoadMap;
@@ -55,6 +56,7 @@ export function LevelScene({ map, sim, seed, sessionRef, input, hud, view }: Lev
       <RoadStructures map={map} />
       <MapSigns map={map} />
       <DirectionBoards map={map} />
+      {sim.parking && <ParkingArea lot={sim.parking} sessionRef={sessionRef} />}
       {sim.goal && <GoalMarker map={map} route={sim.player} goal={sim.goal} />}
       {noStopKerbs(sim).map(({ fromM, toM, dashed }) => (
         <NoStopStretch

@@ -1,5 +1,6 @@
 // One driving attempt on a course: fixed-step physics + the course's rule checks.
 // No React here so it can be reasoned about alone.
+import { cruiseThrottle } from './assist';
 import { followCabin, START_CABIN, type Cabin } from './cabin';
 import { DRIVING, type Course, type Verdict } from './course';
 import { canSelect, selectorInput, type Selector } from './gearbox';
@@ -7,6 +8,7 @@ import { START_POWERTRAIN, type Powertrain } from './powertrain';
 import {
   createVehicle,
   selectDirection,
+  speedKmh,
   stepVehicle,
   type DriveInput,
   type VehicleState,
@@ -49,20 +51,24 @@ export function beltedInput(cabin: Cabin, input: DriveInput): DriveInput {
   return cabin.belt ? input : { ...input, throttle: 0 };
 }
 
+/** What the pedals really do now: the selector, the belt and a creeping course all have a say. */
+function pedals({ course, car, cabin, selector }: Session, input: DriveInput): DriveInput {
+  const allowed = selectorInput(selector, beltedInput(cabin, input));
+  if (course.creepKmh === undefined) return allowed;
+  const most = cruiseThrottle(speedKmh(car), course.creepKmh);
+  return { ...allowed, throttle: Math.min(allowed.throttle, most) };
+}
+
 /** Advances the session in place. Returns true if the lesson status changed this frame. */
 export function advanceSession(session: Session, input: DriveInput, frameSeconds: number): boolean {
   session.throttle = 0;
   if (!session.running || session.verdict.status !== 'driving') return false;
-  session.throttle = selectorInput(session.selector, beltedInput(session.cabin, input)).throttle;
+  session.throttle = pedals(session, input).throttle;
   session.leftover += Math.min(frameSeconds, MAX_FRAME);
   const before = session.verdict.status;
   while (session.leftover >= STEP) {
     session.leftover -= STEP;
-    session.car = stepVehicle(
-      session.car,
-      selectorInput(session.selector, beltedInput(session.cabin, input)),
-      STEP,
-    );
+    session.car = stepVehicle(session.car, pedals(session, input), STEP);
     session.time += STEP;
     session.cabin = followCabin(session.cabin, session.car.heading);
     session.verdict = session.course.step(session.car, session.cabin, session.time, STEP);

@@ -1,14 +1,15 @@
 // The simulation's level catalogue: the five "Ерөнхий ойлголт" lessons, then the driving levels of
-// the 24 test chapters (same names and order as the tests).
+// the 24 test chapters (same names and order as the tests), then the parking exercises.
 import { z } from 'zod';
 import { TOPICS } from '@/lib/questions/topics';
 import { SIM_LEVELS } from '@/lib/simLevels';
+import { PARKING_CHAPTER } from '@/lib/simLevels/parking';
 import type { SimLevel } from '@/lib/simLevels/types';
 
 export type Level = {
   id: string; // '3' or '14.2' — the URL segment
   number: number; // lesson_progress.lesson_number: 3 or 14002
-  chapter: number; // 0 = Ерөнхий ойлголт, 1..24 = test chapters
+  chapter: number; // 0 = Ерөнхий ойлголт, 1..24 = test chapters, 25 = Зогсоолд тавих
   position: number; // 1-based within the chapter
   title: string;
   kind: 'intro' | 'drive';
@@ -27,6 +28,7 @@ const INTRO_TITLES = [
 export const CHAPTERS: { index: number; title: string }[] = [
   { index: 0, title: 'Ерөнхий ойлголт' },
   ...TOPICS.map((topic) => ({ index: topic.id, title: topic.title })),
+  { index: PARKING_CHAPTER, title: 'Зогсоолд тавих' },
 ];
 
 const INTRO: Level[] = INTRO_TITLES.map((title, i) => ({

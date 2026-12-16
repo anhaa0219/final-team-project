@@ -2,7 +2,7 @@
 // edge lines, stop lines and zebra stripes.
 import type { Dir, RoadTile } from '@/lib/simLevels/types';
 import { mergedSigns } from './autoSigns';
-import type { RoadMap } from './buildMap';
+import type { RoadMap, Rect } from './buildMap';
 import {
   axisOf,
   boxHalf,
@@ -149,6 +149,20 @@ function armStretch(dir: Dir, half: number, zebra: number): [number, number] {
   return sign > 0 ? [near, TILE / 2] : [-TILE / 2, -near];
 }
 
+/** A north–south edge line, opened where paving beside the road meets it (a car park's entrance). */
+function openAt(mark: MarkRect, paving: Rect[]): MarkRect[] {
+  const gap = paving.find(
+    ({ minX, maxX }) => Math.min(Math.abs(mark.x - minX), Math.abs(mark.x - maxX)) <= EDGE_IN_M,
+  );
+  if (!gap || mark.kind !== 'line' || mark.sx > mark.sz) return [mark];
+  const [from, to] = [mark.z - mark.sz / 2, mark.z + mark.sz / 2];
+  const pieces: [number, number][] = [
+    [from, Math.min(to, gap.minZ)],
+    [Math.max(from, gap.maxZ), to],
+  ];
+  return pieces.filter(([a, b]) => b > a).map(([a, b]) => ({ ...mark, z: (a + b) / 2, sz: b - a }));
+}
+
 export function markingRects(map: RoadMap): MarkRect[] {
   const rects: MarkRect[] = [];
   for (const tile of map.tiles) {
@@ -198,7 +212,8 @@ export function markingRects(map: RoadMap): MarkRect[] {
       );
     }
   }
-  return rects;
+  const paving = map.parking?.asphalt ?? [];
+  return rects.flatMap((rect) => openAt(rect, paving));
 }
 
 const TOOTH_M = 0.6;

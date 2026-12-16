@@ -5,6 +5,7 @@ import { GRADIENT_TEXT, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import type { RouteSketch as Sketch } from '../_lib/routeSketch';
 import { ControlsHint } from './ControlsHint';
 import { CoveredQuestions } from './CoveredQuestions';
+import { ParkingSketch } from './parking/ParkingSketch';
 import { RouteSketch } from './RouteSketch';
 import { CLEAR_OF_BACK } from '../_lib/safeArea';
 
@@ -42,7 +43,7 @@ export function LevelBriefing({
         </h1>
         <div className="flex flex-col items-start gap-4 sm:flex-row sm:gap-6">
           <p className="flex-1 text-base text-white/80 sm:text-lg">{sim.task}</p>
-          <RouteSketch sketch={sketch} />
+          {sim.parking ? <ParkingSketch lot={sim.parking} /> : <RouteSketch sketch={sketch} />}
         </div>
         <CoveredQuestions questions={questions} showAnswers={false} />
         <ControlsHint />

@@ -27,6 +27,7 @@ type MobileDriveControlsProps = {
   view: CameraView;
   speedLimit?: number; // the first-chapter lessons have one fixed limit
   onToggleView: () => void;
+  canCruise?: boolean; // Авто хурд: off where the car must creep (parking)
 };
 
 // Corners keep clear of notches and the home bar.
@@ -48,6 +49,7 @@ export function MobileDriveControls({
   view,
   speedLimit,
   onToggleView,
+  canCruise = true,
 }: MobileDriveControlsProps) {
   const snapshot = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
   const settings = useMobileSettings();
@@ -56,7 +58,8 @@ export function MobileDriveControls({
 
   // Авто хурд only in D with the belt on; otherwise the pedals alone drive the car.
   const limit = speedLimit ?? snapshot.limitKmh ?? 60;
-  const isCruising = settings.autoGas && snapshot.selector === 'D' && snapshot.cabin.belt;
+  const isCruising =
+    canCruise && settings.autoGas && snapshot.selector === 'D' && snapshot.cabin.belt;
   const cruise = isCruising ? cruiseTarget(limit) : null;
   useEffect(() => input.setCruise(cruise), [input, cruise]);
   useEffect(() => () => input.setCruise(null), [input]);
@@ -122,13 +125,15 @@ export function MobileDriveControls({
             selector={snapshot.selector}
             gear={snapshot.gear}
           />
-          <MobileTouchButton
-            label="Авто хурд"
-            isActive={settings.autoGas}
-            onPress={() => updateMobileSettings({ autoGas: !settings.autoGas })}
-          >
-            <MobileIcon name="auto" />
-          </MobileTouchButton>
+          {canCruise && (
+            <MobileTouchButton
+              label="Авто хурд"
+              isActive={settings.autoGas}
+              onPress={() => updateMobileSettings({ autoGas: !settings.autoGas })}
+            >
+              <MobileIcon name="auto" />
+            </MobileTouchButton>
+          )}
         </div>
         {/* Landscape phones: lever beside the pedals; tall screens (portrait) stack it above. */}
         <div className="flex items-end gap-2 [@media(min-height:520px)]:flex-col [@media(min-height:520px)]:items-end">
