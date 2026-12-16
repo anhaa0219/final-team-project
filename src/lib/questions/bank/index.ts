@@ -1,7 +1,6 @@
 import { z } from 'zod';
-import { galleryScene } from '@/lib/questions/bank/gallery';
 import { BankItemSchema, type BankItem } from '@/lib/questions/bank/sceneSchema';
-import type { Question } from '@/lib/questions/types';
+import type { Question, SignBoard } from '@/lib/questions/types';
 import t01 from './topic01.json';
 import t02 from './topic02.json';
 import t03 from './topic03.json';
@@ -55,6 +54,12 @@ const FILES: unknown[] = [
   t24,
 ];
 
+type GalleryItem = NonNullable<BankItem['gallery']>[number];
+
+function toBoard(item: GalleryItem): SignBoard {
+  return Array.isArray(item) ? { type: item[0], below: item[1] } : { type: item };
+}
+
 function toQuestion(item: BankItem, topic: number): Question {
   const base = {
     id: `q${item.id}`,
@@ -67,7 +72,7 @@ function toQuestion(item: BankItem, topic: number): Question {
     topic,
   };
   if (item.scene) return { ...base, ...item.scene };
-  if (item.gallery) return { ...base, ...galleryScene(item.gallery) };
+  if (item.gallery) return { ...base, gallery: item.gallery.map(toBoard) };
   return base;
 }
 
