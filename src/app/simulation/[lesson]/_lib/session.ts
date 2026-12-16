@@ -3,6 +3,7 @@
 import { followCabin, START_CABIN, type Cabin } from './cabin';
 import { DRIVING, type Course, type Verdict } from './course';
 import { canSelect, selectorInput, type Selector } from './gearbox';
+import { START_POWERTRAIN, type Powertrain } from './powertrain';
 import {
   createVehicle,
   selectDirection,
@@ -23,7 +24,8 @@ export type Session<C extends Course = Course> = {
   time: number;
   running: boolean;
   leftover: number;
-  throttle: number; // last pedal position, for engine sound
+  throttle: number; // the gas the car really gets (0 without the belt, in P / N or paused)
+  powertrain: Powertrain; // engine and gear, for the sound and the dashboard
 };
 
 export function createSession<C extends Course>(course: C): Session<C> {
@@ -38,6 +40,7 @@ export function createSession<C extends Course>(course: C): Session<C> {
     running: false,
     leftover: 0,
     throttle: 0,
+    powertrain: START_POWERTRAIN,
   };
 }
 
@@ -48,8 +51,9 @@ export function beltedInput(cabin: Cabin, input: DriveInput): DriveInput {
 
 /** Advances the session in place. Returns true if the lesson status changed this frame. */
 export function advanceSession(session: Session, input: DriveInput, frameSeconds: number): boolean {
-  session.throttle = input.throttle;
+  session.throttle = 0;
   if (!session.running || session.verdict.status !== 'driving') return false;
+  session.throttle = selectorInput(session.selector, beltedInput(session.cabin, input)).throttle;
   session.leftover += Math.min(frameSeconds, MAX_FRAME);
   const before = session.verdict.status;
   while (session.leftover >= STEP) {

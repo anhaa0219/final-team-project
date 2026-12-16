@@ -5,6 +5,8 @@ import type { DirectionalLight, Group } from 'three';
 import type { InputReader } from '../_hooks/useDrivingInput';
 import type { HudStore } from '../_lib/hudStore';
 import { pressCabin } from '../_lib/cabin';
+import { CAR_SOUNDS } from '../_lib/carSounds';
+import { stepPowertrain } from '../_lib/powertrain';
 import { advanceSession, selectGear, shiftDirection, type Session } from '../_lib/session';
 import { speedKmh } from '../_lib/vehicle';
 import { carLayout, type CameraView } from '../_lib/carLayout';
@@ -47,6 +49,12 @@ export function PlayerCar({ sessionRef, input, hud, view, night = false }: Playe
     }
     const changed = advanceSession(session, controls, delta);
     const { x, z, heading, vLong, yawRate } = session.car;
+    session.powertrain = stepPowertrain(
+      session.powertrain,
+      CAR_SOUNDS[model].powertrain,
+      { speedMs: Math.abs(vLong), throttle: session.throttle },
+      delta,
+    );
 
     car.current?.position.set(x, 0, z);
     car.current?.rotation.set(0, -heading, 0);
@@ -79,9 +87,9 @@ export function PlayerCar({ sessionRef, input, hud, view, night = false }: Playe
     m.sinceHud = 0;
     hud.set({
       speedKmh: speedKmh(session.car),
-      gear: session.car.gear,
+      gear: session.powertrain.gear,
       selector: session.selector,
-      rpm: session.car.rpm,
+      rpm: session.powertrain.rpm,
       timeSeconds: session.time,
       status: session.verdict.status,
       reason: session.verdict.reason,

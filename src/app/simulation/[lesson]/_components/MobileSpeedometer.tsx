@@ -9,7 +9,7 @@ type MobileSpeedometerProps = {
   speedKmh: number;
   limitKmh: number;
   selector: Selector;
-  gear: number;
+  gear: number | null;
 };
 
 function point(deg: number, radius: number): [number, number] {
