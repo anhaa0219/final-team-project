@@ -1,7 +1,9 @@
 'use client';
 import { useFrame } from '@react-three/fiber';
-import { Suspense, useRef, type RefObject } from 'react';
+import { Suspense, useMemo, useRef, type RefObject } from 'react';
 import type { Group, Mesh } from 'three';
+import { makeCityBus } from '@/lib/scene/cityBus';
+import { HALF_LENGTH } from '../_lib/traffic/driver';
 import { StreetCar } from '@/components/scene/StreetCar';
 import { trafficModel } from '@/components/scene/streetCars';
 import type { TrafficDef } from '@/lib/simLevels/types';
@@ -23,10 +25,14 @@ type TrafficCarsProps = { traffic: TrafficDef[]; sessionRef: RefObject<Session<L
 
 /** The level's other road users, moved every frame from the traffic simulation; lamps blink. */
 export function TrafficCars({ traffic, sessionRef }: TrafficCarsProps) {
+  const buses = useMemo(
+    () => traffic.map((def) => (def.kind === 'bus' ? makeCityBus('#2980b9') : null)),
+    [traffic],
+  );
   const cars = useRef<(Group | null)[]>([]);
   const lamps = useRef<(Mesh | null)[]>([]);
 
-  useFrame(() => {
+  useFrame((_, delta) => {
     const { world } = sessionRef.current.course;
     const blinkOn = Math.floor(world.time * 3) % 2 === 0;
     world.agents.forEach((agent, i) => {
@@ -35,6 +41,16 @@ export function TrafficCars({ traffic, sessionRef }: TrafficCarsProps) {
       car.visible = agent.active && !agent.done;
       car.position.set(agent.x, 0, agent.z);
       car.rotation.set(0, -agent.heading, 0);
+      const bus = buses[i];
+      if (bus) {
+        if (!car.visible) return;
+        for (const wheel of bus.wheels) wheel.rotation.x -= (agent.speed * delta) / bus.wheelRadius;
+        bus.blinkLeft.emissiveIntensity =
+          blinkOn && (agent.hazard || agent.signal === 'left') ? 3 : 0;
+        bus.blinkRight.emissiveIntensity =
+          blinkOn && (agent.hazard || agent.signal === 'right') ? 3 : 0;
+        return;
+      }
       LAMP_SPOTS.forEach((spot, l) => {
         const lamp = lamps.current[i * LAMP_SPOTS.length + l];
         if (lamp) lamp.visible = blinkOn && (agent.hazard || agent.signal === spot.side);
@@ -52,7 +68,9 @@ export function TrafficCars({ traffic, sessionRef }: TrafficCarsProps) {
             cars.current[i] = car;
           }}
         >
-          {def.kind === 'train' ? (
+          {buses[i] ? (
+            <primitive object={buses[i].group} scale={[1, 1, (2 * HALF_LENGTH.bus) / 11]} />
+          ) : def.kind === 'train' ? (
             <TrainCars />
           ) : (
             <StreetCar
@@ -61,19 +79,20 @@ export function TrafficCars({ traffic, sessionRef }: TrafficCarsProps) {
             />
           )}
           {def.siren && def.kind !== 'train' && <Beacons sessionRef={sessionRef} />}
-          {LAMP_SPOTS.map((spot, l) => (
-            <mesh
-              key={l}
-              position={[spot.x, 0.75, spot.z]}
-              visible={false}
-              ref={(lamp: Mesh | null) => {
-                lamps.current[i * LAMP_SPOTS.length + l] = lamp;
-              }}
-            >
-              <sphereGeometry args={[0.09, 8, 6]} />
-              <meshBasicMaterial color="#ffa21a" />
-            </mesh>
-          ))}
+          {!buses[i] &&
+            LAMP_SPOTS.map((spot, l) => (
+              <mesh
+                key={l}
+                position={[spot.x, 0.75, spot.z]}
+                visible={false}
+                ref={(lamp: Mesh | null) => {
+                  lamps.current[i * LAMP_SPOTS.length + l] = lamp;
+                }}
+              >
+                <sphereGeometry args={[0.09, 8, 6]} />
+                <meshBasicMaterial color="#ffa21a" />
+              </mesh>
+            ))}
         </group>
       ))}
     </Suspense>

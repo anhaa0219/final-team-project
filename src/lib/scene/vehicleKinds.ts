@@ -1,12 +1,13 @@
 import { makeCar, type BodyType, type CarView } from '@/lib/scene/carModel';
 import { makeMotorcycle } from '@/lib/scene/motorcycle';
 import { makeArticulatedBus, makeTanker, makeTractor, makeVan } from '@/lib/scene/specialVehicles';
-import { makeBus, makeTruck } from '@/lib/scene/vehicles';
+import { makeCityBus } from '@/lib/scene/cityBus';
+import { makeTruck } from '@/lib/scene/vehicles';
 import type { CarType, Passenger } from '@/lib/questions/types';
 
 const BUILDERS: Record<Exclude<CarType, BodyType | 'moto'>, (color: string) => CarView> = {
   truck: makeTruck,
-  bus: makeBus,
+  bus: makeCityBus,
   tanker: makeTanker,
   van: makeVan,
   artbus: makeArticulatedBus,
