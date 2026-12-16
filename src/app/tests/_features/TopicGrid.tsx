@@ -12,10 +12,14 @@ export async function TopicGrid() {
   return (
     <>
       {isLocked && <PaywallBanner />}
-      <CtaLink
-        href={isLocked ? '/pay' : '/tests/play'}
-        label={`Бүх сэдвээр тест өгөх (${QUESTIONS.length})`}
-      />
+      <div className="flex flex-wrap gap-3">
+        <CtaLink href={isLocked ? '/pay' : '/tests/play?topic=random'} label="Шалгалтын тест" />
+        <CtaLink
+          href={isLocked ? '/pay' : '/tests/play'}
+          label={`Бүх сэдвээр тест өгөх (${QUESTIONS.length})`}
+          variant="outline"
+        />
+      </div>
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {TOPICS.map((topic) => (
           <TopicRow
