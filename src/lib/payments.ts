@@ -239,7 +239,7 @@ export async function openPaymentId(userId: string, now: Date): Promise<string |
   }
 }
 
-export type OwnPayment = { status: PaymentStatus; accessUntil: Date | null };
+export type OwnPayment = { status: PaymentStatus; amountMnt: number; accessUntil: Date | null };
 
 /** The payment if it is this user's; null = not theirs or no such payment; undefined = DB failed. */
 export async function paymentForUser(
@@ -249,7 +249,11 @@ export async function paymentForUser(
   if (!db) return undefined;
   try {
     const [row] = await db
-      .select({ status: payments.status, accessUntil: payments.accessUntil })
+      .select({
+        status: payments.status,
+        amountMnt: payments.amountMnt,
+        accessUntil: payments.accessUntil,
+      })
       .from(payments)
       .where(and(eq(payments.id, intentId), eq(payments.userId, userId)))
       .limit(1);
