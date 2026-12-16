@@ -73,14 +73,9 @@ export type MarkDef =
 export type PropDef = { type: 'cone' | 'warning'; x: number; z: number };
 
 export type SignType = 'pedWarn' | 'straightRight' | 'straightLeft' | CatalogSign;
-export type SignDef = {
-  type: SignType;
-  x: number;
-  z: number;
-  face: Face;
-  below?: SignType;
-  label?: string;
-};
+/** One post: a sign, and the plate or second sign under it. */
+export type SignBoard = { type: SignType; below?: SignType };
+export type SignDef = SignBoard & { x: number; z: number; face: Face; label?: string };
 export type ArrowDef = { path: PathStep[]; color: string; phase: Phase; label?: string };
 
 export type CameraDef =
@@ -113,6 +108,7 @@ export type Question = {
   tip?: string;
   rule?: string; // ЗХД-ийн заалтын дугаар, жишээ нь '8.19' — legalinfo.mn дээрх эх сурвалж
   topic: number; // цахим шалгалтын сэдвийн дугаар (topics.ts)
+  gallery?: SignBoard[]; // зөвхөн тэмдэг асуусан асуулт: 3D биш, албан ёсны зургийг шууд харуулна
 } & Partial<Scene>;
 
 export type SceneQuestion = Question & Scene;

@@ -50,7 +50,7 @@ function signTexture(type: SignType) {
   if (!ctx) return texture;
   const image = new Image();
   image.onload = () => {
-    paintSignImage(ctx, IMAGE_PX, image, type);
+    paintSignImage(ctx, IMAGE_PX, image);
     texture.needsUpdate = true;
   };
   image.onerror = () => {

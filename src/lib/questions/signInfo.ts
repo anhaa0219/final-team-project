@@ -40,7 +40,8 @@ export const INFO_SIGNS = {
   // Нэмэлт хавтан
   dist150: { shape: 'plate', text: '150 м' },
   plateLeft: { shape: 'plate', text: '←' },
-  plateEnd: { shape: 'plate', text: '↓' },
+  plateEnd: { shape: 'plate', text: '↓' }, // үйлчлэх хүрээний төгсгөл
+  plateLane: { shape: 'plate', text: '▼' }, // тухайн эгнээнд л үйлчилнэ
   plateZone10: { shape: 'plate', text: '↑10м' },
   plateZone100: { shape: 'plate', text: '↑100м↑' },
   plateZone800: { shape: 'plate', text: '↑800м↑' },

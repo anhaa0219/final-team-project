@@ -1,5 +1,5 @@
 // Албан ёсны тэмдгийн зураг (MNS 4597:2014, Wikimedia Commons): /public/signs/<төрөл>.png.
-// Зохиогч ба лиценз: public/CREDITS.md. Өөрийн зураггүй хурдны тэмдэг "50"-ын зураг дээр тоогоо бичнэ.
+// Зохиогч ба лиценз: public/CREDITS.md. Зарим зайн, хурдны тоог албан ёсны зураг дээр сольж бичсэн.
 import type { SignType } from '@/lib/questions/types';
 
 const PICTURED: SignType[] = [
@@ -83,72 +83,78 @@ const PICTURED: SignType[] = [
   'schoolZone',
   'endSchoolZone',
   'deadEnd',
+  'railPost1',
+  'railPost2',
+  'railPost3',
+  'bend',
+  'doubleBend',
+  'chevronLeft',
+  'noTruckOvertake',
+  'distance70',
+  'speed20',
+  'speed40',
+  'speed60',
+  'speed70',
+  'endSpeed40',
+  'minSpeed30',
+  'stopLine',
+  'busLane',
+  'town',
+  'endTown',
+  'advised40',
+  'advised50',
+  'exitOneWayRight',
+  'exitOneWayLeft',
+  'deadEndLeft',
+  'emergencyLane',
+  'laneRightTurn',
+  'lanesTwoOne',
+  'detour',
+  'fuel',
+  'plateLeft',
+  'plateRight',
+  'plateBoth',
+  'plateEnd',
+  'plateLane',
+  'plateZone10',
+  'plateZone100',
+  'plateZone800',
+  'plate100',
+  'plate350',
+  'plateStop250',
+  'plateCar',
+  'plateKerb',
+  'plateTrailer',
+  'plateWork',
+  'plateWet',
+  'plateMainBL',
+  'plateMainBR',
+  'plateMainTL',
+  'plateMainTR',
 ];
 
-/** limit: black on white; end: grey under the stripes; min: white on blue. */
-type Renumber = { base: SignType; number: string; style: 'limit' | 'end' | 'min' };
-
-const RENUMBERED: Partial<Record<SignType, Renumber>> = {
-  speed20: { base: 'speed50', number: '20', style: 'limit' },
-  speed40: { base: 'speed50', number: '40', style: 'limit' },
-  speed60: { base: 'speed50', number: '60', style: 'limit' },
-  speed70: { base: 'speed50', number: '70', style: 'limit' },
-  endSpeed40: { base: 'endSpeed50', number: '40', style: 'end' },
-  minSpeed30: { base: 'minSpeed50', number: '30', style: 'min' },
+/** Second names of one official sign: 3.3.а, 1.15.а and 1.12. */
+const SAME_SIGN: Partial<Record<SignType, SignType>> = {
+  sideRoad: 'crossroads',
+  narrowsBoth: 'narrows',
+  skid: 'slippery',
 };
 
 /** The picture a sign is painted from, or undefined when it is drawn by hand. */
 export function signImageUrl(type: SignType): string | undefined {
-  const base = RENUMBERED[type]?.base ?? (PICTURED.includes(type) ? type : undefined);
+  const base = SAME_SIGN[type] ?? (PICTURED.includes(type) ? type : undefined);
   return base && `/signs/${base}.png`;
 }
 
-function disc(ctx: CanvasRenderingContext2D, size: number, radius: number, colour: string) {
-  ctx.fillStyle = colour;
-  ctx.beginPath();
-  ctx.arc(size / 2, size / 2, radius * size, 0, Math.PI * 2);
-  ctx.fill();
-}
-
-function renumber(ctx: CanvasRenderingContext2D, size: number, { number, style }: Renumber) {
-  const blue = ctx.getImageData(size / 2, size * 0.1, 1, 1).data;
-  if (style === 'limit') disc(ctx, size, 0.37, '#fff');
-  if (style === 'end') disc(ctx, size, 0.46, '#fff');
-  if (style === 'min') disc(ctx, size, 0.4, `rgb(${blue[0]}, ${blue[1]}, ${blue[2]})`);
-  ctx.fillStyle = style === 'limit' ? '#111' : style === 'end' ? '#8a8a8a' : '#fff';
-  ctx.font = `bold ${Math.round(size * 0.42)}px Arial, sans-serif`;
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText(number, size / 2, size * 0.52);
-  if (style !== 'end') return;
-  ctx.save();
-  ctx.beginPath();
-  ctx.arc(size / 2, size / 2, size * 0.47, 0, Math.PI * 2);
-  ctx.clip();
-  ctx.strokeStyle = '#111';
-  ctx.lineWidth = size * 0.012;
-  for (let i = -2; i <= 2; i++) {
-    const shift = i * size * 0.035;
-    ctx.beginPath();
-    ctx.moveTo(shift, size + shift);
-    ctx.lineTo(size + shift, shift);
-    ctx.stroke();
-  }
-  ctx.restore();
-}
-
-/** Paints the loaded picture centred on a square canvas, then a renumbered sign's own number. */
+/** Paints the loaded picture centred on a square canvas. */
 export function paintSignImage(
   ctx: CanvasRenderingContext2D,
   size: number,
   image: HTMLImageElement,
-  type: SignType,
 ) {
   const scale = Math.min(size / image.width, size / image.height);
   const width = image.width * scale;
   const height = image.height * scale;
   ctx.clearRect(0, 0, size, size);
   ctx.drawImage(image, (size - width) / 2, (size - height) / 2, width, height);
-  const variant = RENUMBERED[type];
-  if (variant) renumber(ctx, size, variant);
 }
