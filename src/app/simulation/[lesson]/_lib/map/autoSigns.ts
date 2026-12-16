@@ -83,7 +83,14 @@ function railSigns(tile: CrossTile): JunctionSigns {
     : { near: 'railCross', warn: 'railNoBarrier' };
 }
 
+/** Only two streets meeting at a right angle: a bend in the road, nobody to give way to. */
+function isBend(map: RoadMap, tile: CrossTile): boolean {
+  const arms = DIRS.filter((dir) => map.byCell.has(cellKey(neighbour(tile.at, dir))));
+  return arms.length === 2 && arms[1] !== opposite(arms[0]);
+}
+
 function junctionSigns(map: RoadMap, tile: CrossTile): PlacedSign[] {
+  if (isBend(map, tile)) return [];
   const isRail = isRailCrossing(map, tile);
   return DIRS.flatMap((dir) => {
     const before = neighbour(tile.at, opposite(dir));

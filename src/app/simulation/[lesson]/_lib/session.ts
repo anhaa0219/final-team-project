@@ -63,6 +63,11 @@ export function advanceSession(session: Session, input: DriveInput, frameSeconds
     session.cabin = followCabin(session.cabin, session.car.heading);
     session.verdict = session.course.step(session.car, session.cabin, session.time, STEP);
     if (session.verdict.status !== 'driving') break;
+    const { moveTo } = session.verdict;
+    if (moveTo) {
+      session.car = createVehicle(moveTo.x, moveTo.z, moveTo.heading);
+      session.selector = 'D';
+    }
   }
   return session.verdict.status !== before;
 }
