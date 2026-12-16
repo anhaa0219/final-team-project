@@ -1,13 +1,15 @@
 // The polyline a road user drives: lanes, junction connectors and an optional lane change.
 import type { Dir, RouteDef } from '@/lib/simLevels/types';
+import { backedPath } from './backInto';
 import { crossIdOf, type Movement, type RoadMap } from './buildMap';
 import {
-  boxHalf,
+  boxHalfOf,
   CROSSWALK_DEPTH,
   STOP_GAP,
   cellCentre,
   cellKey,
   laneOffset,
+  laneCount,
   lanesOf,
   neighbour,
   offsetPoint,
@@ -16,6 +18,7 @@ import {
   turnTo,
   type Point,
 } from './geometry';
+import { againstRingPoints } from './ring';
 
 export type RouteCrossing = {
   movement: Movement;
@@ -31,10 +34,11 @@ export type RoutePath = {
   cumulative: number[]; // distance along the path at each point
   length: number;
   crossings: RouteCrossing[];
+  backing?: [number, number]; // the stretch driven backwards (the car faces against the path)
 };
 
 const SAMPLE_M = 5;
-const LANE_CHANGE_M = 25;
+export const LANE_CHANGE_M = 25;
 const MAX_CELLS = 200;
 const U_TURN_STEPS = 10;
 
@@ -57,6 +61,10 @@ function uTurnArc(centre: Point, dir: Dir, s: number, radius: number): Point[] {
 }
 
 export function routePath(map: RoadMap, route: RouteDef): RoutePath {
+  return route.backInto ? backedPath(map, route, drivenPath) : drivenPath(map, route);
+}
+
+function drivenPath(map: RoadMap, route: RouteDef): RoutePath {
   const points: Point[] = [];
   const cumulative: number[] = [];
   const crossings: RouteCrossing[] = [];
@@ -81,7 +89,7 @@ export function routePath(map: RoadMap, route: RouteDef): RoutePath {
     if (!tile) break;
     const centre = cellCentre(cell);
     const lanes = lanesOf(tile);
-    lane = Math.min(lane, lanes - 1);
+    if (tile.kind === 'road') lane = Math.min(lane, laneCount(tile) - 1); // a one-way road has more
     if (tile.kind === 'road') {
       const tileStart = along();
       const first: number = resumeS ?? -TILE / 2;
@@ -104,22 +112,37 @@ export function routePath(map: RoadMap, route: RouteDef): RoutePath {
             change = null;
           }
         }
-        if (route.pass) offset -= 2 * laneOffset(lanes, lane) * passShare(at, route.pass);
+        // passing: into the oncoming lane, or on a three-lane road into the shared middle one
+        const passBy = tile.middle ? laneOffset(lanes, lane) : 2 * laneOffset(lanes, lane);
+        if (route.pass) offset -= passBy * passShare(at, route.pass);
         push(offsetPoint(centre, dir, s, offset));
       }
       if (resumeS !== null) continue; // turned back: the rest of this tile the other way
     } else {
-      const half = boxHalf(lanes);
-      push(offsetPoint(centre, dir, -TILE / 2, laneOffset(lanes, lane)));
-      push(offsetPoint(centre, dir, -half, laneOffset(lanes, lane)));
+      const half = boxHalfOf(tile);
       const turn = turns.shift() ?? 'straight';
+      // passing straight through a box (a driveway): stays out in the oncoming lane
+      const pass = turn === 'straight' ? route.pass : undefined;
+      const passBy = (tile.middle ? 1 : 2) * laneOffset(lanes, lane);
+      const swerve = (point: Point): Point => {
+        const last = points.at(-1);
+        const at = along() + (last ? Math.hypot(point.x - last.x, point.z - last.z) : 0);
+        return pass ? offsetPoint(point, dir, 0, -passBy * passShare(at, pass)) : point;
+      };
+      push(swerve(offsetPoint(centre, dir, -TILE / 2, laneOffset(lanes, lane))));
+      push(swerve(offsetPoint(centre, dir, -half, laneOffset(lanes, lane))));
       const crossId = crossIdOf(tile);
       const connector = map.connectors.find(
         (c) => c.crossId === crossId && c.from === dir && c.turn === turn && c.fromLane === lane,
       );
       if (!connector) break; // no road that way: the route ends at the junction
       const startM = along();
-      connector.points.forEach(push);
+      const against = { from: lane, to: connector.toLane }; // the wrong way round a roundabout
+      const isAgainst = route.againstRing === true && tile.round === true;
+      (isAgainst
+        ? againstRingPoints(tile, dir, turnTo(dir, turn), against)
+        : connector.points
+      ).forEach((point) => push(swerve(point)));
       const lineGap = tile.crosswalks ? CROSSWALK_DEPTH + STOP_GAP : STOP_GAP;
       crossings.push({
         movement: { crossId, from: dir, turn },
@@ -131,7 +154,7 @@ export function routePath(map: RoadMap, route: RouteDef): RoutePath {
       });
       dir = turnTo(dir, turn);
       lane = connector.toLane;
-      push(offsetPoint(centre, dir, TILE / 2, laneOffset(lanes, lane)));
+      push(swerve(offsetPoint(centre, dir, TILE / 2, laneOffset(lanes, lane))));
     }
     cell = neighbour(cell, dir);
   }

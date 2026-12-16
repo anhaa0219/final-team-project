@@ -156,4 +156,23 @@ export const CHAPTER_18: SimLevel[] = [
     flawReason: REASON.pass,
     questions: ['18.3'],
   },
+  {
+    ...BASE,
+    id: '18.7',
+    position: 7,
+    title: 'Хорооллоор дамжин өнгөрөхгүй',
+    task: 'Баруун тийшх гол замаар явна. Шулуун урдах хорооллын зам дөт ч, хорооллын замыг дамжин өнгөрөхөд ашиглахгүй: баруун дохио (E) асааж баруун тийш эргэ.',
+    law: {
+      clause: null,
+      text: 'Хорооллын доторх замыг дамжин өнгөрөх зорилгоор ашиглахыг хориглоно. Хороололд зөвхөн тэнд очих бол орно.',
+    },
+    tiles: withRows(plus(2, { control: 'none' }, { arm: 3 }), [3, 4, 5], YARD),
+    limitKmh: 60,
+    player: { at: [0, 0], dir: 'n', turns: ['right'] },
+    flawRoute: { turns: ['straight'] },
+    rules: ['signal'],
+    flaw: 'wrongTurn',
+    flawReason: 'Буруу тийш эргэлээ.',
+    questions: ['18.7'],
+  },
 ];

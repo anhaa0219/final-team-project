@@ -9,17 +9,28 @@ import { trafficModel } from '@/components/scene/streetCars';
 import type { TrafficDef } from '@/lib/simLevels/types';
 import type { LevelCourse } from '../_lib/levelCourse';
 import type { Session } from '../_lib/session';
+import { AmberBeacon } from './AmberBeacon';
 import { Beacons } from './Beacons';
+import { Bicycle } from './Bicycle';
+import { ConvoyHeadlights } from './ConvoyHeadlights';
 import { TrainCars } from './TrainCars';
+import { WorksBarrier } from './WorksBarrier';
 
 const PAINTS = ['#ecf0f1', '#2c3e50', '#7f8c8d', '#2980b9', '#c0392b', '#16a085', '#8e44ad'];
 const SIREN_PAINT = '#f4f6f6';
+const BEACON_PAINT = '#e67e22'; // road-service orange
+const CAR_ROOF_M = 1.55; // hatchback roof, where Beacons sit too
 const LAMP_SPOTS = [
   { side: 'left', x: -0.85, z: -2.1 },
   { side: 'left', x: -0.85, z: 2.1 },
   { side: 'right', x: 0.85, z: -2.1 },
   { side: 'right', x: 0.85, z: 2.1 },
 ] as const;
+
+/** Cars, trucks and trains carry blinking corner lamps; buses have their own, bikes and barriers none. */
+function hasCornerLamps(def: TrafficDef): boolean {
+  return def.kind !== 'bus' && def.kind !== 'bike' && def.kind !== 'works';
+}
 
 type TrafficCarsProps = { traffic: TrafficDef[]; sessionRef: RefObject<Session<LevelCourse>> };
 
@@ -72,14 +83,31 @@ export function TrafficCars({ traffic, sessionRef }: TrafficCarsProps) {
             <primitive object={buses[i].group} scale={[1, 1, (2 * HALF_LENGTH.bus) / 11]} />
           ) : def.kind === 'train' ? (
             <TrainCars />
+          ) : def.kind === 'bike' ? (
+            <Bicycle sessionRef={sessionRef} index={i} />
+          ) : def.kind === 'works' ? (
+            <WorksBarrier
+              keepSide={def.keepSide}
+              hasBeacon={def.beacon === true}
+              sessionRef={sessionRef}
+            />
           ) : (
             <StreetCar
-              model={def.siren ? 'hatchback' : trafficModel(i)}
-              paint={def.siren ? SIREN_PAINT : PAINTS[i % PAINTS.length]}
+              model={def.siren || def.beacon ? 'hatchback' : trafficModel(i)}
+              paint={
+                def.siren ? SIREN_PAINT : def.beacon ? BEACON_PAINT : PAINTS[i % PAINTS.length]
+              }
             />
           )}
-          {def.siren && def.kind !== 'train' && <Beacons sessionRef={sessionRef} />}
-          {!buses[i] &&
+          {(def.siren || def.escort) && def.kind !== 'train' && <Beacons sessionRef={sessionRef} />}
+          {def.escort && !def.siren && def.kind === 'car' && <ConvoyHeadlights />}
+          {def.beacon && def.kind !== 'works' && def.kind !== 'bike' && (
+            <AmberBeacon
+              sessionRef={sessionRef}
+              position={[0, buses[i]?.roofHeight ?? CAR_ROOF_M, 0.2]}
+            />
+          )}
+          {hasCornerLamps(def) &&
             LAMP_SPOTS.map((spot, l) => (
               <mesh
                 key={l}

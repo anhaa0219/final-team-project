@@ -29,7 +29,7 @@ export const CORE: SimLevel[] = [
     rules: ['yieldVehicle'],
     flaw: 'noYield',
     flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
-    questions: ['14.32', '14.33'],
+    questions: ['14.32', '14.33', '14.42'],
   },
   {
     ...BASE,
@@ -158,6 +158,6 @@ export const CORE: SimLevel[] = [
     rules: ['yieldVehicle', 'signal'],
     flaw: 'noYield',
     flawReason: 'Давуу эрхтэй тээврийн хэрэгсэлд зам тавьсангүй.',
-    questions: ['14.55'],
+    questions: ['14.55', '14.52'],
   },
 ];

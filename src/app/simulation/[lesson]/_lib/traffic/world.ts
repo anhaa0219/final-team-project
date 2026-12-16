@@ -2,6 +2,7 @@
 import type { SimLevel, TrafficDef } from '@/lib/simLevels/types';
 import type { RoadMap } from '../map/buildMap';
 import { buildLevelMap } from '../map/levelMap';
+import { backedAlong } from '../map/backedTracking';
 import { projectOnPath } from '../map/route';
 import { createAgent, driveAgent, TRAFFIC_STYLE, type Agent, type DriverStyle } from './driver';
 import { createOfficers, stepOfficers, type OfficerState } from './officer';
@@ -22,12 +23,14 @@ export type World = {
 
 /** How the ghost drives a level when it makes no mistake. */
 export function carefulStyle(level: SimLevel): DriverStyle {
-  return { ...TRAFFIC_STYLE, speedKmh: level.limitKmh + 40, limitOffsetKmh: -5, timeGapS: 2 };
+  const speedKmh = level.capKmh !== undefined ? level.capKmh - 5 : level.limitKmh + 40;
+  return { ...TRAFFIC_STYLE, speedKmh, limitOffsetKmh: -5, timeGapS: 2 };
 }
 
-/** Sirens and trains keep going: no lights, no giving way. */
+/** Sirens, their escorted convoy and trains keep going: no lights, no giving way. A yellow
+ *  beacon (`def.beacon`: works, slow vehicle) is no priority: it drives like everyone else. */
 function styleOf(def: TrafficDef): DriverStyle {
-  const isPriority = def.siren === true || def.kind === 'train';
+  const isPriority = def.siren === true || def.escort === true || def.kind === 'train';
   const style = { ...TRAFFIC_STYLE, speedKmh: def.speedKmh };
   return isPriority ? { ...style, obeysLights: false, obeysOfficer: false, yields: false } : style;
 }
@@ -55,8 +58,14 @@ export function createWorld(level: SimLevel): World {
         startS: def.delayS,
         startAtPlayerM: def.startAtPlayerM,
         stopAtM: def.stopAtM,
-        siren: def.siren === true || def.kind === 'train', // a train never stops for cars
+        // a train never stops for cars; a convoy keeps together behind its siren
+        siren: def.siren === true || def.escort === true || def.kind === 'train',
         hazard: def.hazard,
+        goAfterS: def.goAfterS,
+        passFirst: def.passFirst,
+        keepSide: def.keepSide,
+        beacon: def.beacon,
+        slowPastKmh: def.slowPastKmh,
       }),
     ),
     walkers: (level.walkers ?? []).map((def) => createWalker(map, def, level.player.dir)),
@@ -71,7 +80,7 @@ export function syncPlayer(world: World, pose: PlayerPose): void {
   let hit = projectOnPath(player.path, pose.x, pose.z, player.along - 10, player.along + 30);
   if (hit.distance > 5) hit = projectOnPath(player.path, pose.x, pose.z);
   [player.x, player.z, player.heading, player.speed] = [pose.x, pose.z, pose.heading, pose.speed];
-  player.along = hit.along;
+  player.along = player.path.backing ? backedAlong(player.path, pose, player.along) : hit.along;
 }
 
 export function stepWorld(world: World, pose: PlayerPose, dt: number): void {

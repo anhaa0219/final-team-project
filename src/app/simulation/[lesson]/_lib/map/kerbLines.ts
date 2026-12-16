@@ -5,7 +5,7 @@ import type { CrossTile, Dir } from '@/lib/simLevels/types';
 import { isRailCrossing, mergedSigns } from './autoSigns';
 import type { RoadMap } from './buildMap';
 import {
-  boxHalf,
+  boxHalfOf,
   cellCentre,
   cellKey,
   CROSSWALK_DEPTH,
@@ -38,11 +38,11 @@ const kerbOffset = (lanes: number) => lanes * LANE_WIDTH - LINE_IN_M;
 
 /** How far a junction's no-stopping area starts from its centre: the box and its zebras. */
 const junctionReach = (tile: CrossTile) =>
-  boxHalf(lanesOf(tile)) + (tile.crosswalks ? CROSSWALK_DEPTH : 0);
+  boxHalfOf(tile) + (tile.crosswalks ? CROSSWALK_DEPTH : 0);
 
 function zebraLines(map: RoadMap): KerbSegment[] {
   return map.crosswalks.flatMap((zebra) => {
-    if (zebra.crossId) return []; // a junction's zebras lie inside its own 5 m
+    if (zebra.crossId || zebra.unmarked) return []; // a junction's zebras lie inside its own 5 m
     const travels: Dir[] = zebra.axis === 'ew' ? ['n', 's'] : ['e', 'w'];
     const side = zebra.halfLength - LINE_IN_M;
     return travels.map((dir) => ({

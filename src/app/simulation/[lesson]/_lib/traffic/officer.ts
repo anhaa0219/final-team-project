@@ -5,7 +5,7 @@ import type { OfficerPose } from '@/lib/questions/types';
 import type { CrossTile, Dir, OfficerPhase, Turn } from '@/lib/simLevels/types';
 import type { Crosswalk, Movement, RoadMap } from '../map/buildMap';
 import { crossIdOf } from '../map/buildMap';
-import { opposite, turnTo } from '../map/geometry';
+import { opposite, turnTo, arrowTurn } from '../map/geometry';
 import { walkersMayCross } from './lights';
 import type { World } from './world';
 
@@ -69,7 +69,9 @@ export function officerAt(world: World, crossId: string): OfficerPhase | null {
 /** The officer's call for this movement, or null when no officer stands at its junction. */
 export function officerCall(world: World, movement: Movement): OfficerCall | null {
   const phase = officerAt(world, movement.crossId);
-  return phase ? officerSays(phase.pose, phase.facing, movement.from, movement.turn) : null;
+  return phase
+    ? officerSays(phase.pose, phase.facing, movement.from, arrowTurn(movement.turn))
+    : null;
 }
 
 export function officerCanStop(world: World, crossId: string): boolean {

@@ -57,6 +57,6 @@ export const ARROWS: SimLevel[] = [
     rules: ['redLight'],
     flaw: 'runRed',
     flawReason: REASON.red,
-    questions: ['7.14', '9.59'],
+    questions: ['7.14', '9.59', '9.60'],
   },
 ];

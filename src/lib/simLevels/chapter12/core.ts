@@ -1,12 +1,13 @@
 // Бүлэг 12 — Гүйцэж түрүүлэх ба гүйцэх: хаана болох, хаана болохгүй, зайгаа хэрхэн барих.
-import { leader, oncoming, REASON } from './common';
-import { column, plus, railAcross, signAt, withRows } from './tiles';
-import type { SimLevel } from './types';
+import { leader, oncoming, REASON } from '../common';
+import { withDriveway } from '../driveways';
+import { column, plus, railAcross, signAt, withRows } from '../tiles';
+import type { SimLevel } from '../types';
 
 const BASE = { chapter: 12, limitKmh: 60 } as const;
 const ROWS = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
 
-export const CHAPTER_12: SimLevel[] = [
+export const CORE: SimLevel[] = [
   {
     ...BASE,
     id: '12.1',
@@ -240,5 +241,93 @@ export const CHAPTER_12: SimLevel[] = [
     flaw: 'badOvertake',
     flawReason: REASON.pass,
     questions: ['12.14'],
+  },
+  {
+    ...BASE,
+    id: '12.12',
+    position: 12,
+    title: 'Өөдөөс ойртвол эгнээндээ үлд',
+    task: 'Урд удаан ачааны машин явна, гүйцэж болох хэсэг. Өөдөөс машин ойртож байвал гарахгүй: хурдаа хасаж эгнээндээ үлд, зам чөлөөтэй болмогц гүйц.',
+    law: {
+      clause: null,
+      text: 'Гүйцэж түрүүлэхийн өмнө эсрэг урсгалын эгнээ хангалттай зайд чөлөөтэй эсэхийг шалгана. Өөдөөс тээврийн хэрэгсэл ойртвол хурдаа хасаж эгнээндээ буцна.',
+    },
+    tiles: column(ROWS),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [leader('truck', 25), ...oncoming(9, 2, 4, 50)],
+    passing: [{ fromM: 70, toM: 380, allowed: true }],
+    rules: ['yieldOncoming'],
+    flaw: 'noYield',
+    flawReason: REASON.yieldOncoming,
+    questions: ['12.1'],
+  },
+  {
+    ...BASE,
+    id: '12.13',
+    position: 13,
+    title: 'Сургуулийн бүсэд биш, буудлын хажууд',
+    task: 'Ажлын өдөр, 7.30-19.00 цаг. Сургууль орчмын бүсэд гүйцэж түрүүлэхийг хориглоно: ачааны машины араас зайтай яв. Бүс дууссаны дараа автобусны буудлын хажууд гүйцэж болно — буудал дээрх хүмүүст анхаар.',
+    law: {
+      clause: null,
+      text: 'Сургууль орчмын бүсэд тэмдэгт заасан хугацаанд (ажлын өдөр 7.30-19.00) гүйцэж түрүүлэхийг хориглоно. Автобусны буудлын хэсэгт гүйцэж түрүүлэхийг хориглоогүй.',
+    },
+    tiles: signAt(
+      signAt(
+        signAt(
+          withRows(column(ROWS), [6], { busStop: true }),
+          [0, 6],
+          [{ type: 'busStop', dir: 'n' }],
+        ),
+        [0, 1],
+        [{ type: 'children', dir: 'n', below: 'schoolZone' }],
+      ),
+      [0, 4],
+      [{ type: 'endSchoolZone', dir: 'n' }],
+    ),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [leader('truck', 25)],
+    passing: [
+      { fromM: 40, toM: 165, allowed: false },
+      { fromM: 205, toM: 380, allowed: true },
+    ],
+    rules: [],
+    flaw: 'badOvertake',
+    flawReason: REASON.pass,
+    questions: ['12.11', '12.13'],
+  },
+  {
+    ...BASE,
+    id: '12.14',
+    position: 14,
+    title: 'Шатахуун станцын гарцын хажууд гүйцэх',
+    task: 'Шатахуун станцын гарц уулзвар биш: өөдөөс машин ирэхгүй бол удаан ачааны машиныг гарцын хажууд гүйцэж болно. Харин цаад уулзварт гүйцэж болохгүй — түүнээс өмнө өөрийн эгнээндээ буц.',
+    law: {
+      clause: null,
+      text: 'Замын зэргэлдээх нутаг дэвсгэрээс гарах газар уулзвар биш тул түүний хажууд гүйцэж түрүүлэхийг хориглоогүй. Тэнцүү замын уулзварт гүйцэж түрүүлэхийг хориглоно.',
+    },
+    tiles: signAt(
+      withDriveway(plus(7, { control: 'none' }), 3, 'right'),
+      [0, 2],
+      [{ type: 'fuel', dir: 'n' }],
+    ),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: [
+      leader('truck', 25),
+      {
+        id: 'fuelCar',
+        kind: 'car',
+        route: { at: [1, 3], dir: 'w', turns: ['right'] },
+        speedKmh: 20,
+        delayS: 4,
+      },
+    ],
+    passing: [
+      { fromM: 70, toM: 200, allowed: true },
+      { fromM: 250, toM: 310, allowed: false },
+    ],
+    rules: [],
+    flaw: 'badOvertake',
+    flawReason: REASON.pass,
+    questions: ['12.9'],
   },
 ];

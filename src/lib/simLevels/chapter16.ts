@@ -1,5 +1,5 @@
 // Бүлэг 16 — Төмөр замын гарам нэвтрэх: галт тэрэг үргэлж давуу, гэрэл, тэмдгийг дагах.
-import { GREEN_WAVE, leader, REASON } from './common';
+import { GREEN_WAVE, jamPast, leader, REASON } from './common';
 import { column, signAt } from './tiles';
 import type { CrossTile, SimLevel, Tile, TileSign, TrafficDef } from './types';
 
@@ -216,5 +216,23 @@ export const CHAPTER_16: SimLevel[] = [
     flaw: 'rollStop',
     flawReason: 'Зогс тэмдгийн өмнө бүрэн зогссонгүй.',
     questions: ['16.9'],
+  },
+  {
+    ...BASE,
+    id: '16.11',
+    position: 11,
+    title: 'Гарамын цаана түгжрэл',
+    task: 'Гарамын цаана машинууд зогсож байна. Гарам дээр зогсож болохгүй: гарамын өмнө хүлээгээд, цаана зай гарсны дараа гар.',
+    law: {
+      clause: null,
+      text: 'Түгжрэлээс болж гарам дээр зогсохоор бол гарам нээлттэй, галт тэрэг харагдахгүй байсан ч гарам руу орохыг хориглоно.',
+    },
+    tiles: crossing('main', [{ type: 'railNoBarrier', dir: 'n' }]),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: jamPast(109, 22),
+    rules: ['keepClear'],
+    flaw: 'enterBlocked',
+    flawReason: REASON.keepClear,
+    questions: ['16.14'],
   },
 ];

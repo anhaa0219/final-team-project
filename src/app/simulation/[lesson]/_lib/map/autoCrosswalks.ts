@@ -26,7 +26,7 @@ function busySpots(level: SimLevel, map: RoadMap): Point[] {
 /** A plain (no rail, no zebra) road tile whose both ends join plain road, not a junction or the edge. */
 function isMidBlock(map: RoadMap, cell: Cell): boolean {
   const tile = map.byCell.get(cellKey(cell));
-  if (tile?.kind !== 'road' || tile.rail || tile.crosswalk) return false;
+  if (tile?.kind !== 'road' || tile.rail || tile.crosswalk || tile.unmarkedCrossing) return false;
   const ends = tile.axis === 'ns' ? (['n', 's'] as const) : (['e', 'w'] as const);
   return ends.every((end) => map.byCell.get(cellKey(neighbour(cell, end)))?.kind === 'road');
 }

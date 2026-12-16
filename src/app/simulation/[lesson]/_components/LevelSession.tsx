@@ -95,6 +95,7 @@ export function LevelSession({
           input={drive.input}
           hud={drive.hud}
           view={drive.view}
+          hasTriangle={sim.goal?.triangleM !== undefined || sim.rules.includes('towTriangle')}
           onToggleView={drive.toggleView}
           canCruise={!sim.parking}
         />

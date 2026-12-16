@@ -1,4 +1,5 @@
-// The driver's switches: turn signals, hazard lights, headlights and seat belt. Pure state.
+// The driver's switches: turn signals, hazard lights, headlights, seat belt and the warning
+// triangle. Pure state.
 
 export type Signal = 'left' | 'right' | null;
 export type Headlights = 'off' | 'low' | 'high';
@@ -8,18 +9,20 @@ export type Cabin = {
   hazard: boolean;
   lights: Headlights;
   belt: boolean;
+  triangle: boolean; // the warning triangle is out behind the car
   signalOnSince: number | null; // session time the signal came on
   turnStartHeading: number | null; // heading when the signal came on
   lastHeading: number | null; // heading at the previous step, to see when steering settles
 };
 
-export type CabinKey = 'signalLeft' | 'signalRight' | 'hazard' | 'lights' | 'belt';
+export type CabinKey = 'signalLeft' | 'signalRight' | 'hazard' | 'lights' | 'belt' | 'triangle';
 
 export const START_CABIN: Cabin = {
   signal: null,
   hazard: false,
   lights: 'off',
   belt: false,
+  triangle: false,
   signalOnSince: null,
   turnStartHeading: null,
   lastHeading: null,
@@ -56,6 +59,8 @@ export function pressCabin(cabin: Cabin, key: CabinKey, time: number, heading: n
       return { ...cabin, lights: NEXT_LIGHTS[cabin.lights] };
     case 'belt':
       return { ...cabin, belt: !cabin.belt };
+    case 'triangle':
+      return { ...cabin, triangle: !cabin.triangle };
   }
 }
 

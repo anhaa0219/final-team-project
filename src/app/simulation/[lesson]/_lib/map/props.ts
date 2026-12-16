@@ -4,7 +4,8 @@ import type { Face } from '@/lib/questions/types';
 import { mergedSigns } from './autoSigns';
 import type { RoadMap, SignSpot } from './buildMap';
 import {
-  boxHalf,
+  boxHalfOf,
+  roadEdge,
   cellAt,
   cellCentre,
   cellKey,
@@ -47,14 +48,25 @@ export function faceTowards(dir: Dir): Face {
 function tileSigns(map: RoadMap): SignSpot[] {
   return map.tiles.flatMap((tile) => {
     const centre = cellCentre(tile.at);
-    const lanes = lanesOf(tile);
     const ahead =
       tile.kind === 'cross'
-        ? -(boxHalf(lanes) + (tile.crosswalks ? CROSSWALK_DEPTH : 0) + 6)
+        ? -(boxHalfOf(tile) + (tile.crosswalks ? CROSSWALK_DEPTH : 0) + 6)
         : -TILE / 2 + 4;
-    return (mergedSigns(map).get(cellKey(tile.at)) ?? []).map((sign, i) => {
-      const spot = offsetPoint(centre, sign.dir, ahead + i * 1.2, lanes * LANE_WIDTH + KERB_M);
-      return { type: sign.type, ...spot, face: faceTowards(sign.dir) };
+    const signs = mergedSigns(map).get(cellKey(tile.at)) ?? [];
+    return signs.map((sign, i) => {
+      const side = sign.left ? -1 : 1; // a sign on the left-hand pavement (one-way roads)
+      // Signs for the same approach and pavement stand one behind another, 1.2 m apart.
+      const before = signs
+        .slice(0, i)
+        .filter((other) => other.dir === sign.dir && !other.left === !sign.left).length;
+      const spot = offsetPoint(
+        centre,
+        sign.dir,
+        ahead + before * 1.2,
+        side * (roadEdge(tile) + KERB_M),
+      );
+      const placed = { type: sign.type, ...spot, face: faceTowards(sign.dir) };
+      return sign.below ? { ...placed, below: sign.below } : placed;
     });
   });
 }
@@ -63,6 +75,7 @@ function tileSigns(map: RoadMap): SignSpot[] {
  *  junction only traffic coming in reads it: the one leaving would have it inside the junction. */
 function crosswalkSigns(map: RoadMap): SignSpot[] {
   return map.crosswalks.flatMap((zebra) => {
+    if (zebra.footway || zebra.unmarked) return []; // a driveway pavement or an unpainted crossing
     const centre = cellCentre(cellAt(zebra.x, zebra.z));
     const travels = (zebra.axis === 'ew' ? ['n', 's'] : ['e', 'w']) as Dir[];
     const readers = zebra.crossId
@@ -107,7 +120,7 @@ export function lightPosts(map: RoadMap, hasLight = true): LightPost[] {
     const far = offsetPoint(
       cellCentre(tile.at),
       line.dir,
-      boxHalf(lanes) + (tile.crosswalks ? CROSSWALK_DEPTH : 0) + 1.5,
+      boxHalfOf(tile) + (tile.crosswalks ? CROSSWALK_DEPTH : 0) + 1.5,
       lanes * LANE_WIDTH + KERB_M,
     );
     return [

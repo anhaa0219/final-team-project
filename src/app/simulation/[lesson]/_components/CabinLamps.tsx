@@ -31,6 +31,7 @@ export function CabinLamps({ cabin, timeSeconds }: { cabin: Cabin; timeSeconds: 
         icon={cabin.lights === 'high' ? '◉' : '◐'}
       />
       <Lamp isOn={cabin.belt} label="Хамгаалах бүс (B)" icon="⛓" />
+      {cabin.triangle && <Lamp isOn label="Ослын зогсолтын тэмдэг (T)" icon="▲" />}
     </div>
   );
 }

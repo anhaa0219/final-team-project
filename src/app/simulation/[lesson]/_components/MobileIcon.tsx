@@ -1,7 +1,7 @@
 // Our own line icons for the phone controls (24×24, drawn in currentColor).
 
 export type MobileIconName =
-  'settings' | 'camera' | 'headlight' | 'belt' | 'hazard' | 'left' | 'right' | 'auto';
+  'settings' | 'camera' | 'headlight' | 'belt' | 'hazard' | 'left' | 'right' | 'auto' | 'triangle';
 
 const PATHS: Record<MobileIconName, string[]> = {
   settings: [
@@ -15,6 +15,7 @@ const PATHS: Record<MobileIconName, string[]> = {
   left: ['M20 12H5', 'M11 5.5 4.5 12l6.5 6.5'],
   right: ['M4 12h15', 'M13 5.5l6.5 6.5-6.5 6.5'],
   auto: ['M4.5 18.5a8.5 8.5 0 1 1 15 0', 'M12 13.5l4-5', 'M9 18.5h6'],
+  triangle: ['M12 3.5 21 19.5H3Z', 'M9 21.5h6'],
 };
 
 type MobileIconProps = { name: MobileIconName; className?: string };

@@ -20,6 +20,16 @@ export type RuleState = {
   inBox: string | null; // the junction box the car is in
   turnedBack: boolean; // has faced against the way the level starts (a U-turn)
   haltedAt: string | null; // the last connector whose "STOP" line the car stood at
+  stripM: number; // metres driven along a side strip (shoulder, cycle lane) in one go
+  busS: number; // in a bus lane
+  middleS: number; // in the shared middle lane with no reason
+  jamS: number; // standing in a junction, on a zebra or a level crossing
+  idleSignalS: number; // signal on with no turn or lane change coming
+  barriersPassed: string[]; // works barriers already judged for the side passed
+  sightS: number; // at night, faster than the headlights' reach allows
+  boxS: number; // standing still inside a junction box
+  overtakenKmh: number | null; // own speed when someone started overtaking the car
+  uTurnChecked: boolean; // the start of a mid-block U-turn has been judged
 };
 
 export const START_RULES: RuleState = {
@@ -37,6 +47,16 @@ export const START_RULES: RuleState = {
   inBox: null,
   turnedBack: false,
   haltedAt: null,
+  stripM: 0,
+  busS: 0,
+  middleS: 0,
+  jamS: 0,
+  idleSignalS: 0,
+  barriersPassed: [],
+  sightS: 0,
+  boxS: 0,
+  overtakenKmh: null,
+  uTurnChecked: false,
 };
 
 export type RuleContext = {

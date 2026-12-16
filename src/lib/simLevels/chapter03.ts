@@ -1,4 +1,5 @@
 // Бүлэг 3 — Жолоочийн үүрэг: хурд, гэрэл, цагдаа, дохио, явган хүн — жолоочийн өдөр тутмын үүрэг.
+import { convoy } from './actors';
 import { REASON, RED_ON_ARRIVAL } from './common';
 import { column, plus, signAt, withRows } from './tiles';
 import type { SimLevel } from './types';
@@ -108,5 +109,23 @@ export const CHAPTER_3: SimLevel[] = [
     rules: ['yieldPedestrian'],
     flaw: 'noYield',
     flawReason: REASON.yieldWalker,
+  },
+  {
+    ...BASE,
+    id: '3.6',
+    position: 6,
+    title: 'Гол замтай ч цувааг огтлохгүй',
+    task: 'Та гол замаар явж байна. Баруун талаас цагдаагийн машин цуваа дагуулж ирж байна: цувааны дундуур нэвтэрч болохгүй, бүгд өнгөрсний дараа шулуун яв.',
+    law: {
+      clause: null,
+      text: 'Тусгай дохиотой машинаар хамгаалуулж яваа зохион байгуулалттай цувааг дундуур нь огтлон гарах, цуваанд байр эзлэхийг хориглоно. Гол замаар явж байсан ч хамаагүй.',
+    },
+    tiles: plus(2, { control: 'main', mainAxis: 'ns' }, { arm: 5 }),
+    player: { at: [0, 0], dir: 'n' },
+    traffic: convoy('right', 5, 3),
+    rules: ['yieldVehicle'],
+    flaw: 'noYield',
+    flawReason: REASON.yieldCar,
+    questions: ['3.28'],
   },
 ];

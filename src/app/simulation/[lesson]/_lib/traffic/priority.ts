@@ -1,28 +1,35 @@
 // Who gives way at a junction (ЗХД "Уулзвар нэвтрэх"): main road first, then the road user from
 // the right; a left turn waits for oncoming traffic going straight or right.
-import type { Axis } from '@/lib/simLevels/types';
+import type { Axis, Dir } from '@/lib/simLevels/types';
 import type { Connector, Movement } from '../map/buildMap';
 import { axisOf, opposite, turnTo } from '../map/geometry';
 
 export type Control = 'none' | 'light' | 'main' | 'officer';
+/** How a junction decides: its control, and where the main road runs (straight or turning). */
+export type JunctionRules = { control: Control; mainAxis?: Axis; mainArms?: Dir[] };
 
 const CONFLICT_M = 2.2;
 
-export function yieldsTo(
-  me: Movement,
-  other: Movement,
-  control: Control,
-  mainAxis?: Axis,
-): boolean {
+/** Is a road user travelling `from` on the main road here (null: no main road)? */
+function onMainRoad(from: Dir, rules: JunctionRules): boolean | null {
+  if (rules.control !== 'main') return null;
+  if (rules.mainArms) return rules.mainArms.includes(opposite(from)); // the arm it comes in on
+  return rules.mainAxis ? axisOf(from) === rules.mainAxis : null;
+}
+
+export function yieldsTo(me: Movement, other: Movement, rules: JunctionRules): boolean {
   if (me.from === other.from) return false; // same approach: just follow
-  if (control === 'main' && mainAxis) {
-    const isMine = axisOf(me.from) === mainAxis;
-    const isTheirs = axisOf(other.from) === mainAxis;
-    if (isMine !== isTheirs) return isTheirs;
+  const isMine = onMainRoad(me.from, rules);
+  const isTheirs = onMainRoad(other.from, rules);
+  if (isMine !== null && isMine !== isTheirs) return isTheirs === true;
+  const isCrossing = me.turn === 'left' || me.turn === 'uturn';
+  if (other.from === opposite(me.from)) {
+    return isCrossing && (other.turn === 'straight' || other.turn === 'right');
   }
-  const isOncoming = other.from === opposite(me.from);
-  if (isOncoming) return me.turn === 'left' && other.turn !== 'left';
-  if (control === 'light' || control === 'officer') return false; // crossing flows never go together
+  // Turning back ends in the lane that traffic from the left turns right into: it goes first.
+  const intoMyExit = turnTo(other.from, other.turn) === opposite(me.from);
+  if (me.turn === 'uturn' && other.turn !== 'uturn' && intoMyExit) return true;
+  if (rules.control === 'light' || rules.control === 'officer') return false; // flows take turns
   return other.from === turnTo(me.from, 'left'); // it comes from my right
 }
 
@@ -52,7 +59,8 @@ function resample(points: { x: number; z: number }[]): { x: number; z: number; a
 
 /** Where two connectors first come closer than 2.2 m: distance along each, or null. */
 export function conflictBetween(a: Connector, b: Connector): { atA: number; atB: number } | null {
-  if (a.from === b.from) return null;
+  const isSideLane = a.fromLane < 0 || b.fromLane < 0; // a cycle lane alongside the same approach
+  if (a.from === b.from && !isSideLane) return null;
   const pointsB = resample(b.points);
   for (const p of resample(a.points)) {
     const near = pointsB.find((q) => Math.hypot(p.x - q.x, p.z - q.z) < CONFLICT_M);

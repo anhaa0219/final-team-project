@@ -27,9 +27,11 @@ export function PedestrianLight({ post, sessionRef }: PedestrianLightProps) {
     const def = world.level.light;
     if (!def) return;
     const mayCross = walkersMayCross(def, post.axis, world.time);
-    if (red.current) red.current.color.setScalar(mayCross ? 0.12 : 1);
-    if (green.current) green.current.color.setScalar(mayCross ? 1 : 0.12);
-    countdown.show(mayCross ? lightRemaining(def, post.walks, world.time) : null, '#22ff66');
+    const isDark = def.flashing === true; // flashing yellow for cars: the walker light is off
+    if (red.current) red.current.color.setScalar(mayCross || isDark ? 0.12 : 1);
+    if (green.current) green.current.color.setScalar(mayCross && !isDark ? 1 : 0.12);
+    const remaining = mayCross && !isDark ? lightRemaining(def, post.walks, world.time) : null;
+    countdown.show(remaining, '#22ff66');
   });
 
   return (

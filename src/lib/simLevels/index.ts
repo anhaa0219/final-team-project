@@ -24,6 +24,7 @@ import { CHAPTER_22 } from './chapter22';
 import { CHAPTER_23 } from './chapter23';
 import { CHAPTER_24 } from './chapter24';
 import { PARKING_LEVELS } from './parking';
+import { TOWING_SIGNAL_LEVELS } from './towingSignals';
 import type { SimLevel } from './types';
 
 export const SIM_LEVELS: SimLevel[] = [
@@ -52,4 +53,5 @@ export const SIM_LEVELS: SimLevel[] = [
   ...CHAPTER_23,
   ...CHAPTER_24,
   ...PARKING_LEVELS,
+  ...TOWING_SIGNAL_LEVELS,
 ];

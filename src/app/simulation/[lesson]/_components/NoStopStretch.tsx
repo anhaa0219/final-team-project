@@ -18,12 +18,14 @@ export function NoStopStretch({
   fromM,
   toM,
   dashed,
+  kerb = true,
 }: {
   map: RoadMap;
   route: RouteDef;
   fromM: number;
   toM: number;
   dashed: boolean;
+  kerb?: boolean; // false: a stretch the rules ban without a sign, no yellow line
 }) {
   const spot = useMemo(
     () => pointAlong(routePath(map, route), (fromM + toM) / 2),
@@ -46,7 +48,7 @@ export function NoStopStretch({
           <meshBasicMaterial color="#c0392b" />
         </mesh>
       ))}
-      {dashSpans(length, dashed).map(({ at, long }) => (
+      {(kerb ? dashSpans(length, dashed) : []).map(({ at, long }) => (
         <mesh
           key={at}
           position={[LANE_WIDTH / 2 - KERB_LINE_M, 0.015, at]}

@@ -5,7 +5,7 @@ import { GameFrame } from '@/components/game/GameFrame';
 import { GameNav } from '@/components/game/GameNav';
 import { HintChips } from '@/components/game/HintChips';
 import { NavActions } from '@/components/game/NavActions';
-import { formatMnt, PRICE_MNT } from '@/lib/pricing';
+import { PRICE_MNT } from '@/lib/pricing';
 import { GRADIENT_TEXT } from '@/lib/ui';
 import { ProgressCount } from '../_components/ProgressCount';
 
@@ -32,7 +32,9 @@ export function MenuFeature() {
           </h1>
           <p className="max-w-lg text-sm text-white/75 sm:text-base short:hidden">
             Эхний 20 тест, бүлэг бүрийн эхний түвшин үнэгүй · бүгдийг{' '}
-            <span className="whitespace-nowrap">сард {formatMnt(PRICE_MNT)}.</span>
+            <span className="whitespace-nowrap">
+              сард <span className="font-bold text-brand">{PRICE_MNT}₮</span>.
+            </span>
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <CtaLink href="/simulation" label="Симуляци эхлэх" />

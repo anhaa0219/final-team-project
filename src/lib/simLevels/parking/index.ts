@@ -34,7 +34,7 @@ const passing = (...delays: number[]): TrafficDef[] =>
 
 const square = carPark(Math.PI / 2);
 const slanted = carPark(Math.PI / 3);
-const kerb = kerbSpaces(-5, 5);
+const kerb = kerbSpaces(-2, 5); // ends 5.5 m before the zebra at z = -40 (no stopping within 5 m of it)
 const right = (i: number, noseOut = false) => ({ bay: i, noseOut });
 const left = (i: number, noseOut = false) => ({ bay: square.perRow + i, noseOut });
 const slantedLeft = (i: number) => ({ bay: slanted.perRow + i });
@@ -141,9 +141,9 @@ export const PARKING_LEVELS: SimLevel[] = [
       start: { x: 1.75, z: 6, heading: 0 },
       guide: [
         { x: 1.75, z: 6 },
-        { x: 1.9, z: -27.5 },
-        { x: 4, z: -23.5 },
-        { x: 4.75, z: -21.25 },
+        { x: 1.9, z: -24.5 },
+        { x: 4, z: -20.5 },
+        { x: 4.75, z: -18.25 },
       ],
       trees: [],
     },

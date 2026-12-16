@@ -2,7 +2,7 @@
 import type { Dir, RuleId } from '@/lib/simLevels/types';
 import type { Cabin } from '../cabin';
 import { DRIVING, type Verdict } from '../course';
-import { boxHalf, cellAt, cellCentre, cellKey, DIR_HEADING, lanesOf } from '../map/geometry';
+import { boxHalfOf, cellAt, cellCentre, cellKey, DIR_HEADING } from '../map/geometry';
 import { pointAlong } from '../map/route';
 import { laneAt } from '../map/surface';
 import { HALF_LENGTH } from '../traffic/driver';
@@ -20,9 +20,14 @@ import {
 } from './always';
 import type { Rule, RuleContext, RuleState } from './context';
 import { belt, dipBeam, headlights } from './cabinRules';
+import { beingPassed, jamLane, leaveJunction, yieldReverse, yieldUTurn } from './courtesy';
 import { judgeGoal } from './goal';
 import { followDistance, laneForTurn, rightLane, signal } from './lanes';
+import { keepClear, keepSide, noEntry, reverse, yieldMerge, yieldOncoming } from './manoeuvres';
 import { fullStop, officerSignal, redLight, yieldPedestrian, yieldVehicle } from './priority';
+import { bikeLane, busLane, laneArrow, laneLine, middleLane, shoulder, signalOff } from './roadUse';
+import { ringWay, yieldUphill } from './hills';
+import { convoy, sightSpeed, signalMatch, slowPast, towHazard, towTriangle } from './special';
 
 export { START_RULES, type RuleState } from './context';
 
@@ -41,6 +46,28 @@ const LEVEL_RULES: Record<RuleId, Rule> = {
   dipBeam,
   minSpeed,
   fullStop,
+  laneArrow,
+  busLane,
+  shoulder,
+  bikeLane,
+  middleLane,
+  yieldOncoming,
+  yieldMerge,
+  keepClear,
+  signalOff,
+  laneLine,
+  towTriangle,
+  towHazard,
+  slowPast,
+  signalMatch,
+  convoy,
+  sightSpeed,
+  yieldUphill,
+  leaveJunction,
+  jamLane,
+  beingPassed,
+  yieldUTurn,
+  yieldReverse,
 };
 
 function nearestDir(heading: number): Dir {
@@ -55,7 +82,7 @@ function boxAt(world: World, x: number, z: number): string | null {
   const tile = world.map.byCell.get(cellKey(cell));
   if (tile?.kind !== 'cross') return null;
   const centre = cellCentre(cell);
-  const half = boxHalf(lanesOf(tile));
+  const half = boxHalfOf(tile);
   return Math.abs(x - centre.x) <= half && Math.abs(z - centre.z) <= half
     ? `x${cellKey(cell)}`
     : null;
@@ -81,8 +108,11 @@ export function judgeStep(
     routeDir: nearestDir(pointAlong(player.path, player.along).heading),
   };
   const box = boxAt(world, car.x, car.z);
-  const rules: Rule[] = [timeout, collision, offRoad, speeding, uTurnPlace, keepRight];
-  if (state.inBox && !box) rules.push(route);
+  const rules: Rule[] = [timeout, collision, offRoad, speeding, uTurnPlace, keepRight, keepSide];
+  if (world.level.noReverseM) rules.push(reverse);
+  rules.push(ringWay); // round a roundabout only the way its arrows show
+  // backing out of a box (into a side road) is no way of leaving it to be judged
+  if (state.inBox && !box && car.vLong > -0.5) rules.push(noEntry, route);
   rules.push(...world.level.rules.map((id) => LEVEL_RULES[id]));
 
   let reason: string | null = null;

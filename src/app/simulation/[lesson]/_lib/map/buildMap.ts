@@ -5,40 +5,39 @@ import type { ParkingLot } from '@/lib/simLevels/parking/types';
 import type {
   Axis,
   Cell,
-  CrossTile,
   Dir,
   RoadTile,
   Tile,
+  RouteTurn,
+  SideStrip,
   TileSign,
-  Turn,
 } from '@/lib/simLevels/types';
+import { addCross, rectAround } from './junction';
 import {
-  axisOf,
-  boxHalf,
   cellCentre,
   cellKey,
   CROSSWALK_DEPTH,
   LANE_WIDTH,
+  laneCount,
   laneOffset,
   lanesOf,
-  neighbour,
   offsetPoint,
-  opposite,
-  STOP_GAP,
+  roadEdge,
+  SIDE_STRIP_M,
   TILE,
-  turnBetween,
   type Point,
 } from './geometry';
 
 export type Lane = { id: string; dir: Dir; index: number; points: Point[]; limitKmh: number };
-export type Movement = { crossId: string; from: Dir; turn: Turn };
+export type Movement = { crossId: string; from: Dir; turn: RouteTurn };
 export type Connector = Movement & {
   id: string;
   fromLane: number;
   toLane: number;
   points: Point[];
 };
-export type StopLine = { crossId: string; dir: Dir; x: number; z: number }; // centre of its half
+/** Centre of the line across the lanes coming in (`width` metres: one half, or a one-way road). */
+export type StopLine = { crossId: string; dir: Dir; x: number; z: number; width: number };
 export type Crosswalk = {
   id: string;
   crossId: string | null; // the junction whose lights it follows, null on a plain road
@@ -47,8 +46,12 @@ export type Crosswalk = {
   axis: Axis; // the way pedestrians walk
   halfLength: number;
   depth: number;
+  footway?: boolean; // the pavement across a driveway: walkers use it, nothing is painted
+  unmarked?: boolean; // walkers cross here, but there is no zebra (no paint, no signs)
 };
 export type Rect = { minX: number; maxX: number; minZ: number; maxZ: number };
+/** A side strip beyond a road's edge line, or a whole unpaved tile, drawn in its own colour. */
+export type StripRect = Rect & { kind: SideStrip | 'dirt' | 'yard' };
 /** A sign the map adds on top of the level's own: `sign` on the tile at `cell`. */
 export type PlacedSign = { cell: Cell; sign: TileSign };
 /** A sign post where it stands: `face` looks at the traffic reading it, `below` is a plate under it. */
@@ -64,46 +67,27 @@ export type RoadMap = {
   stopLines: StopLine[];
   crosswalks: Crosswalk[];
   asphalt: Rect[];
+  strips: StripRect[];
   extraSigns: PlacedSign[]; // signs read from the level's traffic (bus stops)
   extraSpots: SignSpot[]; // signs at a route metre rather than a tile start (no-stopping stretches)
   parking?: ParkingLot; // a car park or kerb spaces beside the road
 };
 
-const DIRS: Dir[] = ['n', 'e', 's', 'w'];
-const CURVE_STEPS = 12;
+export { crossIdOf } from './junction';
 
-export function crossIdOf(tile: CrossTile): string {
-  return `x${cellKey(tile.at)}`;
-}
-
-function rectAround(a: Point, b: Point, halfWidth: number): Rect {
-  const isNs = Math.abs(a.x - b.x) < 1e-6;
-  return {
-    minX: Math.min(a.x, b.x) - (isNs ? halfWidth : 0),
-    maxX: Math.max(a.x, b.x) + (isNs ? halfWidth : 0),
-    minZ: Math.min(a.z, b.z) - (isNs ? 0 : halfWidth),
-    maxZ: Math.max(a.z, b.z) + (isNs ? 0 : halfWidth),
-  };
-}
-
-function curve(from: Point, control: Point, to: Point): Point[] {
-  return Array.from({ length: CURVE_STEPS + 1 }, (_, i) => {
-    const t = i / CURVE_STEPS;
-    const u = 1 - t;
-    return {
-      x: u * u * from.x + 2 * u * t * control.x + t * t * to.x,
-      z: u * u * from.z + 2 * u * t * control.z + t * t * to.z,
-    };
-  });
+/** The travel directions a road tile carries: both ways, or only its one-way direction. */
+export function roadDirs(tile: RoadTile): Dir[] {
+  if (tile.oneWay) return [tile.oneWay];
+  return tile.axis === 'ns' ? ['n', 's'] : ['e', 'w'];
 }
 
 function addRoad(map: RoadMap, tile: RoadTile) {
   const centre = cellCentre(tile.at);
   const lanes = lanesOf(tile);
   const limitKmh = tile.limitKmh ?? map.defaultLimitKmh;
-  const dirs: Dir[] = tile.axis === 'ns' ? ['n', 's'] : ['e', 'w'];
-  for (const dir of dirs) {
-    for (let index = 0; index < lanes; index++) {
+  for (const dir of roadDirs(tile)) {
+    const first = tile.side ? -1 : 0; // the side strip is lane -1
+    for (let index = first; index < laneCount(tile); index++) {
       const offset = laneOffset(lanes, index);
       map.lanes.push({
         id: `${cellKey(tile.at)}:${dir}${index}`,
@@ -117,114 +101,54 @@ function addRoad(map: RoadMap, tile: RoadTile) {
       });
     }
   }
+  const axisDir: Dir = tile.axis === 'ns' ? 'n' : 'e';
   const [a, b] = [
-    offsetPoint(centre, dirs[0], -TILE / 2, 0),
-    offsetPoint(centre, dirs[0], TILE / 2, 0),
+    offsetPoint(centre, axisDir, -TILE / 2, 0),
+    offsetPoint(centre, axisDir, TILE / 2, 0),
   ];
-  map.asphalt.push(rectAround(a, b, lanes * LANE_WIDTH));
+  const strip = tile.side ? SIDE_STRIP_M : 0;
+  map.asphalt.push(rectAround(a, b, lanes * LANE_WIDTH + strip));
+  if (tile.surface)
+    map.strips.push({ ...rectAround(a, b, lanes * LANE_WIDTH), kind: tile.surface });
+  if (tile.side) {
+    for (const sign of [-1, 1]) {
+      const edge = sign * (lanes * LANE_WIDTH + strip / 2);
+      map.strips.push({
+        ...rectAround(
+          offsetPoint(a, axisDir, 0, edge),
+          offsetPoint(b, axisDir, 0, edge),
+          strip / 2,
+        ),
+        kind: tile.side,
+      });
+    }
+  }
   if (tile.crosswalk) map.crosswalks.push(midBlockZebra(tile));
+  else if (tile.unmarkedCrossing) map.crosswalks.push({ ...midBlockZebra(tile), unmarked: true });
+  if (tile.bikeCrossing) map.strips.push({ ...bikeCrossingRect(tile), kind: 'bike' });
 }
 
-/** A zebra across the middle of a plain road tile. */
+const BIKE_CROSSING_M = 3; // depth of the red band a cycle path paints across the road
+
+/** The red band of a cycle crossing across the middle of a plain road tile, kerb to kerb. */
+function bikeCrossingRect(tile: RoadTile): Rect {
+  const centre = cellCentre(tile.at);
+  const across: Dir = tile.axis === 'ns' ? 'e' : 'n';
+  const edge = roadEdge(tile);
+  const [a, b] = [offsetPoint(centre, across, -edge, 0), offsetPoint(centre, across, edge, 0)];
+  return rectAround(a, b, BIKE_CROSSING_M / 2);
+}
+
+/** A zebra across the middle of a plain road tile, kerb to kerb (over a side strip too). */
 function midBlockZebra(tile: RoadTile): Crosswalk {
   return {
     id: `z${cellKey(tile.at)}`,
     crossId: null,
     ...cellCentre(tile.at),
     axis: tile.axis === 'ns' ? 'ew' : 'ns',
-    halfLength: lanesOf(tile) * LANE_WIDTH,
+    halfLength: roadEdge(tile),
     depth: CROSSWALK_DEPTH,
   };
-}
-
-function addConnectors(map: RoadMap, tile: CrossTile, arms: Dir[]) {
-  const centre = cellCentre(tile.at);
-  const lanes = lanesOf(tile);
-  const half = boxHalf(lanes);
-  const crossId = crossIdOf(tile);
-  for (const arm of arms) {
-    const from = opposite(arm); // travel direction of traffic coming in on this arm
-    for (const exit of arms) {
-      const turn = turnBetween(from, exit);
-      if (exit === arm || !turn) continue;
-      for (let fromLane = 0; fromLane < lanes; fromLane++) {
-        const toLane = turn === 'straight' ? fromLane : turn === 'right' ? 0 : lanes - 1;
-        const start = offsetPoint(centre, from, -half, laneOffset(lanes, fromLane));
-        const end = offsetPoint(centre, exit, half, laneOffset(lanes, toLane));
-        const control = axisOf(from) === 'ns' ? { x: start.x, z: end.z } : { x: end.x, z: start.z };
-        map.connectors.push({
-          id: `${crossId}:${from}${fromLane}>${exit}${toLane}`,
-          crossId,
-          from,
-          turn,
-          fromLane,
-          toLane,
-          points: turn === 'straight' ? [start, end] : curve(start, control, end),
-        });
-      }
-    }
-  }
-}
-
-function addCross(map: RoadMap, tile: CrossTile) {
-  const centre = cellCentre(tile.at);
-  const lanes = lanesOf(tile);
-  const half = boxHalf(lanes);
-  const crossId = crossIdOf(tile);
-  const arms = DIRS.filter((dir) => map.byCell.has(cellKey(neighbour(tile.at, dir))));
-  map.asphalt.push({
-    minX: centre.x - half,
-    maxX: centre.x + half,
-    minZ: centre.z - half,
-    maxZ: centre.z + half,
-  });
-  for (const arm of arms) {
-    const into = opposite(arm);
-    map.asphalt.push(
-      rectAround(
-        offsetPoint(centre, arm, half, 0),
-        offsetPoint(centre, arm, TILE / 2, 0),
-        lanes * LANE_WIDTH,
-      ),
-    );
-    for (let index = 0; index < lanes; index++) {
-      const offset = laneOffset(lanes, index);
-      map.lanes.push({
-        id: `${cellKey(tile.at)}:in-${into}${index}`,
-        dir: into,
-        index,
-        limitKmh: map.defaultLimitKmh,
-        points: [
-          offsetPoint(centre, into, -TILE / 2, offset),
-          offsetPoint(centre, into, -half, offset),
-        ],
-      });
-      map.lanes.push({
-        id: `${cellKey(tile.at)}:out-${arm}${index}`,
-        dir: arm,
-        index,
-        limitKmh: map.defaultLimitKmh,
-        points: [
-          offsetPoint(centre, arm, half, offset),
-          offsetPoint(centre, arm, TILE / 2, offset),
-        ],
-      });
-    }
-    const zebraGap = tile.crosswalks ? CROSSWALK_DEPTH + STOP_GAP : STOP_GAP;
-    const line = offsetPoint(centre, into, -(half + zebraGap), (lanes * LANE_WIDTH) / 2);
-    map.stopLines.push({ crossId, dir: into, ...line });
-    if (tile.crosswalks) {
-      map.crosswalks.push({
-        id: `${crossId}:${arm}`,
-        crossId,
-        ...offsetPoint(centre, arm, half + CROSSWALK_DEPTH / 2, 0),
-        axis: axisOf(arm) === 'ns' ? 'ew' : 'ns',
-        halfLength: lanes * LANE_WIDTH,
-        depth: CROSSWALK_DEPTH,
-      });
-    }
-  }
-  addConnectors(map, tile, arms);
 }
 
 /** `extraCrosswalks`: plain road cells that get a zebra after the level's own (their indices stay).
@@ -252,6 +176,7 @@ export function buildMap(
     stopLines: [],
     crosswalks: [],
     asphalt: [],
+    strips: [],
     extraSigns,
     extraSpots,
   };

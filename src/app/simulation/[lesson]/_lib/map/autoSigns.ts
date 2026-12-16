@@ -4,9 +4,11 @@
 // matching automatic ones off.
 import type { SignType } from '@/lib/questions/types';
 import type { Cell, CrossTile, Dir, RoadTile, TileSign } from '@/lib/simLevels/types';
-import { crossIdOf, type Movement, type PlacedSign, type RoadMap } from './buildMap';
-import { axisOf, cellAt, cellKey, neighbour, opposite } from './geometry';
+import { crossIdOf, roadDirs, type Movement, type PlacedSign, type RoadMap } from './buildMap';
+import { axisOf, cellAt, cellKey, neighbour, opposite, turnTo } from './geometry';
+import { oneWaySigns } from './oneWaySigns';
 import { livingZoneSigns } from './zoneSigns';
+import { hillSigns } from './hillSigns';
 
 export const PRIORITY_SIGNS: SignType[] = [
   'mainRoad',
@@ -42,7 +44,7 @@ export const END_SPEED_SIGN: Partial<Record<number, SignType>> = {
   50: 'endSpeed50',
 };
 
-type JunctionSigns = { near?: SignType; warn?: SignType }; // at the junction / one tile before
+type JunctionSigns = { near?: SignType; below?: SignType; also?: SignType; warn?: SignType }; // at the junction / one tile before
 
 const isSpeedSign = (type: SignType) =>
   /^(speed|endSpeed)\d+$/.test(type) || type === 'endAll' || type === 'living';
@@ -68,8 +70,31 @@ export function isRailCrossing(map: RoadMap, tile: CrossTile): boolean {
   });
 }
 
+/** The plate under a priority sign showing where the main road goes, as seen coming `dir`. */
+function mainPlate([a, b]: [Dir, Dir], dir: Dir): SignType {
+  const side = (arm: Dir) =>
+    arm === opposite(dir) ? 'B' : arm === dir ? 'T' : arm === turnTo(dir, 'left') ? 'L' : 'R';
+  const [first, second] = [side(a), side(b)].sort((x, y) => 'BTLR'.indexOf(x) - 'BTLR'.indexOf(y));
+  return `plateMain${first}${second}` as SignType;
+}
+
+/** A junction with a dirt or yard arm: who goes first follows from the surface, no signs. */
+function isUnsigned(map: RoadMap, tile: CrossTile): boolean {
+  return DIRS.some((dir) => {
+    const arm = map.byCell.get(cellKey(neighbour(tile.at, dir)));
+    return arm?.kind === 'road' && arm.surface !== undefined;
+  });
+}
+
 function prioritySigns(map: RoadMap, tile: CrossTile, dir: Dir): JunctionSigns {
-  if (tile.control === 'main' && tile.mainAxis) {
+  if (isUnsigned(map, tile)) return {};
+  if (tile.round) return { near: 'giveWay', also: 'roundabout', warn: 'roundaboutAhead' };
+  // Priority signs stand at lights too: they rule when the lights flash yellow or go dark.
+  if (tile.mainArms) {
+    const isMain = tile.mainArms.includes(opposite(dir));
+    return { near: isMain ? 'mainRoad' : 'giveWay', below: mainPlate(tile.mainArms, dir) };
+  }
+  if (tile.mainAxis && tile.control !== 'officer') {
     return { near: axisOf(dir) === tile.mainAxis ? 'mainRoad' : 'giveWay' };
   }
   if (tile.control === 'main' || tile.control === 'none') return { warn: 'equalCross' };
@@ -90,7 +115,7 @@ function isBend(map: RoadMap, tile: CrossTile): boolean {
 }
 
 function junctionSigns(map: RoadMap, tile: CrossTile): PlacedSign[] {
-  if (isBend(map, tile)) return [];
+  if (isBend(map, tile) || tile.bend) return [];
   const isRail = isRailCrossing(map, tile);
   return DIRS.flatMap((dir) => {
     const before = neighbour(tile.at, opposite(dir));
@@ -98,9 +123,14 @@ function junctionSigns(map: RoadMap, tile: CrossTile): PlacedSign[] {
     if (!approach || (approach.kind === 'road' && approach.rail)) return [];
     const group = isRail ? RAIL_SIGNS : PRIORITY_SIGNS;
     if (hasHand(map, [tile.at, before], dir, group)) return [];
-    const { near, warn } = isRail ? railSigns(tile) : prioritySigns(map, tile, dir);
+    const { near, below, also, warn } = isRail ? railSigns(tile) : prioritySigns(map, tile, dir);
     const placed: PlacedSign[] = [];
-    if (near) placed.push({ cell: tile.at, sign: { type: near, dir } });
+    if (near)
+      placed.push({
+        cell: tile.at,
+        sign: below ? { type: near, dir, below } : { type: near, dir },
+      });
+    if (also) placed.push({ cell: tile.at, sign: { type: also, dir } });
     if (warn && plainRoad(map, before)) placed.push({ cell: before, sign: { type: warn, dir } });
     return placed;
   });
@@ -129,8 +159,7 @@ function speedSigns(map: RoadMap): PlacedSign[] {
   );
   return map.tiles.flatMap((tile) => {
     if (tile.kind !== 'road' || tile.rail || tile.living) return []; // 5.23 sets a yard's limit
-    const dirs: Dir[] = tile.axis === 'ns' ? ['n', 's'] : ['e', 'w'];
-    return dirs.flatMap((dir) => {
+    return roadDirs(tile).flatMap((dir) => {
       const type = handDirs.has(dir) ? undefined : speedSign(map, tile, dir);
       return type ? [{ cell: tile.at, sign: { type, dir } }] : [];
     });
@@ -140,7 +169,7 @@ function speedSigns(map: RoadMap): PlacedSign[] {
 /** "Явган хүний гарц" warnings one tile before every zebra that is not at a junction. */
 function walkerSigns(map: RoadMap): PlacedSign[] {
   return map.crosswalks.flatMap((zebra) => {
-    if (zebra.crossId) return [];
+    if (zebra.crossId || zebra.unmarked) return [];
     const cell = cellAt(zebra.x, zebra.z);
     const dirs: Dir[] = zebra.axis === 'ew' ? ['n', 's'] : ['e', 'w'];
     return dirs.flatMap((dir) => {
@@ -155,8 +184,7 @@ function walkerSigns(map: RoadMap): PlacedSign[] {
 function tunnelSigns(map: RoadMap): PlacedSign[] {
   return map.tiles.flatMap((tile) => {
     if (tile.kind !== 'road' || tile.feature !== 'tunnel') return [];
-    const dirs: Dir[] = tile.axis === 'ns' ? ['n', 's'] : ['e', 'w'];
-    return dirs.flatMap((dir) => {
+    return roadDirs(tile).flatMap((dir) => {
       const before = neighbour(tile.at, opposite(dir));
       const approach = plainRoad(map, before);
       if (!approach || approach.feature === 'tunnel') return [];
@@ -184,7 +212,9 @@ export function mergedSigns(map: RoadMap): Map<string, TileSign[]> {
   const merged = new Map<string, TileSign[]>();
   const add = (cell: Cell, sign: TileSign) => {
     const list = merged.get(cellKey(cell)) ?? [];
-    if (!list.some((s) => s.type === sign.type && s.dir === sign.dir)) list.push(sign);
+    const isSame = (s: TileSign) =>
+      s.type === sign.type && s.dir === sign.dir && !s.left === !sign.left;
+    if (!list.some(isSame)) list.push(sign);
     merged.set(cellKey(cell), list);
   };
   for (const tile of map.tiles) for (const sign of tile.signs ?? []) add(tile.at, sign);
@@ -194,6 +224,8 @@ export function mergedSigns(map: RoadMap): Map<string, TileSign[]> {
     ...walkerSigns(map),
     ...tunnelSigns(map),
     ...livingZoneSigns(map),
+    ...hillSigns(map),
+    ...oneWaySigns(map),
     ...speedSigns(map),
   ];
   for (const { cell, sign } of auto) add(cell, sign);

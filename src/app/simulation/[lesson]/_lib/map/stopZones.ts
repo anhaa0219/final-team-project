@@ -6,14 +6,15 @@ import type { SignType } from '@/lib/questions/types';
 import type { SimLevel } from '@/lib/simLevels/types';
 import type { RoadMap, SignSpot } from './buildMap';
 import {
-  boxHalf,
+  boxHalfOf,
   cellAt,
   cellCentre,
   cellKey,
   CROSSWALK_DEPTH,
   LANE_WIDTH,
-  lanesOf,
   nearestDir,
+  offsetPoint,
+  roadEdge,
 } from './geometry';
 import { faceTowards, signSpots } from './props';
 import { pointAlong, routePath, type RoutePath } from './route';
@@ -28,7 +29,8 @@ const NEXT_SIGN_M = 6; // a stopping sign this close after the end takes over fr
 const JUNCTION_AHEAD_M = 8; // a stretch ending this close to a junction ends there by law
 const STOP_SIGNS: SignType[] = ['noStopping', 'noParking', 'endAll'];
 
-export type KerbLine = { fromM: number; toM: number; dashed: boolean };
+/** `kerb`: the stretch is signed, so the real road shows a yellow kerb line along it. */
+export type KerbLine = { fromM: number; toM: number; dashed: boolean; kerb: boolean };
 
 /** The yellow kerb line of each red stretch. */
 export function noStopKerbs(level: SimLevel): KerbLine[] {
@@ -37,19 +39,27 @@ export function noStopKerbs(level: SimLevel): KerbLine[] {
     fromM,
     toM,
     dashed: goal?.parkingOnly === true,
+    kerb: goal?.unmarked !== true,
   }));
 }
 
-function spotAt(path: RoutePath, metres: number, type: SignType, below?: SignType): SignSpot {
+/** The right-hand pavement level with route metre `metres`: measured from the road's axis to its
+ *  real edge, so one-way roads, several lanes and side strips all keep the post off the asphalt. */
+function spotAt(
+  map: RoadMap,
+  path: RoutePath,
+  metres: number,
+  type: SignType,
+  below?: SignType,
+): SignSpot {
   const point = pointAlong(path, metres);
-  const side = LANE_WIDTH / 2 + KERB_M;
-  const face = faceTowards(nearestDir(point.heading));
-  const spot = {
-    type,
-    x: point.x + Math.cos(point.heading) * side,
-    z: point.z + Math.sin(point.heading) * side,
-    face,
-  };
+  const dir = nearestDir(point.heading);
+  const tile = map.byCell.get(cellKey(cellAt(point.x, point.z)));
+  const centre = tile ? cellCentre(tile.at) : point;
+  const isNs = dir === 'n' || dir === 's';
+  const onAxis = { x: isNs ? centre.x : point.x, z: isNs ? point.z : centre.z };
+  const edge = tile ? roadEdge(tile) : LANE_WIDTH;
+  const spot = { type, ...offsetPoint(onAxis, dir, 0, edge + KERB_M), face: faceTowards(dir) };
   return below ? { ...spot, below } : spot;
 }
 
@@ -58,7 +68,7 @@ function inJunction(map: RoadMap, path: RoutePath, metres: number): boolean {
   const tile = map.byCell.get(cellKey(cellAt(point.x, point.z)));
   if (tile?.kind !== 'cross') return false;
   const centre = cellCentre(tile.at);
-  const reach = boxHalf(lanesOf(tile)) + (tile.crosswalks ? CROSSWALK_DEPTH : 0);
+  const reach = boxHalfOf(tile) + (tile.crosswalks ? CROSSWALK_DEPTH : 0);
   return Math.abs(point.x - centre.x) < reach && Math.abs(point.z - centre.z) < reach;
 }
 
@@ -96,13 +106,13 @@ function firstClear(
 
 export function stopZoneSigns(level: SimLevel, map: RoadMap): SignSpot[] {
   const goal = level.goal;
-  if (!goal?.bannedM) return [];
+  if (!goal?.bannedM || goal.unmarked) return [];
   const type: SignType = goal.parkingOnly ? 'noParking' : 'noStopping';
   const path = routePath(map, level.player);
   const placed: SignSpot[] = [];
   const others = () => [...signSpots(map), ...placed];
   for (const [fromM, toM] of goal.bannedM) {
-    const probe = spotAt(path, fromM, type);
+    const probe = spotAt(map, path, fromM, type);
     const signed = signSpots(map).some(
       (spot) => spot.type === type && spot.face === probe.face && near(spot, probe, OWN_SIGN_M),
     );
@@ -113,14 +123,14 @@ export function stopZoneSigns(level: SimLevel, map: RoadMap): SignSpot[] {
           path,
           others(),
           START_AT_M.map((m) => fromM + m),
-          (m) => spotAt(path, m, type),
+          (m) => spotAt(map, path, m, type),
         );
     if (start) placed.push(start);
 
     const ahead = pointAlong(path, toM + JUNCTION_AHEAD_M);
     const tileAhead = map.byCell.get(cellKey(cellAt(ahead.x, ahead.z)));
     if (toM + JUNCTION_AHEAD_M > path.length || tileAhead?.kind === 'cross') continue;
-    const endProbe = spotAt(path, toM, type);
+    const endProbe = spotAt(map, path, toM, type);
     const takenOver = signSpots(map).some(
       (spot) =>
         STOP_SIGNS.includes(spot.type) &&
@@ -133,7 +143,7 @@ export function stopZoneSigns(level: SimLevel, map: RoadMap): SignSpot[] {
       path,
       others(),
       END_AT_M.map((m) => toM + m),
-      (m) => spotAt(path, m, type, 'plateEnd'),
+      (m) => spotAt(map, path, m, type, 'plateEnd'),
     );
     if (end) placed.push(end);
   }

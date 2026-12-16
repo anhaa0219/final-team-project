@@ -11,6 +11,7 @@ export const INFO_SIGNS = {
   parking: { shape: 'info', text: 'P' },
   busStop: info('🚌'),
   busLane: info('🚌'),
+  taxi: { shape: 'info', text: 'TAXI' },
   deadEnd: { shape: 'info', text: 'T' },
   living: info('🏘'),
   endLiving: { shape: 'info', glyph: '🏘', slash: true },
