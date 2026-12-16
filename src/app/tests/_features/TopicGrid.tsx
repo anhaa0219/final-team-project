@@ -3,9 +3,9 @@ import { TopicRow } from '@/app/tests/_components/TopicRow';
 import { PaywallBanner } from '@/app/tests/_components/PaywallBanner';
 import { getAccess } from '@/lib/access';
 import { QUESTIONS } from '@/lib/questions/questions';
-import { TOPICS, questionsForTopic } from '@/lib/questions/topics';
+import { FREE_TOPIC_ID, TOPICS, isFreeTopic, questionsForTopic } from '@/lib/questions/topics';
 
-// Сэдвүүд + «бүгдээр» товч. Үнэгүй хэрэглэгчид зурвас харагдаж, бүх холбоос /pay руу очно
+// Сэдвүүд + «бүгдээр» товч. Үнэгүй хэрэглэгчид эхний сэдэв (20 тест) нээлттэй, бусад нь /pay руу очно
 export async function TopicGrid() {
   const access = await getAccess();
   const isLocked = access.kind === 'free';
@@ -13,7 +13,14 @@ export async function TopicGrid() {
     <>
       {isLocked && <PaywallBanner />}
       <div className="flex flex-wrap gap-3">
-        <CtaLink href={isLocked ? '/pay' : '/tests/play?topic=random'} label="Шалгалтын тест" />
+        {isLocked && (
+          <CtaLink href={`/tests/play?topic=${FREE_TOPIC_ID}`} label="Үнэгүй 20 тест өгөх" />
+        )}
+        <CtaLink
+          href={isLocked ? '/pay' : '/tests/play?topic=random'}
+          label="Шалгалтын тест"
+          variant={isLocked ? 'outline' : 'primary'}
+        />
         <CtaLink
           href={isLocked ? '/pay' : '/tests/play'}
           label={`Бүх сэдвээр тест өгөх (${QUESTIONS.length})`}
@@ -28,7 +35,8 @@ export async function TopicGrid() {
             title={topic.title}
             count={questionsForTopic(topic.id).length}
             href={`/tests/${topic.id}`}
-            isLocked={isLocked}
+            isLocked={isLocked && !isFreeTopic(topic.id)}
+            isFree={isLocked && isFreeTopic(topic.id)}
           />
         ))}
       </ul>
