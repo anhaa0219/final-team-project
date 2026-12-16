@@ -11,8 +11,10 @@ import {
 } from '@/app/tests/play/_lib/randomTest';
 import { startIndex } from '@/app/tests/play/_lib/startIndex';
 import { getAccess } from '@/lib/access';
+import { hasFullAccess } from '@/lib/accessRules';
+import { levelForQuestion } from '@/lib/levels';
 import { questionSimLinks } from '@/lib/questionLinks';
-import { resolveTopic } from '@/lib/questions/topics';
+import { isFreeTopic, resolveTopic } from '@/lib/questions/topics';
 
 type Param = string | string[] | undefined;
 type TopicTestProps = { searchParams: Promise<{ topic?: Param; q?: Param }> };
@@ -27,13 +29,21 @@ async function loadTest(topic: Param, q: Param) {
   return { title, questions, topicId, start: startIndex(q, questions.length), isRandom: false };
 }
 
-// Асуултууд браузерт очихоос өмнө эрхийг шалгана: үнэгүй бол /pay
+// Төлөөгүй хүнд үнэгүй нээлттэй (бүлгийн эхний) түвшин рүү л холбоно: цоожтой түвшин /pay руу шиднэ
+function freeLevelForQuestion(bankId: string) {
+  const level = levelForQuestion(bankId);
+  return level?.position === 1 ? level : null;
+}
+
+// Асуултууд браузерт очихоос өмнө эрхийг шалгана: үнэгүй сэдвээс бусдад төлөөгүй бол /pay
 export async function TopicTest({ searchParams }: TopicTestProps) {
-  const access = await getAccess();
-  if (access.kind === 'unknown') return <AccessUnknown />;
-  if (access.kind === 'free') redirect('/pay');
-  const params = await searchParams;
+  const [params, access] = await Promise.all([searchParams, getAccess()]);
   const { title, questions, topicId, start, isRandom } = await loadTest(params.topic, params.q);
+  if (!isFreeTopic(topicId)) {
+    if (access.kind === 'unknown') return <AccessUnknown />;
+    if (access.kind === 'free') redirect('/pay');
+  }
+  const findLevel = hasFullAccess(access) ? levelForQuestion : freeLevelForQuestion;
   const back = topicId
     ? { href: `/tests/${topicId}`, label: '← Асуултууд' }
     : { href: '/tests', label: '← Сэдвүүд' };
@@ -51,7 +61,7 @@ export async function TopicTest({ searchParams }: TopicTestProps) {
           startIndex={start}
           back={back}
           simHref={topicId ? `/simulation?chapter=${topicId}` : null}
-          simLinks={questionSimLinks(questions)}
+          simLinks={questionSimLinks(questions, findLevel)}
           isRandom={isRandom}
         />
       </div>

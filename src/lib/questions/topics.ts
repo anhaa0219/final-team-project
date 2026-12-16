@@ -31,6 +31,13 @@ export const TOPICS: Topic[] = [
   { id: 24, title: 'Эмнэлгийн анхны тусламж' },
 ];
 
+// Үнэгүй сэдэв: 800 асуултын эхний 20. Бусад сэдэв, ерөнхий болон шалгалтын тест төлбөртэй
+export const FREE_TOPIC_ID = 1;
+
+export function isFreeTopic(topicId: number | null): boolean {
+  return topicId === FREE_TOPIC_ID;
+}
+
 export const GENERAL_TEST_TITLE = 'Ерөнхий тестийн шалгалт';
 
 export function questionsForTopic(topicId: number): Question[] {

@@ -7,19 +7,22 @@ import { GameNav } from '@/components/game/GameNav';
 import { NavActions } from '@/components/game/NavActions';
 import { QuestionCard } from '@/app/tests/[topic]/_components/QuestionCard';
 import { getAccess } from '@/lib/access';
-import { TOPICS, questionsForTopic } from '@/lib/questions/topics';
+import { TOPICS, isFreeTopic, questionsForTopic } from '@/lib/questions/topics';
 import { hasScene } from '@/lib/questions/types';
 
 type QuestionListProps = { params: Promise<{ topic: string }> };
 
-// Сэдвийн бүх асуулт (төлсөн эсвэл админд л): аль нэгийг нь сонгоход тест тэр асуултаас эхэлнэ
+// Сэдвийн бүх асуулт (үнэгүй сэдвээс бусад нь төлсөн эсвэл админд л).
+// Аль нэгийг нь сонгоход тест тэр асуултаас эхэлнэ
 export async function QuestionList({ params }: QuestionListProps) {
   const { topic: topicParam } = await params;
   const topic = TOPICS.find((item) => String(item.id) === topicParam);
   if (!topic) notFound();
-  const access = await getAccess();
-  if (access.kind === 'unknown') return <AccessUnknown />;
-  if (access.kind === 'free') redirect('/pay');
+  if (!isFreeTopic(topic.id)) {
+    const access = await getAccess();
+    if (access.kind === 'unknown') return <AccessUnknown />;
+    if (access.kind === 'free') redirect('/pay');
+  }
   const questions = questionsForTopic(topic.id);
   const sceneCount = questions.filter(hasScene).length;
   const playHref = (number: number) => `/tests/play?topic=${topic.id}&q=${number}`;

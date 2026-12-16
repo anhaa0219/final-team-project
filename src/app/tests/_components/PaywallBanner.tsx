@@ -13,7 +13,8 @@ export function PaywallBanner() {
           800 тест — сард {formatMnt(PRICE_MNT)}
         </p>
         <p className="mt-1 text-sm text-white/65">
-          24 сэдвийн бүх асуулт, симуляцийн бүх түвшин. Автоматаар сунгагдахгүй.
+          Эхний 20 тест үнэгүй. Төлбөрөөр 24 сэдвийн бүх асуулт, симуляцийн бүх түвшин нээгдэнэ.
+          Автоматаар сунгагдахгүй.
         </p>
       </div>
       <Link href="/pay" className={`${PRIMARY_BUTTON} shrink-0`}>

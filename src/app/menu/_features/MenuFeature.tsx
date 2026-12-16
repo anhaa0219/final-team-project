@@ -31,7 +31,8 @@ export function MenuFeature() {
             <span className={`block ${GRADIENT_TEXT}`}>Симуляци</span>
           </h1>
           <p className="max-w-lg text-sm text-white/75 sm:text-base short:hidden">
-            Бүлэг бүрийн эхний түвшин үнэгүй · бүгдийг сард {formatMnt(PRICE_MNT)}.
+            Эхний 20 тест, бүлэг бүрийн эхний түвшин үнэгүй · бүгдийг{' '}
+            <span className="whitespace-nowrap">сард {formatMnt(PRICE_MNT)}.</span>
           </p>
           <div className="flex flex-wrap items-center gap-3 sm:gap-4">
             <CtaLink href="/simulation" label="Симуляци эхлэх" />
