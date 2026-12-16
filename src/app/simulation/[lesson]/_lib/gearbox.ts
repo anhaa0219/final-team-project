@@ -19,7 +19,7 @@ export function selectorInput(selector: Selector, input: DriveInput): DriveInput
   return input;
 }
 
-/** Label for the HUD: P, R, N or D with the automatic gear (D2). */
-export function selectorLabel(selector: Selector, gear: number): string {
-  return selector === 'D' ? `D${Math.max(1, gear)}` : selector;
+/** Label for the HUD: P, R, N or D with the automatic gear (D2); a hybrid has no gears, just D. */
+export function selectorLabel(selector: Selector, gear: number | null): string {
+  return selector === 'D' ? `D${gear ?? ''}` : selector;
 }

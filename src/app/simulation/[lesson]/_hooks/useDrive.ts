@@ -28,7 +28,7 @@ export function useDrive<C extends Course>(
     () => 'driving',
   );
   const finished = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
-  useEngineSound(sessionRef, !isBriefing && status === 'driving');
+  useEngineSound(sessionRef, !isBriefing && status === 'driving', view);
 
   const toggleView = () => setView((current) => (current === 'cockpit' ? 'chase' : 'cockpit'));
 

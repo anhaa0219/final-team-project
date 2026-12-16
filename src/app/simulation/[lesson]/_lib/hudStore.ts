@@ -6,7 +6,7 @@ import type { LightPhase } from './world';
 
 export type HudSnapshot = {
   speedKmh: number;
-  gear: number;
+  gear: number | null;
   selector: Selector;
   rpm: number;
   timeSeconds: number;
@@ -25,9 +25,9 @@ export type HudStore = {
 
 export const START_HUD: HudSnapshot = {
   speedKmh: 0,
-  gear: 1,
+  gear: null,
   selector: 'D',
-  rpm: 850,
+  rpm: 0,
   timeSeconds: 0,
   status: 'driving',
   reason: '',

@@ -1,15 +1,44 @@
 'use client';
-import { useEffect, type RefObject } from 'react';
+import { useEffect, useEffectEvent, type RefObject } from 'react';
+import type { CameraView } from '../_lib/carLayout';
+import { CAR_SOUNDS } from '../_lib/carSounds';
 import type { Session } from '../_lib/session';
 import { speedKmh } from '../_lib/vehicle';
-import { BASE_RPM, createEngineSynth } from './engineSynth';
+import { useMyCar } from '@/lib/myCar';
+import { createCarAudio } from './engineSynth';
 
-/** Engine note follows rpm and throttle, tyre rumble follows speed. Press M to mute. */
-export function useEngineSound(sessionRef: RefObject<Session>, isRunning: boolean) {
+async function loadLoop(audio: AudioContext, url: string, signal: AbortSignal) {
+  const response = await fetch(url, { signal });
+  if (!response.ok) throw new Error(`${url}: ${response.status}`);
+  return audio.decodeAudioData(await response.arrayBuffer());
+}
+
+/** The chosen car's engine, electric motor and tyres, heard from the current view. M mutes. */
+export function useEngineSound(
+  sessionRef: RefObject<Session>,
+  isRunning: boolean,
+  view: CameraView,
+) {
+  const model = useMyCar();
+  const readDrive = useEffectEvent(() => {
+    const { car, throttle, powertrain } = sessionRef.current;
+    const { rpm, engineOn } = powertrain;
+    return { rpm, engineOn, throttle, speedKmh: speedKmh(car), isInside: view === 'cockpit' };
+  });
+
   useEffect(() => {
     if (!isRunning) return;
     const audio = new AudioContext();
-    const synth = createEngineSynth(audio);
+    const sound = CAR_SOUNDS[model];
+    const carAudio = createCarAudio(audio, sound);
+    const download = new AbortController();
+    Promise.all([sound.low, sound.high].map(({ url }) => loadLoop(audio, url, download.signal)))
+      .then(([low, high]) => {
+        if (!download.signal.aborted) carAudio.startEngine(low, high);
+      })
+      .catch((error: unknown) => {
+        if (!download.signal.aborted) console.error('engine sound failed to load', error);
+      });
 
     let isMuted = false;
     const toggleMute = (event: KeyboardEvent) => {
@@ -19,22 +48,16 @@ export function useEngineSound(sessionRef: RefObject<Session>, isRunning: boolea
 
     let frame = 0;
     const update = () => {
-      const { car, throttle } = sessionRef.current;
-      const now = audio.currentTime;
-      const rpm = Math.max(700, car.rpm);
-      synth.engine.playbackRate.setTargetAtTime(rpm / BASE_RPM, now, 0.05);
-      synth.muffler.frequency.setTargetAtTime(160 + rpm * 0.06 + throttle * 650, now, 0.08);
-      synth.engineGain.gain.setTargetAtTime(0.55 + throttle * 0.45, now, 0.08);
-      synth.roadGain.gain.setTargetAtTime(Math.min(0.6, speedKmh(car) / 110), now, 0.25);
-      synth.master.gain.setTargetAtTime(isMuted ? 0 : 0.45, now, 0.1);
+      carAudio.update({ ...readDrive(), isMuted });
       frame = requestAnimationFrame(update);
     };
     update();
 
     return () => {
       cancelAnimationFrame(frame);
+      download.abort();
       window.removeEventListener('keydown', toggleMute);
       audio.close().catch((error: unknown) => console.error('audio close failed', error));
     };
-  }, [sessionRef, isRunning]);
+  }, [isRunning, model]);
 }

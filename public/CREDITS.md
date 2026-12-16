@@ -65,6 +65,19 @@ to face -z and re-centred, wheels and the hatchback's steering wheel split into 
 resized to 1k WebP, meshopt-compressed; body paint recoloured at runtime. Toyota, Prius and Lexus
 are trademarks of Toyota Motor Corporation; the app shows no brand.
 
+## Engine sounds — Wikimedia Commons, CC BY 3.0 (attribution required)
+
+| File                       | Recording                                                                                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `sounds/car/four-low.mp3`  | [Nissan Juke](https://commons.wikimedia.org/wiki/File:Nissan_Juke_-_engine_and_exhaust_sound_%28YouTube_m9Am72CCFuc%29.opus) by AndCars (YouTube)        |
+| `sounds/car/four-high.mp3` | [Honda Jazz](https://commons.wikimedia.org/wiki/File:Honda_Jazz_-_engine_and_exhaust_sound_%28YouTube_1sORWeClP4o%29.opus) by Vasilis Ag (YouTube)       |
+| `sounds/car/six-low.mp3`   | [Infiniti Q70](https://commons.wikimedia.org/wiki/File:Infiniti_Q70_-_engine_and_exhaust_sound_%28YouTube_J3M8AYAlJf8%29.opus) by John Edwards (YouTube) |
+| `sounds/car/six-high.mp3`  | [Infiniti G35](https://commons.wikimedia.org/wiki/File:Infiniti_G35_-_engine_and_exhaust_sound_%28YouTube_l-n8eLKDbQg%29.opus) by ken smith (YouTube)    |
+
+Licence: [Creative Commons Attribution 3.0](https://creativecommons.org/licenses/by/3.0/). Changes made: a few
+seconds cut out, brought to one steady engine speed, filtered, levelled and made into a seamless
+4-second loop. The electric motor and road noise are generated in code.
+
 ## Road signs — Wikimedia Commons
 
 Official sign pictures of MNS 4597:2014 from [Wikimedia Commons](https://commons.wikimedia.org/), shown on the
