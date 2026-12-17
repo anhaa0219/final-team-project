@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import { isEndingSoon, type PaymentView, type UserRow } from './summary';
 
-// The admin page's URL state: ?view=users|payments, ?status= (users), ?payment= (payments).
+// The admin page's URL state: ?view=users|payments|feedback, ?status= (users), ?payment= (payments).
 // Every value is parsed with zod; anything unknown means "all".
 
 export const UserFilter = z.enum(['all', 'paid', 'ending', 'expired', 'refunded', 'free', 'admin']);
@@ -10,10 +10,12 @@ export type UserFilter = z.infer<typeof UserFilter>;
 export const PaymentFilter = z.enum(['all', 'pending', 'paid', 'failed', 'canceled', 'refunded']);
 export type PaymentFilter = z.infer<typeof PaymentFilter>;
 
-export type AdminView = 'users' | 'payments';
+export const AdminView = z.enum(['users', 'payments', 'feedback']);
+export type AdminView = z.infer<typeof AdminView>;
 
 export function parseView(value: unknown): AdminView {
-  return value === 'payments' ? 'payments' : 'users';
+  const parsed = AdminView.safeParse(value);
+  return parsed.success ? parsed.data : 'users';
 }
 
 export function parseUserFilter(value: unknown): UserFilter {

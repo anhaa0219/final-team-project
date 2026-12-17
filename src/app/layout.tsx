@@ -25,6 +25,9 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: '#1e1f23', viewportFit: 'cover' };
 
+// No page needs more than a few seconds; if one ever hangs, stop it after 30 s instead of 300 s.
+export const maxDuration = 30;
+
 export default function RootLayout({ children }: LayoutProps<'/'>) {
   return (
     <ClerkProvider
