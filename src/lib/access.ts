@@ -4,12 +4,13 @@ import { connection } from 'next/server';
 import { cache } from 'react';
 import { type Access, decideAccess } from '@/lib/accessRules';
 import { latestAccessUntil, openPaymentId, reconcilePayment } from '@/lib/payments';
+import { CLERK_TIMEOUT_MS, withTimeout } from '@/lib/timeout';
 
 export type { Access } from '@/lib/accessRules';
 
 async function readIsAdmin(): Promise<boolean | null> {
   try {
-    const user = await currentUser();
+    const user = await withTimeout(currentUser(), CLERK_TIMEOUT_MS, 'Clerk currentUser');
     return user?.publicMetadata.role === 'admin';
   } catch (error) {
     console.error('getAccess: Clerk failed', error);

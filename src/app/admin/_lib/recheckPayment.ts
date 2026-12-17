@@ -2,6 +2,7 @@
 import { currentUser } from '@clerk/nextjs/server';
 import { z } from 'zod';
 import { syncPayment } from '@/lib/payments';
+import { CLERK_TIMEOUT_MS, withTimeout } from '@/lib/timeout';
 import { PAYMENT_STATUS } from './labels';
 
 const IntentId = z.string().regex(/^pi_[A-Za-z0-9_]+$/);
@@ -10,7 +11,7 @@ export type RecheckResult = { ok: boolean; label: string };
 
 async function isAdmin(): Promise<boolean> {
   try {
-    const user = await currentUser();
+    const user = await withTimeout(currentUser(), CLERK_TIMEOUT_MS, 'Clerk currentUser');
     return user?.publicMetadata.role === 'admin';
   } catch (error) {
     console.error('recheckPayment: Clerk failed', error);

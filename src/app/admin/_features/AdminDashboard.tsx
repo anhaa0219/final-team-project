@@ -1,3 +1,4 @@
+import { FeedbackList } from '../_components/FeedbackList';
 import { FilterTabs, type FilterTab } from '../_components/FilterTabs';
 import { PaymentTable } from '../_components/PaymentTable';
 import { StatCards } from '../_components/StatCards';
@@ -15,17 +16,21 @@ import { requireAdmin } from '../_lib/requireAdmin';
 
 export type AdminSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-const VIEW_TABS: FilterTab[] = [
-  { key: 'users', label: 'Хэрэглэгчид', href: '/admin' },
-  { key: 'payments', label: 'Төлбөрүүд', href: '/admin?view=payments' },
-];
-
-/** Admin-only: 404 for everyone else. Stats, then users or payments with their filters. */
+/** Admin-only: 404 for everyone else. Stats, then users, payments or feedback. */
 export async function AdminDashboard({ searchParams }: { searchParams: AdminSearchParams }) {
   await requireAdmin();
   const [query, data] = await Promise.all([searchParams, loadAdminData()]);
   const view = parseView(query.view);
   const { stats } = data;
+  const viewTabs: FilterTab[] = [
+    { key: 'users', label: 'Хэрэглэгчид', href: '/admin' },
+    { key: 'payments', label: 'Төлбөрүүд', href: '/admin?view=payments' },
+    {
+      key: 'feedback',
+      label: `Санал хүсэлт (${data.feedback.length})`,
+      href: '/admin?view=feedback',
+    },
+  ];
   const userFilter = parseUserFilter(query.status);
   const paymentFilter = parsePaymentFilter(query.payment);
   const userTabs: FilterTab[] = [
@@ -55,18 +60,20 @@ export async function AdminDashboard({ searchParams }: { searchParams: AdminSear
           ))}
         </ul>
       )}
-      <FilterTabs tabs={VIEW_TABS} active={view} label="Харагдац" />
-      {view === 'users' ? (
+      <FilterTabs tabs={viewTabs} active={view} label="Харагдац" />
+      {view === 'users' && (
         <>
           <FilterTabs tabs={userTabs} active={userFilter} label="Төлөвөөр шүүх" />
           <UserTable rows={filterUsers(data.rows, userFilter, data.now)} />
         </>
-      ) : (
+      )}
+      {view === 'payments' && (
         <>
           <FilterTabs tabs={paymentTabs} active={paymentFilter} label="Төлбөрийн төлөвөөр шүүх" />
           <PaymentTable payments={filterPayments(data.payments, paymentFilter)} />
         </>
       )}
+      {view === 'feedback' && <FeedbackList items={data.feedback} />}
     </div>
   );
 }

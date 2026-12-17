@@ -1,8 +1,10 @@
 import 'server-only';
 import { clerkClient } from '@clerk/nextjs/server';
-import { count } from 'drizzle-orm';
+import { count, desc } from 'drizzle-orm';
 import { db } from '@/db';
-import { lessonProgress, payments } from '@/db/schema';
+import { feedback, lessonProgress, payments } from '@/db/schema';
+import { CLERK_TIMEOUT_MS, withTimeout } from '@/lib/timeout';
+import { type FeedbackRow, type FeedbackView, feedbackViews } from './feedbackViews';
 import { readAllPages } from './readAllPages';
 import {
   type AdminStats,
@@ -17,10 +19,13 @@ import {
 
 /** The most users Clerk returns at once. */
 const USERS_PER_PAGE = 500;
+/** Newest feedback messages shown (sending is limited to 5 per user per 10 minutes). */
+const FEEDBACK_SHOWN = 500;
 
 export type AdminData = {
   rows: UserRow[];
   payments: PaymentView[];
+  feedback: FeedbackView[];
   stats: AdminStats;
   notices: string[];
   now: Date;
@@ -31,11 +36,12 @@ async function loadUsers(notices: string[]): Promise<AdminUser[]> {
   try {
     const client = await clerkClient();
     const users = await readAllPages(async (startingAfter) => {
-      const { data } = await client.users.getUserListWithoutCount({
+      const page = client.users.getUserListWithoutCount({
         limit: USERS_PER_PAGE,
         orderBy: '-created_at',
         startingAfter,
       });
+      const { data } = await withTimeout(page, CLERK_TIMEOUT_MS, 'Clerk user list');
       return data;
     }, USERS_PER_PAGE);
     return users.map((user) => ({
@@ -93,20 +99,43 @@ async function loadPayments(notices: string[]): Promise<PaymentRow[]> {
   }
 }
 
+async function loadFeedback(notices: string[]): Promise<FeedbackRow[]> {
+  if (!db) return [];
+  try {
+    return await db
+      .select({
+        id: feedback.id,
+        userId: feedback.userId,
+        message: feedback.message,
+        pagePath: feedback.pagePath,
+        createdAt: feedback.createdAt,
+      })
+      .from(feedback)
+      .orderBy(desc(feedback.createdAt))
+      .limit(FEEDBACK_SHOWN);
+  } catch (error) {
+    console.error('admin: feedback failed', error);
+    notices.push('Санал хүсэлтийг уншиж чадсангүй. Дахин оролдоно уу.');
+    return [];
+  }
+}
+
 /** Everything the admin page shows. Never throws: a failing service adds a notice instead. */
 export async function loadAdminData(): Promise<AdminData> {
   const notices: string[] = [];
   if (!db) notices.push('Мэдээллийн сан холбогдоогүй (DATABASE_URL).');
-  const [users, lessons, paymentRows] = await Promise.all([
+  const [users, lessons, paymentRows, feedbackRows] = await Promise.all([
     loadUsers(notices),
     loadLessons(notices),
     loadPayments(notices),
+    loadFeedback(notices),
   ]);
   const now = new Date();
   const rows = buildRows(users, lessons, paymentRows, now);
   return {
     rows,
     payments: paymentViews(paymentRows, users),
+    feedback: feedbackViews(feedbackRows, users),
     stats: summarize(rows, paymentRows, now),
     notices,
     now,
