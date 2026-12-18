@@ -7,6 +7,9 @@ import { speedKmh } from '../_lib/vehicle';
 import { useMyCar } from '@/lib/myCar';
 import { createCarAudio } from './engineSynth';
 
+// Safari 17+: 'playback' plays like a media app, through the silent switch. Not in TS yet.
+type NavigatorWithAudioSession = Navigator & { audioSession?: { type: string } };
+
 async function loadLoop(audio: AudioContext, url: string, signal: AbortSignal) {
   const response = await fetch(url, { signal });
   if (!response.ok) throw new Error(`${url}: ${response.status}`);
@@ -28,7 +31,16 @@ export function useEngineSound(
 
   useEffect(() => {
     if (!isRunning) return;
+    const { audioSession } = navigator as NavigatorWithAudioSession;
+    if (audioSession) audioSession.type = 'playback';
     const audio = new AudioContext();
+    // A lock, a call or an app switch leaves iPhone sound suspended: wake it on return or a touch.
+    const wake = () => {
+      if (document.hidden || audio.state === 'running' || audio.state === 'closed') return;
+      audio.resume().catch((error: unknown) => console.error('audio resume failed', error));
+    };
+    document.addEventListener('visibilitychange', wake);
+    window.addEventListener('pointerdown', wake);
     const sound = CAR_SOUNDS[model];
     const carAudio = createCarAudio(audio, sound);
     const download = new AbortController();
@@ -57,6 +69,8 @@ export function useEngineSound(
       cancelAnimationFrame(frame);
       download.abort();
       window.removeEventListener('keydown', toggleMute);
+      document.removeEventListener('visibilitychange', wake);
+      window.removeEventListener('pointerdown', wake);
       audio.close().catch((error: unknown) => console.error('audio close failed', error));
     };
   }, [isRunning, model]);

@@ -59,7 +59,7 @@ export function FeedbackForm({ pagePath, onClose }: FeedbackFormProps) {
         rows={4}
         autoFocus
         placeholder="Юу сайжруулах вэ? Алдаа олсон уу?"
-        className="resize-none rounded-2xl border border-white/15 bg-black/40 p-3 text-sm text-white outline-none placeholder:text-white/40 focus:border-brand/70"
+        className="resize-none rounded-2xl border border-white/15 bg-black/40 p-3 text-base text-white outline-none placeholder:text-white/40 focus:border-brand/70 lg:text-sm"
       />
       <div className="flex items-center justify-between gap-3">
         <span className="text-[11px] tabular-nums text-white/40">

@@ -1,14 +1,18 @@
 'use client';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { PANEL } from '@/lib/ui';
 import type { MapChapter } from '../_lib/mapData';
 import { LevelTile } from './LevelTile';
 
 type LevelMapProps = { chapters: MapChapter[]; initialChapter: number };
 
-/** Chapter list on the left (practice first, then the tests' own chapters), that chapter's levels on the right. */
+/**
+ * Chapter list on the left (practice first, then the tests' own chapters), that chapter's levels on
+ * the right. Phones: the levels on top, the list under them; picking a chapter scrolls back up.
+ */
 export function LevelMap({ chapters, initialChapter }: LevelMapProps) {
   const [selected, setSelected] = useState(initialChapter);
+  const levels = useRef<HTMLElement>(null);
   const chapter = chapters[selected] ?? chapters[0];
   const listed = [...chapters].sort((a, b) => Number(b.isPractice) - Number(a.isPractice));
 
@@ -21,7 +25,10 @@ export function LevelMap({ chapters, initialChapter }: LevelMapProps) {
             <li key={index}>
               <button
                 type="button"
-                onClick={() => setSelected(index)}
+                onClick={() => {
+                  setSelected(index);
+                  levels.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+                }}
                 className={`flex w-full items-baseline gap-3 rounded-xl border px-3 py-2 text-left transition ${
                   isActive
                     ? 'border-brand text-brand'
@@ -38,14 +45,16 @@ export function LevelMap({ chapters, initialChapter }: LevelMapProps) {
           );
         })}
       </ol>
-      <section className={`${PANEL} space-y-6 p-8`}>
-        <h2 className="font-display text-4xl font-black">{chapter.title}</h2>
+      <section ref={levels} className={`${PANEL} space-y-6 p-4 max-md:order-first sm:p-8`}>
+        <h2 className="font-display text-2xl font-black [overflow-wrap:anywhere] sm:text-4xl">
+          {chapter.title}
+        </h2>
         {chapter.tiles.length === 0 ? (
           <p className="text-white/50">
             Удахгүй — энэ бүлгийн жолоодлогын даалгавар бэлтгэгдэж байна.
           </p>
         ) : (
-          <div className="grid grid-cols-4 gap-3 sm:grid-cols-6">
+          <div className="grid grid-cols-4 gap-3 tiny:grid-cols-[repeat(auto-fill,minmax(3rem,1fr))]! sm:grid-cols-6">
             {chapter.tiles.map((tile) => (
               <LevelTile key={tile.id} tile={tile} />
             ))}

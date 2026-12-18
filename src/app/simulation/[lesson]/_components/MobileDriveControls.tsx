@@ -18,8 +18,9 @@ import { MobileTouchButton } from './MobileTouchButton';
 import { PedalControls } from './PedalControls';
 import { SteeringWheelControl } from './SteeringWheelControl';
 
-// One size unit for the thumb controls: ~61 px on a 320 px phone, 112 px max on tablets.
-const SIZES = { '--ctl': 'clamp(56px, 19vmin, 112px)' } as CSSProperties;
+// One size unit for the thumb controls: ~61 px on a 320 px phone, 112 px max on tablets. `dvmin`
+// is the screen you see: `vmin` assumes the browser bars are hidden, and this page never scrolls.
+const SIZES = { '--ctl': 'clamp(56px, 19dvmin, 112px)' } as CSSProperties;
 
 type MobileDriveControlsProps = {
   input: InputReader;
@@ -29,6 +30,7 @@ type MobileDriveControlsProps = {
   hasTriangle?: boolean; // the level asks for the warning triangle: show its button
   onToggleView: () => void;
   canCruise?: boolean; // Авто хурд: off where the car must creep (parking)
+  onPauseChange?: (isPaused: boolean) => void; // the drive stops while ⚙ is open
 };
 
 // Corners keep clear of notches and the home bar.
@@ -52,11 +54,19 @@ export function MobileDriveControls({
   hasTriangle = false,
   onToggleView,
   canCruise = true,
+  onPauseChange,
 }: MobileDriveControlsProps) {
   const snapshot = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
   const settings = useMobileSettings();
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   useWakeLock();
+
+  // With Авто хурд on, the car would drive on under the sheet: stop it and let go of every control.
+  const showSettings = (isOpen: boolean) => {
+    if (isOpen) input.clearTouchInput();
+    onPauseChange?.(isOpen);
+    setIsSettingsOpen(isOpen);
+  };
 
   // Авто хурд only in D with the belt on; otherwise the pedals alone drive the car.
   const limit = speedLimit ?? snapshot.limitKmh ?? 60;
@@ -83,7 +93,7 @@ export function MobileDriveControls({
         )}
       </div>
       <div className="absolute grid grid-cols-2 gap-1.5" style={{ top: TOP, right: RIGHT }}>
-        <MobileTouchButton label="Удирдлагын тохиргоо" onPress={() => setIsSettingsOpen(true)}>
+        <MobileTouchButton label="Удирдлагын тохиргоо" onPress={() => showSettings(true)}>
           <MobileIcon name="settings" />
         </MobileTouchButton>
         <MobileTouchButton label="Камер солих" isActive={view === 'chase'} onPress={onToggleView}>
@@ -147,12 +157,12 @@ export function MobileDriveControls({
           )}
         </div>
         {/* Landscape phones: lever beside the pedals; tall screens (portrait) stack it above. */}
-        <div className="flex items-end gap-2 [@media(min-height:520px)]:flex-col [@media(min-height:520px)]:items-end">
+        <div className="flex items-end gap-2 portrait:flex-col portrait:items-end [@media(min-height:520px)]:flex-col [@media(min-height:520px)]:items-end">
           <MobileGearLever selector={snapshot.selector} onSelect={input.requestSelector} />
           <PedalControls input={input} />
         </div>
       </div>
-      {isSettingsOpen && <MobileSettingsSheet onClose={() => setIsSettingsOpen(false)} />}
+      {isSettingsOpen && <MobileSettingsSheet onClose={() => showSettings(false)} />}
     </div>
   );
 }

@@ -1,14 +1,17 @@
 'use client';
 import { PerspectiveCamera } from '@react-three/drei';
+import { useThree } from '@react-three/fiber';
 import { useRef, type RefObject } from 'react';
 import type { Group } from 'three';
 import { useHeadLook } from '../_hooks/useHeadLook';
 import type { CameraView, CarLayout } from '../_lib/carLayout';
+import { fitFov } from '../_lib/fitFov';
 import { DriverBody } from './DriverBody';
 import { DriverArms } from './DriverArms';
 import { CarMirrors } from './CarMirrors';
 
 const EYE_FROM_NECK: [number, number, number] = [0, 0.07, -0.09];
+const COCKPIT_FOV = 70;
 
 type CockpitProps = {
   handRefs: RefObject<{ left: Group | null; right: Group | null }>;
@@ -30,6 +33,7 @@ export function Cockpit({ handRefs, view, layout }: CockpitProps) {
   const cabin = useRef<Group>(null);
   const head = useRef<Group>(null);
   useHeadLook(head, eyeRotation[0]);
+  const aspect = useThree((state) => state.size.width / state.size.height);
 
   return (
     <group ref={cabin}>
@@ -40,7 +44,7 @@ export function Cockpit({ handRefs, view, layout }: CockpitProps) {
             <PerspectiveCamera
               makeDefault
               position={EYE_FROM_NECK}
-              fov={70}
+              fov={fitFov(COCKPIT_FOV, aspect)}
               near={0.03}
               far={1500}
             />

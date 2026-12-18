@@ -7,11 +7,14 @@ import { capturePointer } from '../_lib/pointerCapture';
 type Props = { input: InputReader };
 
 const FULL_LOCK_DEG = 120; // turning the on-screen wheel this far = full steering
+const HUB_SHARE = 0.25; // a thumb this near the centre (share of the radius) gives a jumpy angle
 
-function angleAt(event: PointerEvent<HTMLDivElement>): number {
+/** The thumb's angle around the wheel centre in degrees; null when too near the centre. */
+function angleAt(event: PointerEvent<HTMLDivElement>): number | null {
   const box = event.currentTarget.getBoundingClientRect();
   const x = event.clientX - (box.left + box.width / 2);
   const y = event.clientY - (box.top + box.height / 2);
+  if (Math.hypot(x, y) < (box.width / 2) * HUB_SHARE) return null;
   return (Math.atan2(y, x) * 180) / Math.PI;
 }
 
@@ -26,7 +29,7 @@ function turnBetween(from: number, to: number): number {
  */
 export function SteeringWheelControl({ input }: Props) {
   const pointerId = useRef<number | null>(null);
-  const lastAngle = useRef(0);
+  const lastAngle = useRef<number | null>(null);
   const turned = useRef(0); // degrees turned since the thumb went down
   const [steer, setSteer] = useState(0);
   const buzz = useHaptics();
@@ -75,8 +78,12 @@ export function SteeringWheelControl({ input }: Props) {
       onPointerMove={(event) => {
         if (pointerId.current !== event.pointerId) return;
         const angle = angleAt(event);
-        turned.current += turnBetween(lastAngle.current, angle);
-        lastAngle.current = angle;
+        const last = lastAngle.current;
+        lastAngle.current = angle; // over the hub: pick up again where the thumb comes out
+        if (angle === null || last === null) return;
+        // Stops at full lock, so turning back answers at once (no extra turns to unwind).
+        const total = turned.current + turnBetween(last, angle);
+        turned.current = Math.max(-FULL_LOCK_DEG, Math.min(FULL_LOCK_DEG, total));
         apply(turned.current / FULL_LOCK_DEG);
       }}
       onPointerUp={release}

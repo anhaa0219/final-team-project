@@ -138,10 +138,12 @@ The quality button moves into the sheet, so the top row is ⛓ · ◐ · 📷 ·
 - **Авто хурд** (default on): with no pedal pressed and the gear in D, the car speeds up gently to
   `min(limit − 10, 40)` km/h; braking always wins. GAS still works for more speed. Pure helper
   `cruiseThrottle(speed, target)` in `_lib/assist.ts`, applied inside `useDrivingInput.read()`.
-- **Tilt steering:** `deviceorientation`; portrait uses `gamma`, landscape uses `±beta` by
-  `screen.orientation.angle`; 3° dead zone, full lock at 25°. Asks permission on iPhone from the
-  settings tap; if refused, the old mode stays and a line says why. The tilt box is a "recentre"
-  button, and rotating the phone recentres too.
+- **Tilt steering:** `deviceorientation`, read as gravity in the screen plane (turned by
+  `screen.orientation.angle`), so it stays smooth where raw `gamma` / `beta` jump (upright phone,
+  landscape passing vertical); 3° dead zone, full lock at 25°. Asks permission on iPhone from the
+  settings tap and again from a tap on the tilt box (after a reload); if refused, a line says why.
+  The tilt box is a "recentre" button. Rotating the phone stops steering for 600 ms, then the
+  average of 5 readings becomes straight ahead (`docs/design/phone-fixes.md` #8).
 
 Out of scope: haptics on iPhone (Safari has no Vibration API), gamepad layout editor, mirrors off on
 low quality (follow-up).

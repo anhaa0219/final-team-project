@@ -54,7 +54,9 @@ export function SignInPanel() {
             color: '#ffffff',
           },
           socialButtonsBlockButtonText: { color: '#ffffff' },
-          formFieldInput: { border: OUTLINE },
+          // 16 px: iOS zooms the page into any smaller input when it gets focus
+          formFieldInput: { border: OUTLINE, fontSize: '16px' },
+          otpCodeFieldInput: { fontSize: '16px' },
           dividerLine: { background: 'rgba(255,255,255,0.2)' },
           logoBox: { display: 'none' },
         },

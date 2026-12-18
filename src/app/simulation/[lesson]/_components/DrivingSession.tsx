@@ -69,6 +69,7 @@ export function DrivingSession({ lessonNumber }: { lessonNumber: number }) {
           view={drive.view}
           speedLimit={scenario.speedLimit}
           onToggleView={drive.toggleView}
+          onPauseChange={drive.setPaused}
         />
       )}
       {drive.isBriefing && <Briefing scenario={scenario} onStart={drive.start} />}

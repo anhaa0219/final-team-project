@@ -1,6 +1,6 @@
 'use client';
 import { useEffect, useRef, useState } from 'react';
-import { tiltDegrees, tiltSteer } from '../_lib/assist';
+import { newTiltCentre, readTilt, ROTATE_SETTLE_MS, tiltDegrees } from '../_lib/assist';
 import type { InputReader } from './useDrivingInput';
 
 type OrientationWithPermission = typeof DeviceOrientationEvent & {
@@ -21,44 +21,63 @@ export async function requestTiltPermission(): Promise<boolean> {
 }
 
 function screenAngle(): number {
-  return screen.orientation?.angle ?? 0;
+  // Old iPhones have no screen.orientation, only the older window.orientation.
+  return screen.orientation?.angle ?? window.orientation ?? 0;
 }
 
 /**
- * Steers by tilting the phone. The way the phone is held when driving starts (or when the
- * player taps "recentre") counts as straight ahead. Returns the current steering for the HUD.
+ * Steers by tilting the phone. The way the phone is held when driving starts (or after the
+ * phone is turned, or the player taps "recentre") counts as straight ahead. Returns the current
+ * steering for the HUD, and whether any reading has come yet (iPhone: not before a tap allows it).
  */
 export function useTiltSteering(input: InputReader) {
   const [steer, setSteer] = useState(0);
-  const neutral = useRef<number | null>(null);
-  const latest = useRef(0);
+  const [isLive, setIsLive] = useState(false);
+  const [isRefused, setIsRefused] = useState(false);
+  const [grants, setGrants] = useState(0); // listen again once the player allows the sensor
+  const centre = useRef(newTiltCentre(0));
 
   useEffect(() => {
-    const onTilt = (event: DeviceOrientationEvent) => {
-      if (event.beta === null || event.gamma === null) return;
-      latest.current = tiltDegrees(event.beta, event.gamma, screenAngle());
-      neutral.current ??= latest.current;
-      const value = tiltSteer(latest.current, neutral.current);
+    const show = (value: number) => {
       input.setTouchSteer(value);
       setSteer(value);
     };
-    const onRotate = () => {
-      neutral.current = null; // a new way of holding the phone: take it as straight again
+    const onTilt = (event: DeviceOrientationEvent) => {
+      if (event.beta === null || event.gamma === null) return;
+      setIsLive(true);
+      const degrees = tiltDegrees(event.beta, event.gamma, screenAngle());
+      const next = readTilt(centre.current, degrees, performance.now());
+      centre.current = next.centre;
+      show(next.steer);
     };
+    // While the screen turns the old axis reads as a hard turn: go straight, wait, learn again.
+    const onRotate = () => {
+      centre.current = newTiltCentre(performance.now(), ROTATE_SETTLE_MS);
+      show(0);
+    };
+    const rotation = screen.orientation ? 'change' : 'orientationchange';
+    const rotator: EventTarget = screen.orientation ?? window;
     window.addEventListener('deviceorientation', onTilt);
-    screen.orientation?.addEventListener('change', onRotate);
+    rotator.addEventListener(rotation, onRotate);
     return () => {
       window.removeEventListener('deviceorientation', onTilt);
-      screen.orientation?.removeEventListener('change', onRotate);
+      rotator.removeEventListener(rotation, onRotate);
       input.setTouchSteer(0);
     };
-  }, [input]);
+  }, [input, grants]);
 
   const recentre = () => {
-    neutral.current = latest.current;
+    centre.current = newTiltCentre(performance.now());
     input.setTouchSteer(0);
     setSteer(0);
   };
 
-  return { steer, recentre };
+  // iPhone forgets the motion permission on reload; it may only be asked from a tap.
+  const enable = async () => {
+    const isAllowed = await requestTiltPermission();
+    setIsRefused(!isAllowed);
+    if (isAllowed) setGrants((count) => count + 1);
+  };
+
+  return { steer, isLive, isRefused, recentre, enable };
 }

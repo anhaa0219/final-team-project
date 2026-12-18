@@ -30,7 +30,7 @@ export function PictureTest(props: PictureTestProps) {
 
   return (
     <div className="relative min-h-0 flex-1">
-      <main className="h-full overflow-y-auto px-4 pb-8 sm:px-6 md:px-16">
+      <main className="h-full overflow-y-auto px-4 pb-8 tiny:pt-3 sm:px-6 md:px-16">
         <div className="mx-auto max-w-3xl space-y-4">
           <TestHeader topic={title} number={index + 1} total={total} secondsLeft={secondsLeft} />
           <QuestionPanel

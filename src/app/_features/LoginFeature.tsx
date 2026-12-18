@@ -8,7 +8,7 @@ import { SignInPanel } from '../_components/SignInPanel';
 
 /**
  * Framed login over the live city drive. Phones: headline, then the sign-in card, scrolling.
- * Desktop: big headline left, sign-in card right.
+ * Desktop and phones held sideways (`tiny`): headline left, sign-in card right.
  */
 export function LoginFeature() {
   return (
@@ -25,12 +25,12 @@ export function LoginFeature() {
             }
           />
         </div>
-        <main className="grid flex-1 items-center gap-8 px-4 pb-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:px-16 lg:pb-10">
-          <section className="min-w-0 space-y-4 pt-2 sm:space-y-6 lg:pt-0">
+        <main className="grid flex-1 items-center gap-8 px-4 pb-6 tiny:grid-cols-[minmax(0,1fr)_min(20rem,55%)] tiny:items-start tiny:gap-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-12 lg:px-16 lg:pb-10">
+          <section className="min-w-0 space-y-4 pt-2 tiny:space-y-3! sm:space-y-6 lg:pt-0">
             <p className="text-xs uppercase tracking-[0.35em] text-brand sm:text-sm">
               Жолоочийн сургалт · 3D
             </p>
-            <h1 className="font-display text-4xl font-black leading-[0.95] sm:text-6xl xl:text-8xl">
+            <h1 className="font-display text-4xl font-black leading-[0.95] [overflow-wrap:anywhere] tiny:text-4xl! sm:text-6xl xl:text-8xl">
               Жолоодож сур,
               <span className={`block ${GRADIENT_TEXT}`}>шалгалтаа ав</span>
             </h1>
@@ -38,7 +38,7 @@ export function LoginFeature() {
               {BRAND_TAGLINE}. Замын хөдөлгөөний дүрмийн 800 тест, хотын бодит орчинд 3D симуляциар
               — гэрлэн дохио, явган хүн, бороо, цас, шөнийн зам.
             </p>
-            <div className="hidden md:block">
+            <div className="hidden tiny:hidden! md:block">
               <HintChips />
             </div>
           </section>

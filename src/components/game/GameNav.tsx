@@ -8,7 +8,7 @@ type GameNavProps = { active?: NavKey; right?: ReactNode };
 /** Top bar inside the frame: logo, pill links (active one outlined), actions on the right. */
 export function GameNav({ active, right }: GameNavProps) {
   return (
-    <header className="relative z-20 flex items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-5 md:px-10">
+    <header className="relative z-20 flex items-center justify-between gap-3 px-4 py-3 tiny:py-2! sm:px-6 sm:py-5 md:px-10">
       <GameLogo />
       <nav className="hidden items-center gap-1 rounded-full border border-white/10 bg-ink/60 p-1 md:flex">
         {NAV_LINKS.map((link) => {

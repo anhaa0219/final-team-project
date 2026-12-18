@@ -1,8 +1,8 @@
 'use client';
 import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useRef, useState, type PointerEvent, type WheelEvent } from 'react';
-import { SceneLoader } from '@/components/loading/SceneLoader';
+import { useRef, useState, useSyncExternalStore, type PointerEvent, type WheelEvent } from 'react';
+import { useSceneLoad } from '@/components/loading/useSceneLoad';
 import { CityScene } from './CityScene';
 import { createControls, MAX_SPEED, MIN_SPEED } from './controls';
 
@@ -16,11 +16,20 @@ export const CAR_COLORS = [
   '#16181c',
 ];
 const CLICK_SLOP_PX = 5;
+const TOUCH_QUERY = '(hover: none) and (pointer: coarse)';
+
+function subscribeTouch(onChange: () => void) {
+  const media = window.matchMedia(TOUCH_QUERY);
+  media.addEventListener('change', onChange);
+  return () => media.removeEventListener('change', onChange);
+}
+const isTouchScreen = () => window.matchMedia(TOUCH_QUERY).matches;
 
 /**
  * A looping drive through a city that cycles through seasons, weather and time of day
  * (CC0 HDRI skies, photo textures, rigged walkers). Move: steer · drag: orbit · scroll: speed ·
- * click: repaint. Drops resolution, then post effects, on slow devices.
+ * click: repaint. Drops resolution, then post effects, on slow devices. No loading screen: the
+ * page (sign-in form, menu) works at once and the city fades in when loaded. No shadows on touch.
  */
 export function DrivingBackdrop() {
   const controls = useRef(createControls());
@@ -28,6 +37,8 @@ export function DrivingBackdrop() {
   const [colorIndex, setColorIndex] = useState(0);
   const [dpr, setDpr] = useState(1);
   const [withEffects, setWithEffects] = useState(true);
+  const { done: isLoaded } = useSceneLoad();
+  const isTouch = useSyncExternalStore(subscribeTouch, isTouchScreen, () => false);
 
   const onPointerDown = (event: PointerEvent) => {
     drag.current = { x: event.clientX, y: event.clientY, moved: 0 };
@@ -62,34 +73,31 @@ export function DrivingBackdrop() {
   };
 
   return (
-    <>
-      <div
-        className="absolute inset-0 cursor-grab touch-none active:cursor-grabbing"
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerLeave={() => (controls.current.isDragging = false)}
-        onWheel={onWheel}
+    <div
+      className={`absolute inset-0 cursor-grab touch-none transition-opacity duration-700 active:cursor-grabbing motion-reduce:transition-none ${isLoaded ? 'opacity-100' : 'opacity-0'}`}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerLeave={() => (controls.current.isDragging = false)}
+      onWheel={onWheel}
+    >
+      <Canvas
+        shadows={!isTouch}
+        dpr={dpr}
+        gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
+        camera={{ position: [6, 3.2, 9], fov: 46, near: 0.3, far: 1200 }}
       >
-        <Canvas
-          shadows
-          dpr={dpr}
-          gl={{ antialias: false, powerPreference: 'high-performance', stencil: false }}
-          camera={{ position: [6, 3.2, 9], fov: 46, near: 0.3, far: 1200 }}
-        >
-          <PerformanceMonitor
-            bounds={() => [38, 58]}
-            onDecline={onDecline}
-            onIncline={() => setDpr((current) => Math.min(1.25, current + 0.25))}
-          />
-          <CityScene
-            controlsRef={controls}
-            carColor={CAR_COLORS[colorIndex]}
-            withEffects={withEffects}
-          />
-        </Canvas>
-      </div>
-      <SceneLoader />
-    </>
+        <PerformanceMonitor
+          bounds={() => [38, 58]}
+          onDecline={onDecline}
+          onIncline={() => setDpr((current) => Math.min(1.25, current + 0.25))}
+        />
+        <CityScene
+          controlsRef={controls}
+          carColor={CAR_COLORS[colorIndex]}
+          withEffects={withEffects}
+        />
+      </Canvas>
+    </div>
   );
 }

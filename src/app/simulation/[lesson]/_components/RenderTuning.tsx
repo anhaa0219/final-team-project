@@ -3,7 +3,7 @@ import { useFrame, useThree, type RootState } from '@react-three/fiber';
 import { useEffect, useRef } from 'react';
 import type { Fog, PerspectiveCamera, Texture } from 'three';
 import { useRenderTier } from '../_hooks/useRenderTier';
-import type { RenderTier } from '../_lib/renderTiers';
+import { isFrameDue, type RenderTier } from '../_lib/renderTiers';
 
 const TEXTURE_KEYS = ['map', 'normalMap', 'roughnessMap', 'metalnessMap', 'aoMap'] as const;
 // The values each fog and texture came with, so a higher tier can give them back.
@@ -58,13 +58,13 @@ export function RenderTuning({ fps }: { fps: number | null }) {
   const invalidate = useThree((state) => state.invalidate);
   const seen = useRef<Seen>({ textures: -1, tier: null });
 
-  // Frame cap: with frameloop "demand", draw only when 1/fps has passed.
+  // Frame cap: with frameloop "demand", draw only when a frame is due.
   useEffect(() => {
     if (fps === null) return;
     let frame = 0;
     let last = 0;
     const tick = (now: number) => {
-      if (now - last >= 1000 / fps - 2) {
+      if (isFrameDue(now - last, fps)) {
         last = now;
         invalidate();
       }
