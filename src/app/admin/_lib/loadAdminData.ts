@@ -1,11 +1,12 @@
 import 'server-only';
 import { clerkClient } from '@clerk/nextjs/server';
-import { count, desc } from 'drizzle-orm';
+import { desc } from 'drizzle-orm';
 import { db } from '@/db';
 import { feedback, lessonProgress, payments } from '@/db/schema';
 import { CLERK_TIMEOUT_MS, withTimeout } from '@/lib/timeout';
 import { type FeedbackRow, type FeedbackView, feedbackViews } from './feedbackViews';
 import { readAllPages } from './readAllPages';
+import type { PassRow } from './stats/learningStats';
 import {
   type AdminStats,
   type AdminUser,
@@ -26,6 +27,8 @@ export type AdminData = {
   rows: UserRow[];
   payments: PaymentView[];
   feedback: FeedbackView[];
+  /** Every first-time level pass (for the learning charts). */
+  passes: PassRow[];
   stats: AdminStats;
   notices: string[];
   now: Date;
@@ -59,19 +62,28 @@ async function loadUsers(notices: string[]): Promise<AdminUser[]> {
   }
 }
 
-async function loadLessons(notices: string[]): Promise<Map<string, number>> {
-  if (!db) return new Map();
+/** Every level pass. One row per user and level, so a few thousand rows at most for now. */
+async function loadPasses(notices: string[]): Promise<PassRow[]> {
+  if (!db) return [];
   try {
-    const rows = await db
-      .select({ userId: lessonProgress.userId, passed: count() })
-      .from(lessonProgress)
-      .groupBy(lessonProgress.userId);
-    return new Map(rows.map((row) => [row.userId, row.passed]));
+    return await db
+      .select({
+        userId: lessonProgress.userId,
+        lessonNumber: lessonProgress.lessonNumber,
+        passedAt: lessonProgress.passedAt,
+      })
+      .from(lessonProgress);
   } catch (error) {
-    console.error('admin: lesson counts failed', error);
+    console.error('admin: lesson passes failed', error);
     notices.push('Хичээлийн ахицыг уншиж чадсангүй.');
-    return new Map();
+    return [];
   }
+}
+
+function passesPerUser(passes: PassRow[]): Map<string, number> {
+  const perUser = new Map<string, number>();
+  for (const pass of passes) perUser.set(pass.userId, (perUser.get(pass.userId) ?? 0) + 1);
+  return perUser;
 }
 
 async function loadPayments(notices: string[]): Promise<PaymentRow[]> {
@@ -124,18 +136,19 @@ async function loadFeedback(notices: string[]): Promise<FeedbackRow[]> {
 export async function loadAdminData(): Promise<AdminData> {
   const notices: string[] = [];
   if (!db) notices.push('Мэдээллийн сан холбогдоогүй (DATABASE_URL).');
-  const [users, lessons, paymentRows, feedbackRows] = await Promise.all([
+  const [users, passes, paymentRows, feedbackRows] = await Promise.all([
     loadUsers(notices),
-    loadLessons(notices),
+    loadPasses(notices),
     loadPayments(notices),
     loadFeedback(notices),
   ]);
   const now = new Date();
-  const rows = buildRows(users, lessons, paymentRows, now);
+  const rows = buildRows(users, passesPerUser(passes), paymentRows, now);
   return {
     rows,
     payments: paymentViews(paymentRows, users),
     feedback: feedbackViews(feedbackRows, users),
+    passes,
     stats: summarize(rows, paymentRows, now),
     notices,
     now,

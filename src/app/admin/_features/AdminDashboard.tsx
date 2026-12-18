@@ -1,79 +1,80 @@
+import { AdminNav, type NavItem } from '../_components/AdminNav';
 import { FeedbackList } from '../_components/FeedbackList';
-import { FilterTabs, type FilterTab } from '../_components/FilterTabs';
-import { PaymentTable } from '../_components/PaymentTable';
-import { StatCards } from '../_components/StatCards';
-import { UserTable } from '../_components/UserTable';
-import {
-  filterPayments,
-  filterUsers,
-  parsePaymentFilter,
-  parseUserFilter,
-  parseView,
-} from '../_lib/filters';
-import { PAYMENT_STATUS } from '../_lib/labels';
+import { FilterTabs } from '../_components/FilterTabs';
+import { PageHeader } from '../_components/PageHeader';
+import { type AdminView, parseRange, parseView } from '../_lib/filters';
 import { loadAdminData } from '../_lib/loadAdminData';
 import { requireAdmin } from '../_lib/requireAdmin';
+import { PaymentsView } from './PaymentsView';
+import { StatsView } from './StatsView';
+import { UsersView } from './UsersView';
 
 export type AdminSearchParams = Promise<Record<string, string | string[] | undefined>>;
 
-/** Admin-only: 404 for everyone else. Stats, then users, payments or feedback. */
+const HEADINGS: Record<AdminView, { title: string; description: string }> = {
+  stats: {
+    title: 'Статистик',
+    description: 'Сайтын бүх үзүүлэлт нэг дор. Админууд тоонд ороогүй.',
+  },
+  users: {
+    title: 'Хэрэглэгчид',
+    description: 'Бүртгүүлсэн бүх хүн, шинэ нь эхэндээ. "+1 сар" нь 30 хоногийн эрх бэлэглэнэ.',
+  },
+  payments: { title: 'Төлбөрүүд', description: 'Wire.mn төлбөр ба бэлгийн сар, шинэ нь эхэндээ.' },
+  feedback: { title: 'Санал хүсэлт', description: 'Хэрэглэгчдийн бичсэн мессеж, шинэ нь эхэндээ.' },
+};
+
+/** Admin-only (404 for everyone else): the section nav, then the open section. */
 export async function AdminDashboard({ searchParams }: { searchParams: AdminSearchParams }) {
   await requireAdmin();
   const [query, data] = await Promise.all([searchParams, loadAdminData()]);
   const view = parseView(query.view);
-  const { stats } = data;
-  const viewTabs: FilterTab[] = [
-    { key: 'users', label: 'Хэрэглэгчид', href: '/admin' },
-    { key: 'payments', label: 'Төлбөрүүд', href: '/admin?view=payments' },
+  const range = parseRange(query.range);
+  const items: NavItem[] = [
+    { view: 'stats', label: 'Статистик', href: '/admin' },
+    { view: 'users', label: 'Хэрэглэгчид', href: '/admin?view=users', count: data.rows.length },
     {
-      key: 'feedback',
-      label: `Санал хүсэлт (${data.feedback.length})`,
+      view: 'payments',
+      label: 'Төлбөрүүд',
+      href: '/admin?view=payments',
+      count: data.payments.length,
+    },
+    {
+      view: 'feedback',
+      label: 'Санал хүсэлт',
       href: '/admin?view=feedback',
+      count: data.feedback.length,
     },
   ];
-  const userFilter = parseUserFilter(query.status);
-  const paymentFilter = parsePaymentFilter(query.payment);
-  const userTabs: FilterTab[] = [
-    { key: 'all', label: `Бүгд (${stats.signedUp})`, href: '/admin' },
-    { key: 'paid', label: `Төлсөн (${stats.paid})`, href: '/admin?status=paid' },
-    { key: 'ending', label: `Удахгүй дуусах (${stats.endingSoon})`, href: '/admin?status=ending' },
-    { key: 'expired', label: `Хугацаа дууссан (${stats.expired})`, href: '/admin?status=expired' },
-    { key: 'refunded', label: `Буцаасан (${stats.refunded})`, href: '/admin?status=refunded' },
-    { key: 'free', label: `Үнэгүй (${stats.free})`, href: '/admin?status=free' },
-    { key: 'admin', label: 'Админ', href: '/admin?status=admin' },
-  ];
-  const paymentTabs: FilterTab[] = [
-    { key: 'all', label: `Бүгд (${data.payments.length})`, href: '/admin?view=payments' },
-    ...(['pending', 'paid', 'failed', 'canceled', 'refunded'] as const).map((status) => ({
-      key: status,
-      label: PAYMENT_STATUS[status].label,
-      href: `/admin?view=payments&payment=${status}`,
-    })),
-  ];
+  const rangeTabs = (['7', '30', '90'] as const).map((days) => ({
+    key: days,
+    label: `${days} хоног`,
+    href: days === '30' ? '/admin' : `/admin?range=${days}`,
+  }));
   return (
-    <div className="space-y-6">
-      <StatCards stats={stats} />
-      {data.notices.length > 0 && (
-        <ul className="space-y-1 rounded-2xl border border-brand-hot/40 bg-brand-hot/10 px-4 py-3 text-sm text-brand">
-          {data.notices.map((notice) => (
-            <li key={notice}>{notice}</li>
-          ))}
-        </ul>
-      )}
-      <FilterTabs tabs={viewTabs} active={view} label="Харагдац" />
-      {view === 'users' && (
-        <>
-          <FilterTabs tabs={userTabs} active={userFilter} label="Төлөвөөр шүүх" />
-          <UserTable rows={filterUsers(data.rows, userFilter, data.now)} />
-        </>
-      )}
-      {view === 'payments' && (
-        <>
-          <FilterTabs tabs={paymentTabs} active={paymentFilter} label="Төлбөрийн төлөвөөр шүүх" />
-          <PaymentTable payments={filterPayments(data.payments, paymentFilter)} />
-        </>
-      )}
-      {view === 'feedback' && <FeedbackList items={data.feedback} />}
+    <div className="lg:flex">
+      <AdminNav items={items} active={view} updatedAt={data.now} />
+      <main className="min-w-0 flex-1 px-4 py-6 sm:px-8 lg:px-10 lg:py-10">
+        <div className="mx-auto max-w-[1400px]">
+          <PageHeader
+            {...HEADINGS[view]}
+            actions={
+              view === 'stats' && <FilterTabs tabs={rangeTabs} active={range} label="Хугацаа" />
+            }
+          />
+          {data.notices.length > 0 && (
+            <ul className="mb-6 space-y-1 rounded-xl border border-brand-hot/40 bg-brand-hot/10 px-4 py-3 text-sm text-brand">
+              {data.notices.map((notice) => (
+                <li key={notice}>{notice}</li>
+              ))}
+            </ul>
+          )}
+          {view === 'stats' && <StatsView data={data} rangeDays={Number(range)} />}
+          {view === 'users' && <UsersView data={data} status={query.status} />}
+          {view === 'payments' && <PaymentsView data={data} payment={query.payment} />}
+          {view === 'feedback' && <FeedbackList items={data.feedback} />}
+        </div>
+      </main>
     </div>
   );
 }
