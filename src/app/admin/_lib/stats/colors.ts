@@ -14,6 +14,7 @@ export const CATEGORY = {
   orange: '#e76624',
   blue: '#338ced',
   magenta: '#e24d8b',
+  green: '#0aac23',
   /** Context ("free", "cancelled"): a neutral gray, not a series hue. */
   gray: '#4a4e57',
 } as const;

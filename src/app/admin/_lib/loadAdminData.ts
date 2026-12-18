@@ -1,11 +1,14 @@
 import 'server-only';
 import { clerkClient } from '@clerk/nextjs/server';
-import { desc } from 'drizzle-orm';
+import { desc, gte } from 'drizzle-orm';
 import { db } from '@/db';
-import { feedback, lessonProgress, payments } from '@/db/schema';
+import { DAY_MS } from '@/lib/pricing';
+import { feedback, lessonProgress, payments, userActivity } from '@/db/schema';
 import { CLERK_TIMEOUT_MS, withTimeout } from '@/lib/timeout';
 import { type FeedbackRow, type FeedbackView, feedbackViews } from './feedbackViews';
 import { readAllPages } from './readAllPages';
+import type { ActivityRow } from './stats/activeDays';
+import { dayKey } from './stats/days';
 import type { PassRow } from './stats/learningStats';
 import {
   type AdminStats,
@@ -29,6 +32,8 @@ export type AdminData = {
   feedback: FeedbackView[];
   /** Every first-time level pass (for the learning charts). */
   passes: PassRow[];
+  /** Recorded daily visits of the last 90 days. */
+  visits: ActivityRow[];
   stats: AdminStats;
   notices: string[];
   now: Date;
@@ -76,6 +81,27 @@ async function loadPasses(notices: string[]): Promise<PassRow[]> {
   } catch (error) {
     console.error('admin: lesson passes failed', error);
     notices.push('Хичээлийн ахицыг уншиж чадсангүй.');
+    return [];
+  }
+}
+
+/** The longest range the stats offer. */
+const VISIT_DAYS = 90;
+
+/** Daily visits since 90 days ago. Before the table exists (no `drizzle-kit push` yet): a notice. */
+async function loadVisits(notices: string[], now: Date): Promise<ActivityRow[]> {
+  if (!db) return [];
+  try {
+    const since = dayKey(now.getTime() - VISIT_DAYS * DAY_MS);
+    return await db
+      .select({ userId: userActivity.userId, day: userActivity.day })
+      .from(userActivity)
+      .where(gte(userActivity.day, since));
+  } catch (error) {
+    console.error('admin: user activity failed', error);
+    notices.push(
+      'Өдөр бүрийн идэвхийн хүснэгт уншигдсангүй (drizzle-kit push хийгдээгүй байж магадгүй).',
+    );
     return [];
   }
 }
@@ -136,19 +162,21 @@ async function loadFeedback(notices: string[]): Promise<FeedbackRow[]> {
 export async function loadAdminData(): Promise<AdminData> {
   const notices: string[] = [];
   if (!db) notices.push('Мэдээллийн сан холбогдоогүй (DATABASE_URL).');
-  const [users, passes, paymentRows, feedbackRows] = await Promise.all([
+  const now = new Date();
+  const [users, passes, paymentRows, feedbackRows, visits] = await Promise.all([
     loadUsers(notices),
     loadPasses(notices),
     loadPayments(notices),
     loadFeedback(notices),
+    loadVisits(notices, now),
   ]);
-  const now = new Date();
   const rows = buildRows(users, passesPerUser(passes), paymentRows, now);
   return {
     rows,
     payments: paymentViews(paymentRows, users),
     feedback: feedbackViews(feedbackRows, users),
     passes,
+    visits,
     stats: summarize(rows, paymentRows, now),
     notices,
     now,

@@ -1,6 +1,12 @@
-import { DAY_MS } from '@/lib/pricing';
 import type { UserRow } from '../summary';
-import { RECENCY } from './colors';
+import {
+  type ActivitySignals,
+  activeDaysByUser,
+  activeOnAny,
+  dailyActive,
+  lastActiveDay,
+} from './activeDays';
+import { CATEGORY } from './colors';
 import { dayKey, lastDays, perDay, type Point, runningTotal } from './days';
 import type { Part } from './parts';
 
@@ -9,30 +15,63 @@ export type UserStats = {
   activeToday: number;
   active7: number;
   active30: number;
-  /** Not seen for more than 30 days. */
+  /** No activity in the last 30 days. */
   lost: number;
-  /** Signed up before today and never came back after the day they signed up. */
-  neverReturned: number;
   newInRange: number;
-  activity: Part[];
+  /** Every user in exactly one group (pie). */
+  groups: Part[];
+  dailyActive: Point[];
   signups: Point[];
   growth: Point[];
 };
 
-const people = (n: number) => `${n} хүн`;
+type Group = 'paid' | 'gift' | 'stopped' | 'lost' | 'active' | 'once' | 'inactive';
 
-/** Last time Clerk saw the user; the sign-up time if never. */
-const lastSeen = (row: UserRow) => row.lastActiveAt ?? row.createdAt;
+/** Pie order and colours: neighbours were checked for colour-blind separation as a ring. */
+const GROUPS: { key: Group; label: string; color: string }[] = [
+  { key: 'paid', label: 'Төлсөн (эрхтэй)', color: CATEGORY.yellow },
+  { key: 'gift', label: 'Бэлгийн сартай', color: CATEGORY.violet },
+  { key: 'stopped', label: 'Төлөөд зогссон', color: CATEGORY.orange },
+  { key: 'lost', label: 'Алдагдсан (30+ хоног)', color: CATEGORY.gray },
+  { key: 'active', label: 'Идэвхтэй (7 хоногт)', color: CATEGORY.green },
+  { key: 'once', label: 'Нэг л орсон', color: CATEGORY.blue },
+  { key: 'inactive', label: 'Идэвхгүй (8–30 хоног)', color: CATEGORY.magenta },
+];
 
-/** Who is active and who stopped coming, plus sign-ups per day. `rows` has no admins. */
-export function userStats(rows: UserRow[], now: Date, rangeDays: number): UserStats {
-  const today = dayKey(now);
-  const ageDays = (row: UserRow) => (now.getTime() - lastSeen(row)) / DAY_MS;
-  const seenToday = rows.filter((row) => dayKey(lastSeen(row)) === today).length;
-  const within = (days: number) => rows.filter((row) => ageDays(row) <= days).length;
-  const active7 = within(7);
-  const active30 = within(30);
-  const lost = rows.length - active30;
+/** Paying status first, then how recently and how often a free user comes. */
+function groupOf(
+  row: UserRow,
+  days: Set<string> | undefined,
+  week: Set<string>,
+  month: Set<string>,
+): Group {
+  if (row.status === 'paid') return 'paid';
+  if (row.status === 'gift') return 'gift';
+  if (row.status === 'expired' || row.status === 'refunded') return 'stopped';
+  const last = lastActiveDay(days);
+  if (last && week.has(last)) return 'active';
+  if (!days || days.size <= 1) return 'once';
+  return last && month.has(last) ? 'inactive' : 'lost';
+}
+
+/** Who uses the site day by day, and every user sorted into one group. `rows` has no admins. */
+export function userStats(
+  rows: UserRow[],
+  signals: ActivitySignals,
+  now: Date,
+  rangeDays: number,
+): UserStats {
+  const byUser = activeDaysByUser(signals);
+  const week = lastDays(now, 7);
+  const month = lastDays(now, 30);
+  const weekSet = new Set(week);
+  const monthSet = new Set(month);
+  const counts = new Map<Group, number>();
+  for (const row of rows) {
+    const group = groupOf(row, byUser.get(row.id), weekSet, monthSet);
+    counts.set(group, (counts.get(group) ?? 0) + 1);
+  }
+  const active30 = activeOnAny(byUser, month);
   const days = lastDays(now, rangeDays);
   const signups = perDay(
     rows.map((row) => ({ at: row.createdAt })),
@@ -42,21 +81,14 @@ export function userStats(rows: UserRow[], now: Date, rangeDays: number): UserSt
   const newInRange = signups.reduce((sum, point) => sum + point.value, 0);
   return {
     total: rows.length,
-    activeToday: seenToday,
-    active7,
+    activeToday: activeOnAny(byUser, [dayKey(now)]),
+    active7: activeOnAny(byUser, week),
     active30,
-    lost,
-    neverReturned: rows.filter(
-      (row) => dayKey(row.createdAt) !== today && dayKey(lastSeen(row)) === dayKey(row.createdAt),
-    ).length,
+    lost: rows.length - active30,
     newInRange,
-    activity: [
-      { key: 'today', label: 'Өнөөдөр', value: seenToday, color: RECENCY[0] },
-      { key: 'week', label: '1–7 хоног', value: active7 - seenToday, color: RECENCY[1] },
-      { key: 'month', label: '8–30 хоног', value: active30 - active7, color: RECENCY[2] },
-      { key: 'lost', label: '30+ хоног', value: lost, color: RECENCY[3] },
-    ],
+    groups: GROUPS.map((group) => ({ ...group, value: counts.get(group.key) ?? 0 })),
+    dailyActive: dailyActive(byUser, days),
     signups,
-    growth: runningTotal(signups, rows.length - newInRange, people),
+    growth: runningTotal(signups, rows.length - newInRange, (n) => `${n} хүн`),
   };
 }

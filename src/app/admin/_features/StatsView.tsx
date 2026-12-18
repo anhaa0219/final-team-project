@@ -12,6 +12,7 @@ export function StatsView({ data, rangeDays }: { data: AdminData; rangeDays: num
     payments: data.payments,
     passes: data.passes,
     feedback: data.feedback,
+    visits: data.visits,
     now: data.now,
     rangeDays,
   });
