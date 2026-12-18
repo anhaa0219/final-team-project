@@ -6,6 +6,7 @@ import { createHudStore, START_HUD } from '../_lib/hudStore';
 import { createSession } from '../_lib/session';
 import { useDrivingInput } from './useDrivingInput';
 import { useEngineSound } from './useEngineSound';
+import { useMobileViewport } from './useMobileViewport';
 
 /**
  * Everything one drive needs besides its 3D scene: the session, HUD store, input, briefing and
@@ -22,6 +23,8 @@ export function useDrive<C extends Course>(
   const input = useDrivingInput();
   const [isBriefing, setIsBriefing] = useState(true);
   const [view, setView] = useState<CameraView>('cockpit');
+  const hasPickedView = useRef(false); // the player switched the camera: keep their choice
+  const { isMobile, isPortrait } = useMobileViewport();
   const status = useSyncExternalStore(
     hud.subscribe,
     () => hud.get().status,
@@ -30,11 +33,15 @@ export function useDrive<C extends Course>(
   const finished = useSyncExternalStore(hud.subscribe, hud.get, () => START_HUD);
   useEngineSound(sessionRef, !isBriefing && status === 'driving', view);
 
-  const toggleView = () => setView((current) => (current === 'cockpit' ? 'chase' : 'cockpit'));
+  const toggleView = () => {
+    hasPickedView.current = true;
+    setView((current) => (current === 'cockpit' ? 'chase' : 'cockpit'));
+  };
 
   useEffect(() => {
     const switchView = (event: KeyboardEvent) => {
       if (event.code !== 'KeyC' || event.repeat) return;
+      hasPickedView.current = true;
       setView((current) => (current === 'cockpit' ? 'chase' : 'cockpit'));
     };
     window.addEventListener('keydown', switchView);
@@ -50,6 +57,9 @@ export function useDrive<C extends Course>(
 
   const start = () => {
     sessionRef.current.running = true;
+    // An upright phone sees the road best from behind the car: in the cockpit the roof and the
+    // dashboard fill most of its tall screen. The camera button still switches.
+    if (isMobile && isPortrait && !hasPickedView.current) setView('chase');
     setIsBriefing(false);
   };
 

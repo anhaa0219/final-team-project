@@ -16,6 +16,7 @@ import {
 } from 'three';
 import { useRenderTier } from '../_hooks/useRenderTier';
 import type { CarLayout } from '../_lib/carLayout';
+import { isInView } from '../_lib/inView';
 import { mirrorFrustum, mirrorGlass, type GlassBounds } from '../_lib/mirrorView';
 
 const PIXELS_PER_M = 2400; // about the glass's own size on a laptop screen
@@ -32,18 +33,22 @@ type Mirror = {
   bounds: GlassBounds;
 };
 
-function makeMirror(plane: CarLayout['mirrors']['left'], scale: number): Mirror {
+function makeMirror(plane: CarLayout['mirrors']['left']): Mirror {
   const { geometry, bounds, position, quaternion } = mirrorGlass(plane);
-  const target = new WebGLRenderTarget(
-    Math.round((bounds.maxX - bounds.minX) * PIXELS_PER_M * scale),
-    Math.round((bounds.maxY - bounds.minY) * PIXELS_PER_M * scale),
-    { type: HalfFloatType },
-  );
+  const target = new WebGLRenderTarget(1, 1, { type: HalfFloatType }); // sized by sizeMirror
   const material = new MeshBasicMaterial({ map: target.texture, color: TINT });
   const mesh = new Mesh(geometry, material);
   mesh.position.copy(position);
   mesh.quaternion.copy(quaternion);
   return { mesh, material, target, bounds };
+}
+
+/** The picture size for the tier's scale: a resize, so a tier change keeps meshes and materials. */
+function sizeMirror({ target, bounds }: Mirror, scale: number) {
+  target.setSize(
+    Math.round((bounds.maxX - bounds.minX) * PIXELS_PER_M * scale),
+    Math.round((bounds.maxY - bounds.minY) * PIXELS_PER_M * scale),
+  );
 }
 
 const scratch = { eye: new Vector3(), at: new Vector3(), turn: new Quaternion() };
@@ -75,7 +80,8 @@ function reflect(gl: WebGLRenderer, scene: Scene, camera: Camera, mirror: Mirror
 /**
  * The car's wing mirrors and rear-view mirror, working as real flat mirrors: what each shows
  * depends on where the driver's eye is. One of them redraws at a time, in turn, as often as the
- * render tier allows (every frame on high), at the tier's picture size; none behind the cards.
+ * render tier allows (every frame on high), at the tier's picture size; none behind the cards,
+ * and none out of sight (a phone held upright sees none of the three).
  */
 export function CarMirrors({ layout }: { layout: CarLayout }) {
   const group = useRef<Group>(null);
@@ -87,9 +93,7 @@ export function CarMirrors({ layout }: { layout: CarLayout }) {
 
   useEffect(() => {
     const holder = group.current;
-    const made = [layout.mirrors.left, layout.mirrors.rear, layout.mirrors.right].map((plane) =>
-      makeMirror(plane, mirrorScale),
-    );
+    const made = [layout.mirrors.left, layout.mirrors.rear, layout.mirrors.right].map(makeMirror);
     made.forEach(({ mesh }) => holder?.add(mesh));
     mirrors.current = made;
     return () => {
@@ -101,6 +105,11 @@ export function CarMirrors({ layout }: { layout: CarLayout }) {
         target.dispose();
       });
     };
+  }, [layout]);
+
+  // Runs after the mirrors above are made, and alone when only the tier's picture size changes.
+  useEffect(() => {
+    mirrors.current.forEach((mirror) => sizeMirror(mirror, mirrorScale));
   }, [layout, mirrorScale]);
 
   useFrame(({ gl, scene, camera }, delta) => {
@@ -110,7 +119,8 @@ export function CarMirrors({ layout }: { layout: CarLayout }) {
     sinceDraw.current = 0;
     const mirror = mirrors.current[turn.current % 3];
     turn.current = (turn.current + 1) % 3;
-    if (mirror) reflect(gl, scene, camera, mirror, far);
+    // Its turn passes unused when off screen: no whole-scene redraw for a mirror nobody sees.
+    if (mirror && isInView(mirror.mesh, camera)) reflect(gl, scene, camera, mirror, far);
   });
 
   return <group ref={group} />;

@@ -98,6 +98,7 @@ export function LevelSession({
           hasTriangle={sim.goal?.triangleM !== undefined || sim.rules.includes('towTriangle')}
           onToggleView={drive.toggleView}
           canCruise={!sim.parking}
+          onPauseChange={drive.setPaused}
         />
       )}
       {isDriving && sim.parking && (

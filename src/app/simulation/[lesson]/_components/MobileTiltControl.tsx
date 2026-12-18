@@ -2,14 +2,26 @@
 import type { InputReader } from '../_hooks/useDrivingInput';
 import { useTiltSteering } from '../_hooks/useTiltSteering';
 
-/** Tilt steering: shows how far the phone is tilted, and a button to call "this is straight". */
+function hintFor(isLive: boolean, isRefused: boolean): string {
+  if (isLive) return 'Утсаа хазайлга · дарж тэгшил';
+  if (isRefused) return 'Мэдрэгчийг зөвшөөрсөнгүй · ⚙ дарж солино уу';
+  return 'Хазайлгахыг идэвхжүүлэхийн тулд дарна уу';
+}
+
+/**
+ * Tilt steering: shows how far the phone is tilted, and a button to call "this is straight".
+ * Until the sensor speaks (an iPhone after a reload) the tap asks for the motion permission.
+ */
 export function MobileTiltControl({ input }: { input: InputReader }) {
-  const { steer, recentre } = useTiltSteering(input);
+  const { steer, isLive, isRefused, recentre, enable } = useTiltSteering(input);
   return (
     <button
       type="button"
-      onClick={recentre}
-      aria-label="Хазайлтыг тэгшлэх"
+      onClick={() => {
+        recentre();
+        if (!isLive) void enable();
+      }}
+      aria-label={isLive ? 'Хазайлтыг тэгшлэх' : 'Хазайлтыг идэвхжүүлэх'}
       className="pointer-events-auto flex w-[calc(var(--ctl)*1.9)] flex-col items-center gap-1 rounded-2xl border border-white/20 bg-slate-950/70 p-2 text-white shadow-xl"
       style={{ touchAction: 'manipulation' }}
     >
@@ -19,7 +31,7 @@ export function MobileTiltControl({ input }: { input: InputReader }) {
           style={{ left: `${50 + steer * 50}%` }}
         />
       </span>
-      <span className="text-[11px] font-semibold leading-tight">Утсаа хазайлга · дарж тэгшил</span>
+      <span className="text-[11px] font-semibold leading-tight">{hintFor(isLive, isRefused)}</span>
     </button>
   );
 }

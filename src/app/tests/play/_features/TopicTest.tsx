@@ -53,7 +53,10 @@ export async function TopicTest({ searchParams }: TopicTestProps) {
     <GameFrame>
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,rgba(255,196,0,0.12),transparent_60%)]" />
       <div className="relative flex h-full flex-col">
-        <GameNav active="tests" right={<NavActions />} />
+        {/* Утас хэвтээ: дээд мөрийг нууж тестэд зай гаргана (буцах холбоос доод мөрөнд бий) */}
+        <div className="tiny:hidden">
+          <GameNav active="tests" right={<NavActions />} />
+        </div>
         <PictureTest
           key={testKey}
           title={title}

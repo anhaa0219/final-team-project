@@ -9,12 +9,19 @@ import { isStopped, parkedPoses } from '../../_lib/parking/parkingCourse';
 import { drawTopView, VIEW_M } from '../../_lib/parking/topView';
 import type { LevelCourse } from '../../_lib/levelCourse';
 import type { Session } from '../../_lib/session';
+import { useMobileSettings } from '../../_hooks/useMobileSettings';
 import { ParkingChecklist, type ParkingStatus } from './ParkingChecklist';
 
-// Upright phones: under the four buttons in the top right corner. On their side: left of them,
-// with the list beside the picture so the gear lever below stays free.
+// Upright phones: in the top corner away from the gear lever, which reaches high on short
+// screens: under the speed on the left, or under the four buttons for left-handed players.
+// On their side: left of the four buttons, the list beside the picture so the lever stays free.
 const PHONE_PLACE =
-  'right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(max(0.75rem,env(safe-area-inset-top))+6.5rem)] w-[8.25rem] rounded-2xl landscape:right-[calc(max(0.75rem,env(safe-area-inset-right))+6.5rem)] landscape:top-[max(0.75rem,env(safe-area-inset-top))] landscape:flex landscape:w-auto landscape:flex-row-reverse';
+  'w-[8.25rem] rounded-2xl landscape:left-auto landscape:right-[calc(max(0.75rem,env(safe-area-inset-right))+6.5rem)] landscape:top-[max(0.75rem,env(safe-area-inset-top))] landscape:flex landscape:w-auto landscape:flex-row-reverse';
+const PHONE_CORNER = {
+  right:
+    'left-[max(0.75rem,env(safe-area-inset-left))] top-[calc(max(0.75rem,env(safe-area-inset-top))+4.75rem)]',
+  left: 'right-[max(0.75rem,env(safe-area-inset-right))] top-[calc(max(0.75rem,env(safe-area-inset-top))+6.5rem)]',
+};
 
 const TRAFFIC_PAINT = '#9fb3c8';
 const START_STATUS: ParkingStatus = {
@@ -38,6 +45,7 @@ type ParkingAssistProps = {
  */
 export function ParkingAssist({ sim, lot, sessionRef, isCompact }: ParkingAssistProps) {
   const canvas = useRef<HTMLCanvasElement>(null);
+  const { hand } = useMobileSettings(); // the lever sits on the other side of the wheel
   const [status, setStatus] = useState(START_STATUS);
   const still = useMemo(
     () => ({
@@ -93,14 +101,14 @@ export function ParkingAssist({ sim, lot, sessionRef, isCompact }: ParkingAssist
   return (
     <div
       className={`pointer-events-none absolute z-10 overflow-hidden border border-brand/40 bg-ink/85 text-white shadow-[0_8px_30px_rgba(0,0,0,0.45)] ${
-        isCompact ? PHONE_PLACE : 'bottom-48 right-8 w-60 rounded-3xl'
+        isCompact ? `${PHONE_PLACE} ${PHONE_CORNER[hand]}` : 'bottom-48 right-8 w-60 rounded-3xl'
       }`}
     >
       <canvas
         ref={canvas}
         className={`block w-full ${
           isCompact
-            ? 'h-[9.5rem] landscape:h-[min(12rem,38vh)] landscape:w-[7.5rem]'
+            ? 'h-[9.5rem] portrait:short:h-[7.5rem] landscape:h-[min(12rem,38dvh)] landscape:w-[7.5rem]'
             : 'h-[min(18rem,30vh)]'
         }`}
         role="img"

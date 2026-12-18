@@ -2,12 +2,12 @@
 
 import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
-import { useState, type ReactNode } from 'react';
+import { useRef, useState, type ReactNode } from 'react';
 import { SceneLoader } from '@/components/loading/SceneLoader';
 import { useMobileSettings } from '../_hooks/useMobileSettings';
 import { useMobileViewport } from '../_hooks/useMobileViewport';
 import { RenderTierContext } from '../_hooks/useRenderTier';
-import { DESKTOP_DPR, IDLE_FPS, renderTier } from '../_lib/renderTiers';
+import { DESKTOP_DPR, IDLE_FPS, fpsBounds, renderTier, stepQuality } from '../_lib/renderTiers';
 import { RenderTuning } from './RenderTuning';
 
 type DriveCanvasProps = {
@@ -30,16 +30,23 @@ function startMobileQuality(): number {
 export function DriveCanvas({ isIdle = false, children }: DriveCanvasProps) {
   const [desktopQuality, setDesktopQuality] = useState(2);
   const [mobileQuality, setMobileQuality] = useState(startMobileQuality);
+  const declines = useRef(0); // steps down so far; after two there are no more steps up
   const { isMobile } = useMobileViewport();
   const choice = useMobileSettings().quality; // phones only: picked in the ⚙ settings
+  const isAuto = !isMobile || choice === 'auto';
   const autoQuality = isMobile ? mobileQuality : desktopQuality;
-  const quality = !isMobile || choice === 'auto' ? autoQuality : choice;
+  const quality = isAuto ? autoQuality : choice;
   const setQuality = isMobile ? setMobileQuality : setDesktopQuality;
-  const tier = renderTier(quality);
+  const tier = renderTier(quality, isMobile);
   const maxFps = isIdle ? IDLE_FPS : isMobile ? tier.maxFps : null;
   // Never draw more pixels than the screen has.
   const screenDpr = typeof window === 'undefined' ? 1 : window.devicePixelRatio;
   const dpr = Math.min(screenDpr, isMobile ? tier.dpr : DESKTOP_DPR[quality]);
+  const followFps = (step: 1 | -1) => {
+    const next = stepQuality({ level: autoQuality, declines: declines.current }, step);
+    declines.current = next.declines;
+    if (next.level !== autoQuality) setQuality(next.level);
+  };
 
   return (
     <>
@@ -56,14 +63,13 @@ export function DriveCanvas({ isIdle = false, children }: DriveCanvasProps) {
             frameloop={maxFps === null ? 'always' : 'demand'}
             gl={{ antialias: quality > 0, powerPreference: 'high-performance' }}
           >
-            {!isIdle && (
-              // Under a frame cap, holding the cap counts as smooth enough to try a higher tier.
+            {!isIdle && isAuto && (
+              // No flipflops / onFallback: drei counts every step, even a step up at the top, so
+              // its fallback dropped smooth devices to low for good ~12 s into every drive.
               <PerformanceMonitor
-                bounds={() => (maxFps === null ? [40, 58] : [maxFps * 0.8, maxFps - 1])}
-                flipflops={4}
-                onDecline={() => setQuality((level) => Math.max(0, level - 1))}
-                onIncline={() => setQuality((level) => Math.min(2, level + 1))}
-                onFallback={() => setQuality(0)}
+                bounds={() => fpsBounds(maxFps)}
+                onDecline={() => followFps(-1)}
+                onIncline={() => followFps(1)}
               />
             )}
             <RenderTuning fps={maxFps} />

@@ -18,7 +18,7 @@ function circleStyle(option: number, picked: number | null, answer: number) {
 export function AnswerCircles({ count, picked, answer, onPick }: AnswerCirclesProps) {
   const options = Array.from({ length: count }, (_, option) => option);
   return (
-    <div className="flex justify-center gap-[clamp(12px,6vw,44px)] py-2">
+    <div className="flex justify-center gap-[clamp(8px,3.5vw,44px)] py-2">
       {options.map((option) => (
         <button
           key={option}
@@ -30,7 +30,7 @@ export function AnswerCircles({ count, picked, answer, onPick }: AnswerCirclesPr
         >
           <span className="font-display text-2xl font-black text-white">{option + 1}</span>
           <span
-            className={`size-12 rounded-full border-2 transition active:scale-95 sm:size-14 ${circleStyle(option, picked, answer)}`}
+            className={`size-11 rounded-full border-2 transition active:scale-95 sm:size-14 ${circleStyle(option, picked, answer)}`}
           />
         </button>
       ))}

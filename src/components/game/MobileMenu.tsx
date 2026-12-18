@@ -6,7 +6,7 @@ export function MobileMenu({ active }: { active?: NavKey }) {
   return (
     <details className="group relative md:hidden">
       <summary
-        className="flex h-10 w-10 cursor-pointer list-none items-center justify-center rounded-full border border-white/15 bg-ink/70 [&::-webkit-details-marker]:hidden"
+        className="flex size-11 cursor-pointer list-none items-center justify-center rounded-full border border-white/15 bg-ink/70 [&::-webkit-details-marker]:hidden"
         aria-label="Цэс"
       >
         <svg viewBox="0 0 24 24" className="h-5 w-5" fill="none" stroke="currentColor">
@@ -24,7 +24,7 @@ export function MobileMenu({ active }: { active?: NavKey }) {
           />
         </svg>
       </summary>
-      <nav className="absolute right-0 top-12 flex w-48 flex-col gap-1 rounded-2xl border border-brand/30 bg-ink/95 p-2 shadow-2xl">
+      <nav className="absolute right-0 top-13 flex w-48 flex-col gap-1 rounded-2xl border border-brand/30 bg-ink/95 p-2 shadow-2xl">
         {NAV_LINKS.map((link) =>
           link.href ? (
             <Link

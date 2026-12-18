@@ -35,7 +35,7 @@ export async function LessonFeature({ params, searchParams }: LessonFeatureProps
   if (reason === 'payment') redirect('/pay');
   if (reason === 'progress') redirect(`/simulation?chapter=${level.chapter}`);
   return (
-    <GameFrame>
+    <GameFrame isFullBleed>
       {!level.sim ? (
         <DrivingSession lessonNumber={level.number} />
       ) : (
