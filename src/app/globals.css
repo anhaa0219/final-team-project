@@ -23,6 +23,42 @@ body {
   color: #ffffff;
 }
 
+html {
+  color-scheme: dark;
+}
+
+/* Scrollbars everywhere: thin, dark pill on a clear track, brand yellow while hovered or dragged.
+   Chrome/Edge/Safari use the ::-webkit rules (they ignore them once scrollbar-color is set, so the
+   standard properties are given to Firefox only). A row can still hide its bar with
+   `[scrollbar-width:none]`. */
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track,
+::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  border: 3px solid transparent;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.14) padding-box;
+}
+
+::-webkit-scrollbar-thumb:hover,
+::-webkit-scrollbar-thumb:active {
+  background-color: rgb(255 196 0 / 0.75);
+}
+
+@supports (-moz-appearance: none) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: rgb(255 255 255 / 0.18) transparent;
+  }
+}
+
 /* A slow shine across the primary call-to-action buttons. */
 @keyframes brand-shine {
   from {

@@ -3,6 +3,7 @@ import { and, desc, eq, gt, inArray, max, notInArray, sql } from 'drizzle-orm';
 import { db } from '@/db';
 import { payments } from '@/db/schema';
 import { buildChain } from '@/lib/accessRules';
+import { giftId, isGift } from '@/lib/gift';
 import { isTrustedSuccess } from '@/lib/paymentRules';
 import { PRICE_MNT, RECHECK_WINDOW_MS } from '@/lib/pricing';
 import {
@@ -14,7 +15,8 @@ import {
 } from '@/lib/wire';
 import type { PaymentStatus } from '@/types/payments';
 
-// The `payments` table. A row changes state only from what our server reads from Wire.
+// The `payments` table. A row changes state only from what our server reads from Wire, or from an
+// admin's gift month (`gift_…` rows, see src/lib/gift.ts).
 // Every change to a user's paid months runs under one per-user lock and rebuilds their chain.
 
 type Db = NonNullable<typeof db>;
@@ -262,4 +264,45 @@ export async function paymentForUser(
     console.error('paymentForUser failed', error);
     return undefined;
   }
+}
+
+/** An admin's free month for the user: a 0₮ paid row, stacked onto the chain. Returns the new end. */
+export async function grantGiftMonth(userId: string, adminId: string): Promise<Date | null> {
+  const database = requireDb();
+  const id = giftId(adminId, new Date());
+  return database.transaction(async (tx) => {
+    await lockUser(tx, userId);
+    await tx
+      .insert(payments)
+      .values({ id, userId, amountMnt: 0, status: 'paid', paidAt: sql`now()` });
+    await recomputeChain(tx, userId);
+    const [row] = await tx
+      .select({ until: max(payments.accessUntil) })
+      .from(payments)
+      .where(and(eq(payments.userId, userId), eq(payments.status, 'paid')));
+    return row?.until ?? null;
+  });
+}
+
+/** Takes back a gift given by mistake: the row is cancelled and the user's later months move up. */
+export async function cancelGift(paymentId: string): Promise<'canceled' | 'missing'> {
+  if (!isGift(paymentId)) return 'missing';
+  const database = requireDb();
+  const [row] = await database
+    .select({ userId: payments.userId, status: payments.status })
+    .from(payments)
+    .where(eq(payments.id, paymentId))
+    .limit(1);
+  if (row?.status !== 'paid') return 'missing';
+  return database.transaction(async (tx) => {
+    await lockUser(tx, row.userId);
+    const updated = await tx
+      .update(payments)
+      .set({ status: 'canceled', accessFrom: null, accessUntil: null })
+      .where(and(eq(payments.id, paymentId), eq(payments.status, 'paid')))
+      .returning({ id: payments.id });
+    if (updated.length === 0) return 'missing';
+    await recomputeChain(tx, row.userId);
+    return 'canceled';
+  });
 }

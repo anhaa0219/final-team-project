@@ -2,6 +2,7 @@ import type { BadgeTone } from '../_lib/labels';
 
 const TONES: Record<BadgeTone, string> = {
   brand: 'bg-brand font-semibold text-black',
+  gift: 'border border-brand/60 font-semibold text-brand',
   bad: 'border border-rose-400/50 text-rose-300',
   info: 'border border-sky-400/50 text-sky-300',
   muted: 'border border-white/15 text-white/60',

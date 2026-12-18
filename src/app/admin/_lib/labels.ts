@@ -1,10 +1,11 @@
 import type { PaymentStatus, UserStatus } from './summary';
 
-export type BadgeTone = 'brand' | 'muted' | 'bad' | 'info';
+export type BadgeTone = 'brand' | 'gift' | 'muted' | 'bad' | 'info';
 
 export const USER_STATUS: Record<UserStatus, { label: string; tone: BadgeTone }> = {
   admin: { label: 'Админ', tone: 'info' },
   paid: { label: 'Төлсөн', tone: 'brand' },
+  gift: { label: 'Бэлэг', tone: 'gift' },
   refunded: { label: 'Буцаасан', tone: 'bad' },
   expired: { label: 'Хугацаа дууссан', tone: 'muted' },
   free: { label: 'Үнэгүй', tone: 'muted' },

@@ -1,8 +1,8 @@
 import Link from 'next/link';
 
-export type FilterTab = { key: string; label: string; href: string };
+export type FilterTab = { key: string; label: string; href: string; count?: number };
 
-/** Pill links that keep a filter in the URL, so it survives a refresh. */
+/** A segmented control of links, so the choice lives in the URL and survives a refresh. */
 export function FilterTabs({
   tabs,
   active,
@@ -13,21 +13,32 @@ export function FilterTabs({
   label: string;
 }) {
   return (
-    <nav className="flex flex-wrap gap-2" aria-label={label}>
-      {tabs.map((tab) => (
-        <Link
-          key={tab.key}
-          href={tab.href}
-          aria-current={tab.key === active ? 'page' : undefined}
-          className={`rounded-full px-4 py-1.5 text-sm transition ${
-            tab.key === active
-              ? 'bg-brand font-semibold text-black'
-              : 'border border-white/15 text-white/70 hover:border-brand/60 hover:text-white'
-          }`}
-        >
-          {tab.label}
-        </Link>
-      ))}
+    <nav
+      aria-label={label}
+      className="inline-flex max-w-full gap-0.5 overflow-x-auto [scrollbar-width:none] rounded-xl border border-white/[0.08] bg-[#17181b] p-1"
+    >
+      {tabs.map((tab) => {
+        const isActive = tab.key === active;
+        return (
+          <Link
+            key={tab.key}
+            href={tab.href}
+            aria-current={isActive ? 'page' : undefined}
+            className={`flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 py-1.5 text-[13px] transition ${
+              isActive
+                ? 'bg-brand font-semibold text-black'
+                : 'text-white/60 hover:bg-white/[0.05] hover:text-white'
+            }`}
+          >
+            {tab.label}
+            {tab.count !== undefined && (
+              <span className={`tabular-nums ${isActive ? 'text-black/60' : 'text-white/35'}`}>
+                {tab.count}
+              </span>
+            )}
+          </Link>
+        );
+      })}
     </nav>
   );
 }

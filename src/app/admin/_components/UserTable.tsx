@@ -1,6 +1,7 @@
 import { formatMnt } from '@/lib/pricing';
-import { PANEL } from '@/lib/ui';
+import { CARD } from '../_lib/card';
 import { formatDate } from '../_lib/format';
+import { GiftButton } from './GiftButton';
 import { USER_STATUS } from '../_lib/labels';
 import type { UserRow } from '../_lib/summary';
 import { StatusBadge } from './StatusBadge';
@@ -16,21 +17,28 @@ const HEADINGS = [
   'Үлдсэн',
   'Удаа',
   'Нийт',
+  '',
 ];
 const CELL = 'px-4 py-3 tabular-nums text-white/70 whitespace-nowrap';
+/** The "+1 сар" column stays in view while the wide table scrolls sideways. */
+const STICKY = 'sticky right-0 bg-[#17181b] shadow-[-12px_0_12px_-8px_rgba(0,0,0,0.6)]';
 
-/** Everyone who signed up, newest first: progress, status and their payments in one line. */
+/** Everyone who signed up, newest first: progress, status, payments and the "+1 сар" gift. */
 export function UserTable({ rows }: { rows: UserRow[] }) {
   if (rows.length === 0) {
-    return <p className={`${PANEL} px-5 py-6 text-sm text-white/60`}>Хэрэглэгч алга.</p>;
+    return <p className={`${CARD} px-5 py-6 text-sm text-white/60`}>Хэрэглэгч алга.</p>;
   }
   return (
-    <div className={`${PANEL} overflow-x-auto`}>
-      <table className="w-full min-w-[1000px] text-left text-sm">
+    <div className={`${CARD} overflow-x-auto`}>
+      <table className="w-full min-w-[1100px] text-left text-sm">
         <thead className="text-[11px] uppercase tracking-[0.15em] text-white/45">
           <tr>
             {HEADINGS.map((heading) => (
-              <th key={heading} scope="col" className="px-4 py-3 font-medium">
+              <th
+                key={heading || 'actions'}
+                scope="col"
+                className={`px-4 py-3 font-medium ${heading ? '' : STICKY}`}
+              >
                 {heading}
               </th>
             ))}
@@ -59,6 +67,20 @@ export function UserTable({ rows }: { rows: UserRow[] }) {
                   <span className="ml-1 text-rose-300">
                     (буцаасан {formatMnt(row.refundedMnt)})
                   </span>
+                )}
+              </td>
+              <td className={`px-4 py-3 ${STICKY}`}>
+                {row.isAdmin ? (
+                  <span className="text-xs text-white/30">—</span>
+                ) : (
+                  <GiftButton
+                    userId={row.id}
+                    name={row.name}
+                    email={row.email}
+                    accessUntil={
+                      row.daysLeft === null ? null : (row.accessUntil?.getTime() ?? null)
+                    }
+                  />
                 )}
               </td>
             </tr>
