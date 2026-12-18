@@ -1,4 +1,5 @@
 import {
+  date,
   index,
   integer,
   jsonb,
@@ -19,7 +20,7 @@ export const lessonProgress = pgTable(
     passedAt: timestamp('passed_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [primaryKey({ columns: [table.userId, table.lessonNumber] })],
-);
+).enableRLS();
 
 /** The 800 test questions. Filled by the import pipeline (not in this PR). */
 export const questions = pgTable('questions', {
@@ -31,7 +32,7 @@ export const questions = pgTable('questions', {
   options: jsonb('options').$type<string[]>().notNull(),
   correctIndex: integer('correct_index').notNull(),
   sourceUrl: text('source_url').notNull(),
-});
+}).enableRLS();
 
 /**
  * One Wire.mn payment per row; `id` is Wire's PaymentIntent id (`pi_…`). Created as `pending` when
@@ -58,7 +59,7 @@ export const payments = pgTable(
     refundedMnt: integer('refunded_mnt'),
   },
   (table) => [index('payments_user_id_idx').on(table.userId)],
-);
+).enableRLS();
 
 /** A message a signed-in user sent to the developers from the "Санал хүсэлт" button. */
 export const feedback = pgTable(
@@ -71,4 +72,20 @@ export const feedback = pgTable(
     createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
   },
   (table) => [index('feedback_user_created_idx').on(table.userId, table.createdAt)],
-);
+).enableRLS();
+
+/**
+ * One row per user per day they opened the site (Ulaanbaatar date), written once a day by the
+ * browser ping in the root layout. The admin page counts daily active users from it.
+ */
+export const userActivity = pgTable(
+  'user_activity',
+  {
+    userId: text('user_id').notNull(),
+    day: date('day', { mode: 'string' }).notNull(),
+  },
+  (table) => [
+    primaryKey({ columns: [table.userId, table.day] }),
+    index('user_activity_day_idx').on(table.day),
+  ],
+).enableRLS();

@@ -2,6 +2,7 @@ import { ClerkProvider } from '@clerk/nextjs';
 import type { Metadata, Viewport } from 'next';
 import { Geist, Nunito } from 'next/font/google';
 import { Suspense } from 'react';
+import { ActivityPing } from '@/components/activity/ActivityPing';
 import { FeedbackButton } from '@/components/feedback/FeedbackButton';
 import { UpdateWatcher } from '@/components/update/UpdateWatcher';
 import './globals.css';
@@ -53,6 +54,7 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
           <Suspense fallback={null}>
             <FeedbackButton />
             <UpdateWatcher />
+            <ActivityPing />
           </Suspense>
         </body>
       </html>
