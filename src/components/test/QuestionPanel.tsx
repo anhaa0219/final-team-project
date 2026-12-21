@@ -1,7 +1,7 @@
 import type { Ref } from 'react';
-import { SignGallery } from '@/app/tests/play/_components/SignGallery';
-import { SignInset } from '@/app/tests/play/_components/SignInset';
-import { insetBoards } from '@/app/tests/play/_lib/insetBoards';
+import { SignGallery } from '@/components/test/SignGallery';
+import { SignInset } from '@/components/test/SignInset';
+import { insetBoards } from '@/lib/test/insetBoards';
 import type { Question } from '@/lib/questions/types';
 import { PANEL } from '@/lib/ui';
 
