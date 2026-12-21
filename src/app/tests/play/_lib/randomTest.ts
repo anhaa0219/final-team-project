@@ -1,6 +1,6 @@
 import { connection } from 'next/server';
 import { z } from 'zod';
-import { pickRandom } from '@/app/tests/play/_lib/pickRandom';
+import { pickRandom } from '@/lib/test/pickRandom';
 import { QUESTIONS } from '@/lib/questions/questions';
 
 export const RANDOM_TOPIC = 'random';

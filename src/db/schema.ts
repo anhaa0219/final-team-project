@@ -89,3 +89,17 @@ export const userActivity = pgTable(
     index('user_activity_day_idx').on(table.day),
   ],
 ).enableRLS();
+
+/**
+ * The one-time "Түвшин тогтоох тест" a free user must finish before the rest of the site: the name
+ * and phone they gave, the 20 questions picked for them, and the score. `correct` null = not finished.
+ */
+export const placementTests = pgTable('placement_tests', {
+  userId: text('user_id').primaryKey(),
+  name: text('name').notNull(),
+  phone: text('phone').notNull(),
+  questionIds: jsonb('question_ids').$type<string[]>().notNull(),
+  correct: integer('correct'),
+  startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
+  finishedAt: timestamp('finished_at', { withTimezone: true }),
+}).enableRLS();

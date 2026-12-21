@@ -1,4 +1,4 @@
-import { SignPicture } from '@/app/tests/play/_components/SignPicture';
+import { SignPicture } from '@/components/test/SignPicture';
 import type { SignBoard } from '@/lib/questions/types';
 
 const LETTERS = ['А', 'Б', 'В', 'Г', 'Д'];

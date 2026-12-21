@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { createStage, type Stage } from '@/app/tests/play/_lib/stage';
+import { createStage, type Stage } from '@/lib/test/stage';
 import { hasScene, type Question } from '@/lib/questions/types';
 
 const TEST_SECONDS = 20 * 60;

@@ -1,12 +1,12 @@
 'use client';
 
 import { useRouter } from 'next/navigation';
-import { AnswerCircles } from '@/app/tests/play/_components/AnswerCircles';
+import { AnswerCircles } from '@/components/test/AnswerCircles';
 import { AnswerFeedback } from '@/app/tests/play/_components/AnswerFeedback';
-import { QuestionPanel } from '@/app/tests/play/_components/QuestionPanel';
+import { QuestionPanel } from '@/components/test/QuestionPanel';
 import { ResultCard } from '@/app/tests/play/_components/ResultCard';
 import { TestFooter } from '@/app/tests/play/_components/TestFooter';
-import { TestHeader } from '@/app/tests/play/_components/TestHeader';
+import { TestHeader } from '@/components/test/TestHeader';
 import { usePictureTest } from '@/app/tests/play/_hooks/usePictureTest';
 import { hasScene, type Question } from '@/lib/questions/types';
 import { PANEL } from '@/lib/ui';
