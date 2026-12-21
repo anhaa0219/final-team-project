@@ -4,10 +4,18 @@ import { niceMax } from './axis';
 import { PlotFrame } from './PlotFrame';
 import { edgeOf, Tooltip } from './Tooltip';
 
-type ColumnChartProps = { points: Point[]; label: string; color?: string; height?: number };
+type ColumnChartProps = {
+  points: Point[];
+  label: string;
+  color?: string;
+  /** One colour per column (same order as `points`), instead of one `color` for all. */
+  colors?: string[];
+  height?: number;
+};
 
 /** One column per day (or month); hover or Tab onto a column for its exact number. */
-export function ColumnChart({ points, label, color = SERIES, height = 168 }: ColumnChartProps) {
+export function ColumnChart(props: ColumnChartProps) {
+  const { points, label, color = SERIES, colors, height = 168 } = props;
   const top = niceMax(Math.max(0, ...points.map((point) => point.value)));
   const gap = points.length > 45 ? 'gap-px' : 'gap-[2px]';
   return (
@@ -27,7 +35,7 @@ export function ColumnChart({ points, label, color = SERIES, height = 168 }: Col
                 style={{
                   height: `${(point.value / top) * 100}%`,
                   minHeight: point.value > 0 ? 2 : 0,
-                  background: color,
+                  background: colors?.[index] ?? color,
                 }}
               />
               <Tooltip text={point.tip} edge={edgeOf(index, points.length)} />
