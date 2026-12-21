@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { isGift } from '@/lib/gift';
 import { isEndingSoon, type PaymentView, type UserRow } from './summary';
 
-// The admin page's URL state: ?view=stats|users|payments|feedback, ?range= (stats), ?status= (users), ?payment= (payments).
+// The admin page's URL state: ?view=stats|users|payments|feedback|placement, ?range= (stats),
+// ?status= (users), ?payment= (payments), ?level= (placement).
 // Every value is parsed with zod; anything unknown means "all".
 
 export const UserFilter = z.enum([
@@ -28,7 +29,7 @@ export const PaymentFilter = z.enum([
 ]);
 export type PaymentFilter = z.infer<typeof PaymentFilter>;
 
-export const AdminView = z.enum(['stats', 'users', 'payments', 'feedback']);
+export const AdminView = z.enum(['stats', 'users', 'payments', 'feedback', 'placement']);
 export type AdminView = z.infer<typeof AdminView>;
 
 export function parseView(value: unknown): AdminView {
@@ -65,4 +66,13 @@ export type StatsRange = z.infer<typeof StatsRange>;
 export function parseRange(value: unknown): StatsRange {
   const parsed = StatsRange.safeParse(value);
   return parsed.success ? parsed.data : '30';
+}
+
+/** Placement-test people list: one level, or everyone. */
+export const LevelFilter = z.enum(['all', 'passed', 'near', 'low', 'unfinished']);
+export type LevelFilter = z.infer<typeof LevelFilter>;
+
+export function parseLevelFilter(value: unknown): LevelFilter {
+  const parsed = LevelFilter.safeParse(value);
+  return parsed.success ? parsed.data : 'all';
 }

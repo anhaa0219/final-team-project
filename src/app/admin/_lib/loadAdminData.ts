@@ -3,13 +3,14 @@ import { clerkClient } from '@clerk/nextjs/server';
 import { desc, gte } from 'drizzle-orm';
 import { db } from '@/db';
 import { DAY_MS } from '@/lib/pricing';
-import { feedback, lessonProgress, payments, userActivity } from '@/db/schema';
+import { feedback, lessonProgress, payments, placementTests, userActivity } from '@/db/schema';
 import { CLERK_TIMEOUT_MS, withTimeout } from '@/lib/timeout';
 import { type FeedbackRow, type FeedbackView, feedbackViews } from './feedbackViews';
 import { readAllPages } from './readAllPages';
 import type { ActivityRow } from './stats/activeDays';
 import { dayKey } from './stats/days';
 import type { PassRow } from './stats/learningStats';
+import type { PlacementRow } from './stats/placementStats';
 import {
   type AdminStats,
   type AdminUser,
@@ -34,6 +35,8 @@ export type AdminData = {
   passes: PassRow[];
   /** Recorded daily visits of the last 90 days. */
   visits: ActivityRow[];
+  /** Every started placement test. */
+  placements: PlacementRow[];
   stats: AdminStats;
   notices: string[];
   now: Date;
@@ -137,6 +140,26 @@ async function loadPayments(notices: string[]): Promise<PaymentRow[]> {
   }
 }
 
+async function loadPlacements(notices: string[]): Promise<PlacementRow[]> {
+  if (!db) return [];
+  try {
+    return await db
+      .select({
+        userId: placementTests.userId,
+        name: placementTests.name,
+        phone: placementTests.phone,
+        correct: placementTests.correct,
+        startedAt: placementTests.startedAt,
+        finishedAt: placementTests.finishedAt,
+      })
+      .from(placementTests);
+  } catch (error) {
+    console.error('admin: placement tests failed', error);
+    notices.push('Түвшин тогтоох тестийн хүснэгт уншигдсангүй.');
+    return [];
+  }
+}
+
 async function loadFeedback(notices: string[]): Promise<FeedbackRow[]> {
   if (!db) return [];
   try {
@@ -163,12 +186,13 @@ export async function loadAdminData(): Promise<AdminData> {
   const notices: string[] = [];
   if (!db) notices.push('Мэдээллийн сан холбогдоогүй (DATABASE_URL).');
   const now = new Date();
-  const [users, passes, paymentRows, feedbackRows, visits] = await Promise.all([
+  const [users, passes, paymentRows, feedbackRows, visits, placements] = await Promise.all([
     loadUsers(notices),
     loadPasses(notices),
     loadPayments(notices),
     loadFeedback(notices),
     loadVisits(notices, now),
+    loadPlacements(notices),
   ]);
   const rows = buildRows(users, passesPerUser(passes), paymentRows, now);
   return {
@@ -177,6 +201,7 @@ export async function loadAdminData(): Promise<AdminData> {
     feedback: feedbackViews(feedbackRows, users),
     passes,
     visits,
+    placements,
     stats: summarize(rows, paymentRows, now),
     notices,
     now,
