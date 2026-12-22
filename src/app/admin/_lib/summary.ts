@@ -44,6 +44,8 @@ export type PaymentView = PaymentRow & {
 
 export type UserRow = AdminUser & {
   lessonsPassed: number;
+  /** Questions of the 800 answered right at least once. */
+  questionsSolved: number;
   status: UserStatus;
   /** Latest paid_at of a payment that still counts (not refunded). */
   boughtAt: Date | null;
@@ -111,10 +113,11 @@ function groupByUser(payments: PaymentRow[]): Map<string, PaymentRow[]> {
   return byUser;
 }
 
-/** Joins Clerk users with their passed-level counts and payments, keeping the users' order. */
+/** Joins Clerk users with their passed-level and solved-question counts and payments, in order. */
 export function buildRows(
   users: AdminUser[],
   lessons: Map<string, number>,
+  questions: Map<string, number>,
   payments: PaymentRow[],
   now: Date,
 ): UserRow[] {
@@ -130,6 +133,7 @@ export function buildRows(
     return {
       ...user,
       lessonsPassed: lessons.get(user.id) ?? 0,
+      questionsSolved: questions.get(user.id) ?? 0,
       status,
       boughtAt: latest(paid.filter(wasPaid).map((payment) => payment.paidAt)),
       accessUntil,

@@ -52,13 +52,14 @@ export function PlacementResult({ correct, total }: PlacementResultProps) {
       <p className="text-sm text-white/80">{resultText(grade, correct, total)}</p>
       <div className="mt-5 rounded-2xl border border-brand/50 bg-brand/10 p-4 text-left">
         <p className="font-display text-xl font-black text-brand">
-          Premium багц · сард {formatMnt(PRICE_MNT)}
+          ☕ Кофе авах мөнгөөр бүх хичээлээ нээ
         </p>
         <p className="mt-1 text-sm text-white/70">
-          Бүх хичээл, 800 тест, 3D симуляцийг нээнэ. Автоматаар сунгагдахгүй.
+          Сард ердөө {formatMnt(PRICE_MNT)}-өөр Premium багц авч, бүх хичээл, 800 тест, 3D
+          симуляцийг нээгээрэй. Автоматаар сунгагдахгүй.
         </p>
         <Link href="/pay" className={`${PRIMARY_BUTTON} mt-4 block text-center`}>
-          Premium авах →
+          Бүх хичээлээ нээх →
         </Link>
       </div>
       <Link

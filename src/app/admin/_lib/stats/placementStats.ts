@@ -10,6 +10,10 @@ export type PlacementRow = {
   userId: string;
   name: string;
   phone: string;
+  /** Null for tests started before age and place were asked. */
+  age: number | null;
+  province: string | null;
+  district: string | null;
   correct: number | null;
   startedAt: Date;
   finishedAt: Date | null;

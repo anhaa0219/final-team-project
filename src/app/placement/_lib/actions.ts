@@ -20,11 +20,14 @@ export type FinishResult = { saved: true; correct: number } | { saved: false; me
 
 const TRY_AGAIN = 'Хадгалж чадсангүй. Дахин оролдоно уу.';
 
-/** Saves the name and phone, picks the 20 questions once. A second call keeps the first pick. */
+/** Saves the name, phone, age and place, picks the 20 questions once. A second call keeps the first pick. */
 export async function startPlacement(input: unknown): Promise<StartResult> {
   const parsed = PlacementForm.safeParse(input);
   if (!parsed.success) {
-    return { started: false, message: 'Нэрээ бичээд, 8 оронтой утасны дугаараа оруулна уу.' };
+    return {
+      started: false,
+      message: 'Нэр, 8 оронтой утасны дугаар, нас (14–90), дүүрэг эсвэл сум, аймгаа оруулна уу.',
+    };
   }
   const { userId } = await auth();
   if (!userId) return { started: false, message: 'Тест өгөхийн тулд нэвтэрнэ үү.' };

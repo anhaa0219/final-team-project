@@ -8,6 +8,7 @@ import { ResultCard } from '@/app/tests/play/_components/ResultCard';
 import { TestFooter } from '@/app/tests/play/_components/TestFooter';
 import { TestHeader } from '@/components/test/TestHeader';
 import { usePictureTest } from '@/app/tests/play/_hooks/usePictureTest';
+import { saveSolved } from '@/app/tests/play/_lib/actions';
 import { hasScene, type Question } from '@/lib/questions/types';
 import { PANEL } from '@/lib/ui';
 
@@ -18,7 +19,7 @@ type PictureTestProps = {
   back: { href: string; label: string };
   simHref: string | null;
   simLinks: Record<string, string>; // question id → its simulation level
-  isRandom: boolean; // санамсаргүй 20 тест: төгсгөлд «Шинэ тест» товч
+  isRandom: boolean; // санамсаргүй 20 тест: төгсгөлд «Шинэ тест» товч, ахиц тоолохгүй
 };
 
 export function PictureTest(props: PictureTestProps) {
@@ -27,6 +28,17 @@ export function PictureTest(props: PictureTestProps) {
   const { canvasRef, secondsLeft, question, index, total, picked, results, isOver, ...actions } =
     usePictureTest(questions, startIndex);
   const isScene = hasScene(question);
+
+  // 800 тестийн дасгалд зөв хариулсан асуултыг «дууссан» болгоно (сервер дахин шалгана).
+  // Санамсаргүй 20 тест бол шалгалт: ахицад тоолохгүй.
+  const pickOption = (option: number) => {
+    const isFirstPick = picked === null;
+    actions.pickOption(option);
+    if (isRandom || !isFirstPick || option !== question.answer) return;
+    saveSolved({ questionId: question.id, picked: option }).catch((error: unknown) =>
+      console.error('saveSolved failed', error),
+    );
+  };
 
   return (
     <div className="relative min-h-0 flex-1">
@@ -44,7 +56,7 @@ export function PictureTest(props: PictureTestProps) {
             count={question.options.length}
             picked={picked}
             answer={question.answer}
-            onPick={actions.pickOption}
+            onPick={pickOption}
           />
           {picked !== null && (
             <div className={`${PANEL} p-5`}>
