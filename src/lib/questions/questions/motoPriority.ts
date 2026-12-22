@@ -20,7 +20,7 @@ export const motoPriority: Question = {
   arrows: [
     {
       path: [[1.5, 19], [1.5, 10], { q: [1.5, 4.5], to: [8, 4.5] }, [12, 4.5]],
-      color: '#111111',
+      color: '#2563eb',
       phase: 'situation',
     },
     {
@@ -28,7 +28,7 @@ export const motoPriority: Question = {
         [4.5, 21],
         [4.5, -6],
       ],
-      color: '#111111',
+      color: '#2563eb',
       phase: 'situation',
     },
     {

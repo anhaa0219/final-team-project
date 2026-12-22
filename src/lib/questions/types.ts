@@ -7,7 +7,17 @@ export type PathStep = Point | { q: Point; to: Point };
 export type Phase = 'situation' | 'answer';
 export type TurnSignal = 'left' | 'right' | 'hazard';
 export type CarType =
-  'sedan' | 'suv' | 'hatch' | 'truck' | 'bus' | 'moto' | 'tanker' | 'van' | 'artbus' | 'tractor';
+  | 'sedan'
+  | 'suv'
+  | 'hatch'
+  | 'truck'
+  | 'bus'
+  | 'moto'
+  | 'tanker'
+  | 'van'
+  | 'artbus'
+  | 'tractor'
+  | 'train';
 export type Passenger = 'helmet' | 'bare'; // мотоциклын зорчигч: малгайтай / малгайгүй
 export type Beacon = 'police' | 'blue' | 'yellow' | 'green'; // тусгай гэрлэн дохионы өнгө
 export type Face = 'south' | 'north' | 'east' | 'west';
@@ -18,6 +28,7 @@ export type Motion = {
   speed?: number;
   delay?: number;
   signal?: TurnSignal;
+  reverse?: boolean; // ухарч байгаа: явах чигийнхээ эсрэг харна
 };
 
 export type ActorDef = Motion & {
@@ -28,6 +39,7 @@ export type ActorDef = Motion & {
   label?: string;
   stroller?: boolean;
   passenger?: Passenger;
+  y?: number; // гүүрэн дээгүүр яваа машин: замын гадаргуугийн өндөр
   beacon?: Beacon; // police төрөлд анхдагч нь улаан/цэнхэр
   answer?: Motion;
 };
@@ -58,7 +70,7 @@ export type PaintDef = {
 };
 
 export type MarkDef =
-  | { type: 'cover'; z0: number; z1: number }
+  | { type: 'cover'; z0: number; z1: number; surface?: 'dirt' } // dirt — шороон зам
   | {
       type: 'solid' | 'dashed';
       x: number;
@@ -70,12 +82,30 @@ export type MarkDef =
   | PaintDef
   | { type: 'median'; x: number; width: number; z0: number; z1: number };
 
-export type PropDef = { type: 'cone' | 'warning'; x: number; z: number };
+// Жижиг зүйл нь (x, z) цэг дээр; талбай (станц, дэлгүүр …) нь x-ийн тэмдгээр замын баруун/зүүн талд
+export type LotType = 'fuel' | 'shop' | 'school' | 'yard';
+export type PropType = 'cone' | 'warning' | 'barrier' | 'island' | 'busStop' | LotType;
+export type PropDef = { type: PropType; x: number; z: number };
+
+// Үзэгдлийн газар: заагаагүй бол хотын дөрвөн замын уулзвар
+export type PlaceDef =
+  | { type: 'street' | 'roundabout' | 'overpass' | 'tunnel' | 'country' }
+  | { type: 'motorway'; gap?: boolean } // gap — тусгаарлах зурвасын завсар
+  | { type: 'townEdge'; entering?: boolean } // хойд тал нь хотын гадна; entering — өмнөд тал нь
+  | { type: 'bridge'; narrow?: boolean }
+  | { type: 'railway'; barrier?: 'open' | 'closing' | 'closed'; lights?: 'off' | 'red' };
 
 export type SignType = 'pedWarn' | 'straightRight' | 'straightLeft' | CatalogSign;
 /** One post: a sign, and the plate or second sign under it. */
 export type SignBoard = { type: SignType; below?: SignType };
-export type SignDef = SignBoard & { x: number; z: number; face: Face; label?: string };
+// over — зөвхөн нэг эгнээний тэмдэг: x эгнээний дээр, замын захын тулгуураас өлгөнө
+export type SignDef = SignBoard & {
+  x: number;
+  z: number;
+  face: Face;
+  label?: string;
+  over?: boolean;
+};
 export type ArrowDef = { path: PathStep[]; color: string; phase: Phase; label?: string };
 
 export type CameraDef =
@@ -88,6 +118,7 @@ export type OfficerPose = 'forward' | 'sides' | 'up' | 'down' | 'point';
 export type OfficerDef = { x: number; z: number; face?: Face; pose?: OfficerPose };
 
 export type Scene = {
+  place?: PlaceDef;
   camera: CameraDef;
   actors: ActorDef[];
   loop?: number;

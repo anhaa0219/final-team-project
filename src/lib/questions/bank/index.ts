@@ -60,7 +60,8 @@ function toBoard(item: GalleryItem): SignBoard {
   return Array.isArray(item) ? { type: item[0], below: item[1] } : { type: item };
 }
 
-function toQuestion(item: BankItem, topic: number): Question {
+/** One question of a JSON file as the test shows it. */
+export function toQuestion(item: BankItem, topic: number): Question {
   const base = {
     id: `q${item.id}`,
     question: item.q,

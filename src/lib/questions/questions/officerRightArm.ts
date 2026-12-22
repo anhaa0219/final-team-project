@@ -19,7 +19,7 @@ export const officerRightArm: Question = {
   camera: { driver: 'me' },
   light: { ns: 'green', ew: 'red' },
   officer: { x: 0.2, z: 2.5 },
-  signs: [{ type: 'straightRight', x: 7, z: 5.6, face: 'south' }],
+  signs: [{ type: 'straightRight', x: 7.4, z: 9, face: 'south' }],
   arrows: [
     { path: [[3, 9.5], { q: [3, 3], to: [9, 3] }, [13, 3]], color: '#1f9d55', phase: 'answer' },
     {

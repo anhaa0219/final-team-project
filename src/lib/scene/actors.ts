@@ -8,7 +8,13 @@ import { buildPath, poseAt, type BuiltPath } from '@/lib/scene/path';
 import { makePerson, type PersonView } from '@/lib/scene/person';
 import type { ActorDef, Phase, TurnSignal } from '@/lib/questions/types';
 
-type ActiveMotion = { path: BuiltPath; speed: number; delay: number; signal?: TurnSignal };
+type ActiveMotion = {
+  path: BuiltPath;
+  speed: number;
+  delay: number;
+  signal?: TurnSignal;
+  isReversing: boolean;
+};
 
 export type Actor = {
   def: ActorDef;
@@ -58,6 +64,7 @@ export function toMotion(def: ActorDef, phase: Phase): ActiveMotion {
     speed: source.speed ?? 0,
     delay: source.delay ?? 0,
     signal: source.signal,
+    isReversing: source.reverse ?? false,
   };
 }
 
@@ -68,8 +75,8 @@ export function updateActor(actor: Actor, t: number, seconds: number) {
   const pose = poseAt(motion.path, distance);
   const moved = actor.last ? Math.hypot(pose.x - actor.last.x, pose.z - actor.last.z) : 0;
   actor.last = pose;
-  actor.group.position.set(pose.x, 0, pose.z);
-  actor.group.rotation.y = -pose.angle;
+  actor.group.position.set(pose.x, actor.def.y ?? 0, pose.z);
+  actor.group.rotation.y = -pose.angle + (motion.isReversing ? Math.PI : 0);
   if (actor.person) {
     actor.walked += moved;
     actor.person.animate(actor.walked * 5.5, moved > 0.001 ? 1 : 0);

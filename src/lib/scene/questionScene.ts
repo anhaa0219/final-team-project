@@ -42,7 +42,9 @@ export function buildQuestionScene(question: SceneQuestion): QuestionScene {
       actor.motion = toMotion(actor.def, next);
       actor.last = undefined;
     }
-    for (const arrow of arrows) arrow.mesh.visible = arrow.phase === next;
+    // Хариултын сумгүй асуултад асуусан сум нь хэвээр үлдэнэ
+    const shown = arrows.some((arrow) => arrow.phase === next) ? next : 'situation';
+    for (const arrow of arrows) arrow.mesh.visible = arrow.phase === shown;
     const longest = Math.max(4, ...actors.map((actor) => motionLength(actor.motion))) + 1.5;
     duration = next === 'situation' && question.loop ? question.loop : longest;
   };

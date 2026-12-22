@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { box, material } from '@/lib/scene/box';
-import { noiseTexture } from '@/lib/scene/textures';
+import { makeRoadside, type RoadsideType } from '@/lib/scene/roadside';
+import { canvasTexture, noiseTexture } from '@/lib/scene/textures';
 import type { PropDef } from '@/lib/questions/types';
 
 const CURB_H = 0.18;
@@ -71,8 +72,47 @@ export function makeWarningTriangle() {
   return group;
 }
 
-export function makeProp(prop: PropDef) {
-  const group = prop.type === 'cone' ? makeCone() : makeWarningTriangle();
-  group.position.set(prop.x, 0, prop.z);
+// Замын ажлын хашлага: улаан, цагаан ташуу судалтай хоёр хавтан
+function makeBarrier() {
+  const stripes = canvasTexture(
+    64,
+    (ctx, size) => {
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, size, size);
+      ctx.fillStyle = '#d7263d';
+      ctx.fillRect(0, 0, size / 2, size);
+    },
+    [4, 1],
+  );
+  const board = material('#ffffff', { map: stripes });
+  const post = material('#59606b');
+  const group = new THREE.Group();
+  for (const y of [0.55, 0.95]) group.add(box([2.2, 0.24, 0.05], board, [0, y, 0]));
+  for (const x of [-0.9, 0.9]) {
+    group.add(box([0.07, 1.1, 0.07], post, [x, 0.55, -0.06]));
+    group.add(box([0.1, 0.06, 0.7], post, [x, 0.03, 0]));
+  }
+  return group;
+}
+
+// Замын голд байх аюулгүйн жижиг арал
+function makeIsland() {
+  const curb = material('#c9ced6');
+  const group = new THREE.Group();
+  group.add(box([1.1, CURB_H, 5], curb, [0, CURB_H / 2, 0]));
+  return group;
+}
+
+const SMALL_PROPS = {
+  cone: makeCone,
+  warning: makeWarningTriangle,
+  barrier: makeBarrier,
+  island: makeIsland,
+};
+
+export function makeProp({ type, x, z }: PropDef) {
+  if (!(type in SMALL_PROPS)) return makeRoadside(type as RoadsideType, x, z);
+  const group = SMALL_PROPS[type as keyof typeof SMALL_PROPS]();
+  group.position.set(x, 0, z);
   return group;
 }

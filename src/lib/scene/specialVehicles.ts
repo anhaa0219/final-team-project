@@ -85,3 +85,34 @@ export function makeTractor(color: string): CarView {
   const { blinkLeft, blinkRight } = addLights(group, -1.92, 1.6, 0.75, 1.3);
   return { group, wheels, blinkLeft, blinkRight, wheelRadius: 0.85, roofHeight: 3.0 };
 }
+
+const WAGON = 14;
+
+// Галт тэрэг: зүтгүүр ба гурван вагон. Байрлалын цэг нь зүтгүүрийн урд үзүүр
+export function makeTrain(color: string): CarView {
+  const group = new THREE.Group();
+  const engine = material(color, { roughness: 0.45, metalness: 0.3 });
+  const wagon = material('#3f5f7a', { roughness: 0.6 });
+  const stripe = material('#f2c230');
+  for (let i = 0; i < 4; i++) {
+    const z = WAGON / 2 + i * (WAGON + 0.8);
+    group.add(box([2.5, 0.6, WAGON - 1], TRIM, [0, 0.6, z]));
+    group.add(box([2.9, 2.9, WAGON], i === 0 ? engine : wagon, [0, 2.35, z]));
+    group.add(box([2.94, 0.3, WAGON], stripe, [0, 1.6, z], false));
+    group.add(box([2.94, 0.8, WAGON - 2.4], GLASS, [0, 2.9, z], false));
+  }
+  group.add(box([2.2, 0.9, 0.06], GLASS, [0, 2.9, -0.02], false));
+  for (const x of [-0.9, 0.9]) {
+    const lamp = material('#ffffff', { emissive: '#fff3c0', emissiveIntensity: 2 });
+    group.add(box([0.35, 0.35, 0.08], lamp, [x, 1.3, -0.03], false));
+  }
+  const dark = material('#222222');
+  return {
+    group,
+    wheels: [],
+    blinkLeft: dark,
+    blinkRight: dark,
+    wheelRadius: 0.5,
+    roofHeight: 4,
+  };
+}

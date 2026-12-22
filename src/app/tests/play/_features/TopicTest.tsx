@@ -14,18 +14,26 @@ import { getAccess } from '@/lib/access';
 import { hasFullAccess } from '@/lib/accessRules';
 import { levelForQuestion } from '@/lib/levels';
 import { questionSimLinks } from '@/lib/questionLinks';
+import {
+  DIRECTION_QUESTIONS,
+  DIRECTIONS_TITLE,
+  DIRECTIONS_TOPIC,
+} from '@/lib/questions/directions';
 import { isFreeTopic, resolveTopic } from '@/lib/questions/topics';
 
 type Param = string | string[] | undefined;
 type TopicTestProps = { searchParams: Promise<{ topic?: Param; q?: Param }> };
 
-// URL-ийн ?topic= сэдэв (эсвэл random — санамсаргүй 20), ?q= асуултын дугаараас тест эхлүүлнэ
+// URL-ийн ?topic= сэдэв (random — санамсаргүй 20, directions — «Хаашаа явах вэ?»), ?q= асуултын дугаараас тест эхлүүлнэ
 async function loadTest(topic: Param, q: Param) {
   if (isRandomTopic(topic)) {
     const questions = await randomQuestions();
     return { title: RANDOM_TEST_TITLE, questions, topicId: null, start: 0, isRandom: true };
   }
-  const { title, questions, topicId } = resolveTopic(topic);
+  const { title, questions, topicId } =
+    topic === DIRECTIONS_TOPIC
+      ? { title: DIRECTIONS_TITLE, questions: DIRECTION_QUESTIONS, topicId: null }
+      : resolveTopic(topic);
   return { title, questions, topicId, start: startIndex(q, questions.length), isRandom: false };
 }
 
