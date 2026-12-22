@@ -1,9 +1,16 @@
 import 'server-only';
 import { clerkClient } from '@clerk/nextjs/server';
-import { desc, gte } from 'drizzle-orm';
+import { count, desc, gte } from 'drizzle-orm';
 import { db } from '@/db';
 import { DAY_MS } from '@/lib/pricing';
-import { feedback, lessonProgress, payments, placementTests, userActivity } from '@/db/schema';
+import {
+  feedback,
+  lessonProgress,
+  payments,
+  placementTests,
+  questionProgress,
+  userActivity,
+} from '@/db/schema';
 import { CLERK_TIMEOUT_MS, withTimeout } from '@/lib/timeout';
 import { type FeedbackRow, type FeedbackView, feedbackViews } from './feedbackViews';
 import { readAllPages } from './readAllPages';
@@ -109,6 +116,22 @@ async function loadVisits(notices: string[], now: Date): Promise<ActivityRow[]> 
   }
 }
 
+/** How many of the 800 questions each user has answered right. Counted in the database. */
+async function loadSolvedCounts(notices: string[]): Promise<Map<string, number>> {
+  if (!db) return new Map();
+  try {
+    const rows = await db
+      .select({ userId: questionProgress.userId, solved: count() })
+      .from(questionProgress)
+      .groupBy(questionProgress.userId);
+    return new Map(rows.map((row) => [row.userId, row.solved]));
+  } catch (error) {
+    console.error('admin: question progress failed', error);
+    notices.push('800 тестийн ахицыг уншиж чадсангүй.');
+    return new Map();
+  }
+}
+
 function passesPerUser(passes: PassRow[]): Map<string, number> {
   const perUser = new Map<string, number>();
   for (const pass of passes) perUser.set(pass.userId, (perUser.get(pass.userId) ?? 0) + 1);
@@ -189,15 +212,16 @@ export async function loadAdminData(): Promise<AdminData> {
   const notices: string[] = [];
   if (!db) notices.push('Мэдээллийн сан холбогдоогүй (DATABASE_URL).');
   const now = new Date();
-  const [users, passes, paymentRows, feedbackRows, visits, placements] = await Promise.all([
+  const [users, passes, solved, paymentRows, feedbackRows, visits, placements] = await Promise.all([
     loadUsers(notices),
     loadPasses(notices),
+    loadSolvedCounts(notices),
     loadPayments(notices),
     loadFeedback(notices),
     loadVisits(notices, now),
     loadPlacements(notices),
   ]);
-  const rows = buildRows(users, passesPerUser(passes), paymentRows, now);
+  const rows = buildRows(users, passesPerUser(passes), solved, paymentRows, now);
   return {
     rows,
     payments: paymentViews(paymentRows, users),

@@ -11,6 +11,7 @@ const HEADINGS = [
   'Бүртгүүлсэн',
   'Идэвхтэй',
   'Түвшин',
+  '800 тест',
   'Төлөв',
   'Авсан',
   'Хүртэл',
@@ -30,7 +31,7 @@ export function UserTable({ rows }: { rows: UserRow[] }) {
   }
   return (
     <div className={`${CARD} overflow-x-auto`}>
-      <table className="w-full min-w-[1100px] text-left text-sm">
+      <table className="w-full min-w-[1200px] text-left text-sm">
         <thead className="text-[11px] uppercase tracking-[0.15em] text-white/45">
           <tr>
             {HEADINGS.map((heading) => (
@@ -54,6 +55,7 @@ export function UserTable({ rows }: { rows: UserRow[] }) {
               <td className={CELL}>{formatDate(row.createdAt)}</td>
               <td className={CELL}>{formatDate(row.lastActiveAt)}</td>
               <td className={CELL}>{row.lessonsPassed}</td>
+              <td className={CELL}>{row.questionsSolved} / 800</td>
               <td className="px-4 py-3">
                 <StatusBadge {...USER_STATUS[row.status]} />
               </td>
