@@ -7,10 +7,12 @@ import { HintChips } from '@/components/game/HintChips';
 import { NavActions } from '@/components/game/NavActions';
 import { PRICE_MNT } from '@/lib/pricing';
 import { GRADIENT_TEXT } from '@/lib/ui';
+import { DriverCount } from '../_components/DriverCount';
 import { ProgressCount } from '../_components/ProgressCount';
 
 /**
- * Home after sign-in: headline and start button over the city drive, progress below.
+ * Home after sign-in: headline and start button over the city drive, progress below, the
+ * all-time sign-up count in the top-right corner under the nav.
  * Short screens (phones in landscape) get a smaller headline and scroll if it still won't fit.
  */
 export function MenuFeature() {
@@ -21,6 +23,11 @@ export function MenuFeature() {
       <div className="pointer-events-none relative flex h-full flex-col overflow-y-auto overscroll-contain [@media(max-height:480px)]:pointer-events-auto">
         <div className="pointer-events-auto">
           <GameNav active="menu" right={<NavActions />} />
+        </div>
+        <div className="absolute right-4 top-20 z-10 sm:right-8 sm:top-24 md:right-16 tiny:top-[4.75rem]!">
+          <Suspense fallback={null}>
+            <DriverCount />
+          </Suspense>
         </div>
         <div className="flex flex-1 flex-col justify-center gap-5 px-4 sm:gap-7 sm:px-8 md:px-16 short:gap-3!">
           <p className="text-xs uppercase tracking-[0.35em] text-brand sm:text-sm">
