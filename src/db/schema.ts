@@ -91,13 +91,18 @@ export const userActivity = pgTable(
 ).enableRLS();
 
 /**
- * The one-time "Түвшин тогтоох тест" a free user must finish before the rest of the site: the name
- * and phone they gave, the 20 questions picked for them, and the score. `correct` null = not finished.
+ * The one-time "Түвшин тогтоох тест" a free user must finish before the rest of the site: the name,
+ * phone, age and place (province = Улаанбаатар or aimag, district = düüreg or sum) they gave, the 20
+ * questions picked for them, and the score. `correct` null = not finished. Age and place are null for
+ * tests started before they were asked.
  */
 export const placementTests = pgTable('placement_tests', {
   userId: text('user_id').primaryKey(),
   name: text('name').notNull(),
   phone: text('phone').notNull(),
+  age: integer('age'),
+  province: text('province'),
+  district: text('district'),
   questionIds: jsonb('question_ids').$type<string[]>().notNull(),
   correct: integer('correct'),
   startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),

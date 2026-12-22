@@ -2,17 +2,17 @@ import { CARD } from '../_lib/card';
 import { formatDateTime } from '../_lib/format';
 import { LEVELS, type PlacementPerson } from '../_lib/stats/placementStats';
 
-const HEADINGS = ['Нэр', 'Утас', 'Оноо', 'Түвшин', 'Огноо', 'Төлсөн'];
+const HEADINGS = ['Нэр', 'Утас', 'Нас', 'Байршил', 'Оноо', 'Түвшин', 'Огноо', 'Төлсөн'];
 const CELL = 'px-4 py-3 tabular-nums text-white/70 whitespace-nowrap';
 
-/** Everyone who started the placement test, newest first, with a tap-to-call phone number. */
+/** Everyone who started the placement test, newest first, with a tap-to-call phone number, age and place. */
 export function PlacementTable({ people }: { people: PlacementPerson[] }) {
   if (people.length === 0) {
     return <p className={`${CARD} px-5 py-6 text-sm text-white/60`}>Энд хэн ч алга.</p>;
   }
   return (
     <div className={`${CARD} overflow-x-auto`}>
-      <table className="w-full min-w-[760px] text-left text-sm">
+      <table className="w-full min-w-[960px] text-left text-sm">
         <thead className="text-[11px] uppercase tracking-[0.15em] text-white/45">
           <tr>
             {HEADINGS.map((heading) => (
@@ -37,6 +37,12 @@ export function PlacementTable({ people }: { people: PlacementPerson[] }) {
                   <a href={`tel:${person.phone}`} className="text-brand hover:underline">
                     {person.phone}
                   </a>
+                </td>
+                <td className={CELL}>{person.age ?? '—'}</td>
+                <td className={CELL}>
+                  {person.district && person.province
+                    ? `${person.district}, ${person.province}`
+                    : '—'}
                 </td>
                 <td className={`${CELL} font-semibold text-white`}>
                   {person.correct === null ? '—' : `${person.correct}/20`}
