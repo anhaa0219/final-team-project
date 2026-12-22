@@ -2,14 +2,15 @@
 
 import { useRouter } from 'next/navigation';
 import { type FormEvent, useState, useTransition } from 'react';
-import { PLACEMENT_SIZE } from '@/lib/placementRules';
+import { MAX_AGE, MIN_AGE, PLACEMENT_SIZE } from '@/lib/placementRules';
 import { GRADIENT_TEXT, PANEL, PRIMARY_BUTTON } from '@/lib/ui';
 import { startPlacement } from '../_lib/actions';
+import { LocationSelect } from './LocationSelect';
 
 const FIELD =
   'min-h-12 w-full rounded-2xl border border-brand/45 bg-white/5 px-4 text-base text-white outline-none placeholder:text-white/35 focus:border-brand';
 
-/** The intro: what the test is, that it is given only once, and the name + phone it needs. */
+/** The intro: what the test is, that it is given only once, and the name, phone, age and place it needs. */
 export function PlacementStart() {
   const router = useRouter();
   const [error, setError] = useState('');
@@ -18,7 +19,14 @@ export function PlacementStart() {
   const submitForm = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const form = new FormData(event.currentTarget);
-    const input = { name: String(form.get('name') ?? ''), phone: String(form.get('phone') ?? '') };
+    const field = (key: string) => String(form.get(key) ?? '');
+    const input = {
+      name: field('name'),
+      phone: field('phone'),
+      age: field('age'),
+      province: field('province'),
+      district: field('district'),
+    };
     startTransition(async () => {
       const result = await startPlacement(input);
       if (!result.started) {
@@ -71,6 +79,20 @@ export function PlacementStart() {
             className={FIELD}
           />
         </label>
+        <label className="grid gap-1.5 text-sm text-white/80">
+          Нас
+          <input
+            name="age"
+            type="number"
+            required
+            inputMode="numeric"
+            min={MIN_AGE}
+            max={MAX_AGE}
+            step={1}
+            className={FIELD}
+          />
+        </label>
+        <LocationSelect fieldClass={FIELD} />
         {error && (
           <p role="alert" className="text-sm text-red-400">
             {error}

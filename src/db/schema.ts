@@ -22,6 +22,20 @@ export const lessonProgress = pgTable(
   (table) => [primaryKey({ columns: [table.userId, table.lessonNumber] })],
 ).enableRLS();
 
+/**
+ * The 800-question practice: one row per question a user has answered right (in a topic or "all
+ * topics", never in the 20-question exam). A wrong answer later does not remove it.
+ */
+export const questionProgress = pgTable(
+  'question_progress',
+  {
+    userId: text('user_id').notNull(),
+    questionId: text('question_id').notNull(),
+    solvedAt: timestamp('solved_at', { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [primaryKey({ columns: [table.userId, table.questionId] })],
+).enableRLS();
+
 /** The 800 test questions. Filled by the import pipeline (not in this PR). */
 export const questions = pgTable('questions', {
   id: serial('id').primaryKey(),
@@ -91,13 +105,18 @@ export const userActivity = pgTable(
 ).enableRLS();
 
 /**
- * The one-time "Түвшин тогтоох тест" a free user must finish before the rest of the site: the name
- * and phone they gave, the 20 questions picked for them, and the score. `correct` null = not finished.
+ * The one-time "Түвшин тогтоох тест" a free user must finish before the rest of the site: the name,
+ * phone, age and place (province = Улаанбаатар or aimag, district = düüreg or sum) they gave, the 20
+ * questions picked for them, and the score. `correct` null = not finished. Age and place are null for
+ * tests started before they were asked.
  */
 export const placementTests = pgTable('placement_tests', {
   userId: text('user_id').primaryKey(),
   name: text('name').notNull(),
   phone: text('phone').notNull(),
+  age: integer('age'),
+  province: text('province'),
+  district: text('district'),
   questionIds: jsonb('question_ids').$type<string[]>().notNull(),
   correct: integer('correct'),
   startedAt: timestamp('started_at', { withTimezone: true }).notNull().defaultNow(),
