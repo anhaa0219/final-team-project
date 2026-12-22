@@ -23,6 +23,8 @@ const Motion = z.object({
 });
 
 const Actor = Motion.extend({
+  beam: z.enum(['low', 'high']).optional(),
+  rearSign: z.string().optional(),
   id: z.string(),
   kind: z.enum(['car', 'police', 'ped']),
   color: z.string(),
@@ -131,6 +133,7 @@ const Place = z.union([
 ]);
 
 export const SceneSchema = z.object({
+  night: z.boolean().optional(),
   place: Place.optional(),
   camera: Camera,
   actors: z.array(Actor),

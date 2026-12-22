@@ -48,7 +48,93 @@ export function createActor(def: ActorDef, driverId?: string): Actor {
     car.group.children.forEach((child) => (child.visible = false));
     car.group.add(makeCockpit(def.color));
   }
+  if (def.beam) addSpikeBeam(car.group, def.beam, def.id === driverId);
+  if (def.rearSign) car.group.add(makeSpikeRearSign(def.rearSign));
   return actor;
+}
+
+// SPIKE: машины урд гэрлийн туяа (ойрын — доош ойр, холын — хол, нүд гялбам)
+function addSpikeBeam(group: THREE.Group, beam: 'low' | 'high', isOwnCar: boolean) {
+  const isHigh = beam === 'high';
+  for (const sx of [-0.6, 0.6]) {
+    const spot = new THREE.SpotLight(
+      '#fff4d8',
+      isHigh ? 260 : 120,
+      isHigh ? 90 : 35,
+      0.42,
+      0.6,
+      1.2,
+    );
+    spot.position.set(sx, 0.75, -2.35);
+    spot.target.position.set(sx * 2, isHigh ? 0.6 : 0, isHigh ? -60 : -16);
+    group.add(spot, spot.target);
+    const glow = new THREE.Mesh(
+      new THREE.SphereGeometry(isHigh ? 0.32 : 0.18, 12, 8),
+      new THREE.MeshBasicMaterial({ color: '#fffbe8' }),
+    );
+    glow.position.set(sx, 0.75, -2.36);
+    group.add(glow);
+    if (isOwnCar) continue;
+    const flare = new THREE.Sprite(
+      new THREE.SpriteMaterial({
+        map: spikeFlareTexture(),
+        color: '#fff6d0',
+        transparent: true,
+        opacity: isHigh ? 0.95 : 0.55,
+        blending: THREE.AdditiveBlending,
+        depthWrite: false,
+      }),
+    );
+    flare.scale.setScalar(isHigh ? 9 : 2.4);
+    flare.position.set(sx, 0.75, -2.5);
+    group.add(flare);
+  }
+}
+
+let flareTexture: THREE.CanvasTexture | null = null;
+function spikeFlareTexture() {
+  if (flareTexture) return flareTexture;
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+    g.addColorStop(0, 'rgba(255,255,255,1)');
+    g.addColorStop(0.25, 'rgba(255,245,210,0.55)');
+    g.addColorStop(1, 'rgba(255,240,200,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 128, 128);
+  }
+  flareTexture = new THREE.CanvasTexture(canvas);
+  return flareTexture;
+}
+
+// SPIKE: арын шилэнд наасан шар дөрвөлжин таних тэмдэг (жишээ нь «Ц», «!»)
+function makeSpikeRearSign(text: string) {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = 128;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = '#ffd400';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.strokeStyle = '#111';
+    ctx.lineWidth = 6;
+    ctx.strokeRect(6, 6, 116, 116);
+    ctx.fillStyle = '#111';
+    ctx.font = 'bold 92px Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.fillText(text, 64, 70);
+  }
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  const sign = new THREE.Mesh(
+    new THREE.PlaneGeometry(0.34, 0.34),
+    new THREE.MeshBasicMaterial({ map: texture }),
+  );
+  sign.position.set(0.42, 1.2, 1.24);
+  sign.rotation.x = -1.03;
+  return sign;
 }
 
 function placeLabel(text: string, height: number) {

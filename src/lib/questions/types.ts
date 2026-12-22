@@ -42,6 +42,8 @@ export type ActorDef = Motion & {
   y?: number; // гүүрэн дээгүүр яваа машин: замын гадаргуугийн өндөр
   beacon?: Beacon; // police төрөлд анхдагч нь улаан/цэнхэр
   answer?: Motion;
+  beam?: 'low' | 'high'; // SPIKE
+  rearSign?: string; // SPIKE
 };
 
 export type PaintArt =
@@ -118,6 +120,7 @@ export type OfficerPose = 'forward' | 'sides' | 'up' | 'down' | 'point';
 export type OfficerDef = { x: number; z: number; face?: Face; pose?: OfficerPose };
 
 export type Scene = {
+  night?: boolean; // SPIKE
   place?: PlaceDef;
   camera: CameraDef;
   actors: ActorDef[];

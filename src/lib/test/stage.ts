@@ -34,7 +34,19 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   sun.shadow.mapSize.set(2048, 2048);
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 160 });
   sun.shadow.bias = -0.0004;
-  scene.add(new THREE.HemisphereLight('#dff1ff', '#5c7a45', 1.2), sun, sun.target);
+  const sky = new THREE.HemisphereLight('#dff1ff', '#5c7a45', 1.2);
+  scene.add(sky, sun, sun.target);
+  // SPIKE: шөнө — харанхуй тэнгэр, бараг гэрэлгүй
+  const setNight = (isNight: boolean) => {
+    scene.background = new THREE.Color(isNight ? '#070b16' : '#a9d4f5');
+    scene.fog = new THREE.Fog(
+      isNight ? '#070b16' : '#cfe2f0',
+      isNight ? 25 : 60,
+      isNight ? 120 : 190,
+    );
+    sun.intensity = isNight ? 0.04 : 2.6;
+    sky.intensity = isNight ? 0.12 : 1.2;
+  };
   const world = buildWorld();
   const places = createPlaceSwitch(world);
   scene.add(world.root);
@@ -81,6 +93,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     current = buildQuestionScene(question);
     scene.add(current.group);
     places.show(question);
+    setNight(Boolean(question.night));
     isDriverView = 'driver' in question.camera;
     controls.enabled = !isDriverView;
     if (!('driver' in question.camera)) {
