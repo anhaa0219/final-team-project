@@ -4,7 +4,12 @@ import { CHAPTERS, chapterLevels, isLevelUnlocked, type Level } from '@/lib/leve
 import { PARKING_CHAPTER } from '@/lib/simLevels/parking';
 
 export type TileState = 'passed' | 'open' | 'locked-progress' | 'locked-pay';
-export type ChapterTile = { id: string; position: number; state: TileState };
+export type ChapterTile = {
+  id: string;
+  position: number;
+  title: string;
+  state: TileState;
+};
 export type MapChapter = {
   index: number;
   title: string;
@@ -29,6 +34,7 @@ export function buildChapters(passed: ReadonlySet<number>, fullAccess: boolean):
     const tiles = levels.map((level) => ({
       id: level.id,
       position: level.position,
+      title: level.title,
       state: tileState(level, passed, fullAccess),
     }));
     const done = levels.filter((level) => passed.has(level.number)).length;

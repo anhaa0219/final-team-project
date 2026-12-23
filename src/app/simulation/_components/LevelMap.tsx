@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react';
 import { PANEL } from '@/lib/ui';
 import type { MapChapter } from '../_lib/mapData';
-import { LevelTile } from './LevelTile';
+import { LevelCard } from './LevelCard';
 
 type LevelMapProps = { chapters: MapChapter[]; initialChapter: number };
 
@@ -54,9 +54,9 @@ export function LevelMap({ chapters, initialChapter }: LevelMapProps) {
             Удахгүй — энэ бүлгийн жолоодлогын даалгавар бэлтгэгдэж байна.
           </p>
         ) : (
-          <div className="grid grid-cols-4 gap-3 tiny:grid-cols-[repeat(auto-fill,minmax(3rem,1fr))]! sm:grid-cols-6">
+          <div className="grid grid-cols-3 gap-3 tiny:grid-cols-[repeat(auto-fill,minmax(6rem,1fr))]! sm:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6">
             {chapter.tiles.map((tile) => (
-              <LevelTile key={tile.id} tile={tile} />
+              <LevelCard key={tile.id} tile={tile} />
             ))}
           </div>
         )}
