@@ -24,7 +24,7 @@ export const laneChangeOrder: Question = {
   arrows: [
     {
       path: [[-4, 40], [-4, 36], { q: [-4, 28], to: [0, 26] }, { q: [4, 24], to: [4, 17] }],
-      color: '#111111',
+      color: '#2563eb',
       phase: 'situation',
     },
     {
@@ -32,12 +32,12 @@ export const laneChangeOrder: Question = {
         [0, 37],
         [0, 17],
       ],
-      color: '#111111',
+      color: '#2563eb',
       phase: 'situation',
     },
     {
       path: [[4, 34], [4, 31], { q: [4, 25], to: [0, 23] }, { q: [-4, 21], to: [-4, 15] }],
-      color: '#111111',
+      color: '#2563eb',
       phase: 'situation',
     },
   ],

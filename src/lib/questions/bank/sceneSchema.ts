@@ -19,6 +19,7 @@ const Motion = z.object({
   speed: z.number().optional(),
   delay: z.number().optional(),
   signal: Signal.optional(),
+  reverse: z.boolean().optional(),
 });
 
 const Actor = Motion.extend({
@@ -26,9 +27,22 @@ const Actor = Motion.extend({
   kind: z.enum(['car', 'police', 'ped']),
   color: z.string(),
   carType: z
-    .enum(['sedan', 'suv', 'hatch', 'truck', 'bus', 'moto', 'tanker', 'van', 'artbus', 'tractor'])
+    .enum([
+      'sedan',
+      'suv',
+      'hatch',
+      'truck',
+      'bus',
+      'moto',
+      'tanker',
+      'van',
+      'artbus',
+      'tractor',
+      'train',
+    ])
     .optional(),
   label: z.string().optional(),
+  y: z.number().optional(),
   stroller: z.boolean().optional(),
   passenger: z.enum(['helmet', 'bare']).optional(),
   beacon: z.enum(['police', 'blue', 'yellow', 'green']).optional(),
@@ -36,7 +50,12 @@ const Actor = Motion.extend({
 });
 
 const Mark = z.union([
-  z.object({ type: z.literal('cover'), z0: z.number(), z1: z.number() }),
+  z.object({
+    type: z.literal('cover'),
+    z0: z.number(),
+    z1: z.number(),
+    surface: z.literal('dirt').optional(),
+  }),
   z.object({
     type: z.enum(['solid', 'dashed']),
     x: z.number(),
@@ -85,7 +104,34 @@ const Camera = z.union([
   }),
 ]);
 
+const Prop = z.enum([
+  'cone',
+  'warning',
+  'barrier',
+  'island',
+  'busStop',
+  'fuel',
+  'shop',
+  'school',
+  'yard',
+]);
+
+const Place = z.union([
+  z.object({
+    type: z.enum(['street', 'roundabout', 'overpass', 'tunnel', 'country']),
+  }),
+  z.object({ type: z.literal('motorway'), gap: z.boolean().optional() }),
+  z.object({ type: z.literal('townEdge'), entering: z.boolean().optional() }),
+  z.object({ type: z.literal('bridge'), narrow: z.boolean().optional() }),
+  z.object({
+    type: z.literal('railway'),
+    barrier: z.enum(['open', 'closing', 'closed']).optional(),
+    lights: z.enum(['off', 'red']).optional(),
+  }),
+]);
+
 export const SceneSchema = z.object({
+  place: Place.optional(),
   camera: Camera,
   actors: z.array(Actor),
   loop: z.number().optional(),
@@ -99,6 +145,7 @@ export const SceneSchema = z.object({
         face: Face,
         below: SignType.optional(),
         label: z.string().optional(),
+        over: z.boolean().optional(),
       }),
     )
     .optional(),
@@ -112,9 +159,7 @@ export const SceneSchema = z.object({
       }),
     )
     .optional(),
-  props: z
-    .array(z.object({ type: z.enum(['cone', 'warning']), x: z.number(), z: z.number() }))
-    .optional(),
+  props: z.array(z.object({ type: Prop, x: z.number(), z: z.number() })).optional(),
   officer: z
     .object({
       x: z.number(),

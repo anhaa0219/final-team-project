@@ -1,5 +1,6 @@
 import { auth } from '@clerk/nextjs/server';
 import { CtaLink } from '@/components/game/CtaLink';
+import { DirectionsCard } from '@/app/tests/_components/DirectionsCard';
 import { TopicRow } from '@/app/tests/_components/TopicRow';
 import { PaywallBanner } from '@/app/tests/_components/PaywallBanner';
 import { TestsProgress } from '@/app/tests/_components/TestsProgress';
@@ -33,6 +34,7 @@ export async function TopicGrid() {
           variant="outline"
         />
       </div>
+      <DirectionsCard isLocked={isLocked} />
       <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
         {TOPICS.map((topic) => (
           <TopicRow

@@ -30,7 +30,7 @@ export const medianUTurn: Question = {
         { q: [-3, 28], to: [-3, 34] },
         [-3, 38],
       ],
-      color: '#d64532',
+      color: '#2563eb',
       phase: 'situation',
     },
     {

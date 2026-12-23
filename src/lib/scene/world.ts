@@ -1,14 +1,21 @@
 import * as THREE from 'three';
-import { box, material } from '@/lib/scene/box';
+import { material } from '@/lib/scene/box';
 import { addBuildings } from '@/lib/scene/buildings';
-import { noiseTexture, pavingTexture } from '@/lib/scene/textures';
+import {
+  addFootways,
+  paintLine,
+  ROAD,
+  roadSlab,
+  SIDEWALK,
+  STREET_END,
+  walkSlab,
+} from '@/lib/scene/street';
+import { noiseTexture } from '@/lib/scene/textures';
 
-const ROAD = 6; // замын хагас өргөн (хоёр эгнээ, тус бүр 6 м)
-const SIZE = 220;
-const SIDEWALK = 1.6;
-const CURB_H = 0.16;
+const NEAR = 16; // уулзварын орчим: газар бүр энэ хэсгийг өөрөөр зурж болно
 
 let asphaltMaterial: THREE.MeshStandardMaterial | null = null;
+let dirtMaterial: THREE.MeshStandardMaterial | null = null;
 
 // Текстур нь canvas ашигладаг тул зөвхөн хөтөч дээр, анх хэрэгтэй үед нь үүсгэнэ
 export function getAsphalt() {
@@ -16,53 +23,99 @@ export function getAsphalt() {
   return asphaltMaterial;
 }
 
-// Хоёр зам огтлолцсон уулзвартай хот: зам, явган зам, тэмдэглэгээ, байшин, мод
-export function buildWorld() {
-  const world = new THREE.Group();
-  const grass = new THREE.Mesh(
-    new THREE.PlaneGeometry(SIZE, SIZE),
-    material('#ffffff', { map: noiseTexture('#6fae58', 0.25, [40, 40]) }),
-  );
-  grass.rotation.x = -Math.PI / 2;
-  grass.receiveShadow = true;
-  world.add(grass);
-  const asphalt = getAsphalt();
-  world.add(box([ROAD * 2, 0.04, SIZE], asphalt, [0, 0.02, 0], false));
-  const asphaltEW = asphalt.clone();
-  asphaltEW.map = noiseTexture('#454b54', 0.18, [36, 2]);
-  world.add(box([SIZE, 0.04, ROAD * 2], asphaltEW, [0, 0.021, 0], false));
-  addSidewalks(world);
-  addMarkings(world);
-  addBuildings(world);
-  return world;
+export function getDirt() {
+  dirtMaterial ??= material('#ffffff', { map: noiseTexture('#a48a66', 0.3, [2, 36]) });
+  return dirtMaterial;
 }
 
-function addSidewalks(world: THREE.Group) {
-  const curb = material('#c9ced6');
-  const len = SIZE / 2 - ROAD;
-  const slab = (w: number, d: number, x: number, z: number) => {
-    const top = material('#ffffff', { map: pavingTexture([w / 2, d / 2]) });
-    world.add(box([w, CURB_H, d], [curb, curb, top, curb, curb, curb], [x, CURB_H / 2, z], false));
+/**
+ * The town in layers, so that a place (a bridge, a roundabout …) can hide what it replaces.
+ * `near…` is the part within 16 m of the crossroads; `cross` is the whole east–west street.
+ */
+export type WorldLayer =
+  | 'grass'
+  | 'nearRoad'
+  | 'nearWalks'
+  | 'farRoad'
+  | 'farWalks'
+  | 'cross'
+  | 'crossNearWalks'
+  | 'junction'
+  | 'city';
+
+export type World = { root: THREE.Group; layers: Record<WorldLayer, THREE.Group> };
+
+// Хоёр зам огтлолцсон уулзвартай хот: зам, явган зам, тэмдэглэгээ, байшин, мод
+export function buildWorld(): World {
+  const layers: World['layers'] = {
+    grass: new THREE.Group(),
+    nearRoad: new THREE.Group(),
+    nearWalks: new THREE.Group(),
+    farRoad: new THREE.Group(),
+    farWalks: new THREE.Group(),
+    cross: new THREE.Group(),
+    crossNearWalks: new THREE.Group(),
+    junction: new THREE.Group(),
+    city: new THREE.Group(),
   };
+  const root = new THREE.Group();
+  root.add(...Object.values(layers));
+  layers.grass.add(makeGrass(-STREET_END, STREET_END));
+  layers.nearRoad.add(roadSlab(-ROAD, ROAD, -NEAR, NEAR));
+  layers.cross.add(roadSlab(-STREET_END, STREET_END, -ROAD, ROAD, 0.041));
+  for (const side of [-1, 1]) {
+    const [near, far] = side > 0 ? [NEAR, STREET_END] : [-STREET_END, -NEAR];
+    layers.farRoad.add(roadSlab(-ROAD, ROAD, near, far));
+    addFootways(layers.farWalks, near, far);
+    addFootways(layers.nearWalks, side > 0 ? ROAD : -NEAR, side > 0 ? NEAR : -ROAD);
+  }
+  addCrossWalks(layers);
+  addDashes(layers);
+  addJunctionPaint(layers.junction);
+  addBuildings(layers.city, layers.cross);
+  return { root, layers };
+}
+
+/** Grass across the whole width of the world, from z0 to z1. */
+export function makeGrass(z0: number, z1: number) {
+  const depth = z1 - z0;
+  const map = noiseTexture('#6fae58', 0.25, [40, (40 * depth) / (2 * STREET_END)]);
+  const grass = new THREE.Mesh(
+    new THREE.PlaneGeometry(2 * STREET_END, depth),
+    material('#ffffff', { map }),
+  );
+  grass.rotation.x = -Math.PI / 2;
+  grass.position.z = (z0 + z1) / 2;
+  grass.receiveShadow = true;
+  return grass;
+}
+
+// Зүүн-баруун замын явган зам: уулзварын ойр, хол хэсэг
+function addCrossWalks(layers: World['layers']) {
   for (const sx of [-1, 1]) {
     for (const sz of [-1, 1]) {
-      slab(SIDEWALK, len, sx * (ROAD + SIDEWALK / 2), sz * (ROAD + len / 2));
-      slab(len, SIDEWALK, sx * (ROAD + len / 2), sz * (ROAD + SIDEWALK / 2));
-      slab(SIDEWALK, SIDEWALK, sx * (ROAD + SIDEWALK / 2), sz * (ROAD + SIDEWALK / 2));
+      const [z0, z1] = sz > 0 ? [ROAD, ROAD + SIDEWALK] : [-ROAD - SIDEWALK, -ROAD];
+      const strip = (from: number, to: number) =>
+        walkSlab(Math.min(sx * from, sx * to), Math.max(sx * from, sx * to), z0, z1);
+      layers.crossNearWalks.add(strip(ROAD + SIDEWALK, NEAR));
+      layers.cross.add(strip(NEAR, STREET_END));
+    }
+  }
+}
+
+function addDashes(layers: World['layers']) {
+  for (const s of [-1, 1]) {
+    for (let d = ROAD + 6.6; d < STREET_END; d += 3) {
+      layers.farRoad.add(paintLine(0.15, 1.6, 0, s * (d + 0.8)));
+      layers.cross.add(paintLine(1.6, 0.15, s * (d + 0.8), 0));
     }
   }
 }
 
 // Төв шугам (уулзварын ойролцоо тасралтгүй), зебра, зогсох шугам
-function addMarkings(world: THREE.Group) {
-  const paint = material('#f4f4f4', { roughness: 0.6 });
-  const line = (w: number, d: number, x: number, z: number) =>
-    world.add(box([w, 0.01, d], paint, [x, 0.045, z], false));
+function addJunctionPaint(junction: THREE.Group) {
+  const line = (...at: Parameters<typeof paintLine>) => junction.add(paintLine(...at));
   for (const s of [-1, 1]) {
-    for (let d = ROAD + 6.6; d < SIZE / 2; d += 3) {
-      line(0.15, 1.6, 0, s * (d + 0.8));
-      line(1.6, 0.15, s * (d + 0.8), 0);
-    }
     line(0.15, 3.2, 0, s * (ROAD + 1.8));
     line(3.2, 0.15, s * (ROAD + 1.8), 0);
     for (let i = 0; i < 10; i++) {

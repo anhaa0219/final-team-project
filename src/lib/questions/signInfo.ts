@@ -29,6 +29,9 @@ export const INFO_SIGNS = {
   exitOneWayLeft: { shape: 'info', text: '←' },
   deadEndLeft: { shape: 'info', text: '⊣' },
   emergencyLane: info('↰'),
+  // Эгнээний чиглэлийн самбар (5.10.а): эгнээ бүрийн сум зүүнээс баруун тийш
+  lanesMixed: { shape: 'info', text: '↰┆↰↑┆↑↱' },
+  lanesTwoLeft: { shape: 'info', text: '↰┆↰┆↑' },
   laneRightTurn: { shape: 'info', text: '┆↱' },
   lanesTwoOne: { shape: 'info', text: '↓↓↑' },
   detour: { shape: 'plate', text: 'тойрох→' },

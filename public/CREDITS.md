@@ -212,3 +212,8 @@ Signs and additional plates added for the test questions:
 | `signs/plateMainBL.png`     | Хавтан: гол замын чиглэл                          | [RU road sign 8.13.svg](https://commons.wikimedia.org/wiki/File:RU_road_sign_8.13.svg)                   | Nikolaev_ec06ffa5      | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `signs/plateLane.png`       | Хавтан: эгнээ                                     | [RU road sign 8.14.svg](https://commons.wikimedia.org/wiki/File:RU_road_sign_8.14.svg)                   | Nikolaev ec06ffa5      | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
 | `signs/plateWet.png`        | Хавтан: нойтон зам                                | [RU road sign 8.16.svg](https://commons.wikimedia.org/wiki/File:RU_road_sign_8.16.svg)                   | Nikolaev_ec06ffa5      | [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/) |
+
+Drawn for this project, or changed from the pictures above:
+
+- `signs/lanesMixed.png`, `signs/lanesTwoLeft.png` — 5.10.а Эгнээний чиглэл, drawn by the team.
+- `signs/fuel.png`, `signs/noTrucks.png` — the sample distance ("800 м") and weight ("8т") are taken off.

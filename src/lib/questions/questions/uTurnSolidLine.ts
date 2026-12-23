@@ -36,7 +36,7 @@ export const uTurnSolidLine: Question = {
         { q: [-3, 30], to: [-3, 36] },
         [-3, 41],
       ],
-      color: '#111111',
+      color: '#2563eb',
       phase: 'situation',
     },
   ],

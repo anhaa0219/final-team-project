@@ -108,6 +108,8 @@ const PICTURED: SignType[] = [
   'deadEndLeft',
   'emergencyLane',
   'laneRightTurn',
+  'lanesMixed',
+  'lanesTwoLeft',
   'lanesTwoOne',
   'detour',
   'fuel',

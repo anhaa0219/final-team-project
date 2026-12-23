@@ -25,7 +25,7 @@ export const obstacleBypass: Question = {
         [-1.5, 23],
         { q: [-1.5, 18], to: [3, 15] },
       ],
-      color: '#111111',
+      color: '#2563eb',
       phase: 'situation',
     },
   ],

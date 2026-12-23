@@ -5,7 +5,7 @@ import { makePaint } from '@/lib/scene/paintMarks';
 import { makeMedian } from '@/lib/scene/props';
 import { canvasTexture } from '@/lib/scene/textures';
 import type { MarkDef, PathStep } from '@/lib/questions/types';
-import { getAsphalt } from '@/lib/scene/world';
+import { getAsphalt, getDirt } from '@/lib/scene/world';
 
 // Өмнөд замын тэмдэглэгээ: хуучныг далдалж (cover), шинэ шугам зурна. flash — хариултын үед улаанаар анивчина
 export function makeMarkings(marks: MarkDef[] = []) {
@@ -15,9 +15,8 @@ export function makeMarkings(marks: MarkDef[] = []) {
   for (const mark of marks) {
     if (mark.type === 'cover') {
       const length = mark.z1 - mark.z0;
-      group.add(
-        box([11.9, 0.012, length], getAsphalt(), [0, 0.047, (mark.z0 + mark.z1) / 2], false),
-      );
+      const surface = mark.surface === 'dirt' ? getDirt() : getAsphalt();
+      group.add(box([11.9, 0.012, length], surface, [0, 0.047, (mark.z0 + mark.z1) / 2], false));
       continue;
     }
     if (mark.type === 'paint') {
@@ -96,7 +95,7 @@ export function makeArrow(steps: PathStep[], color: string, label?: string) {
   if (label) {
     const tag = makeLabel(label);
     tag.position.set(tip.x + fx * 2.6, 1.2, tip.z + fz * 2.6);
-    tag.scale.set(1.1, 1.1, 1);
+    tag.scale.set(1.7, 1.7, 1);
     mesh.add(tag);
   }
   return mesh;

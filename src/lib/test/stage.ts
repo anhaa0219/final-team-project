@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { SEAT } from '@/lib/scene/cockpit';
+import { createPlaceSwitch } from '@/lib/scene/places/showPlace';
 import { buildQuestionScene, type QuestionScene } from '@/lib/scene/questionScene';
 import type { Phase, SceneQuestion } from '@/lib/questions/types';
 import { buildWorld } from '@/lib/scene/world';
@@ -34,7 +35,9 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   Object.assign(sun.shadow.camera, { left: -40, right: 40, top: 40, bottom: -40, far: 160 });
   sun.shadow.bias = -0.0004;
   scene.add(new THREE.HemisphereLight('#dff1ff', '#5c7a45', 1.2), sun, sun.target);
-  scene.add(buildWorld());
+  const world = buildWorld();
+  const places = createPlaceSwitch(world);
+  scene.add(world.root);
 
   let current: QuestionScene | null = null;
   let isDriverView = false;
@@ -62,6 +65,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
   const loop = () => {
     const dt = Math.min(0.05, clock.getDelta());
     current?.update(dt, clock.elapsedTime);
+    places.update(clock.elapsedTime);
     if (isDriverView) followDriver();
     else controls.update();
     const focus = isDriverView ? camera.position : controls.target;
@@ -76,6 +80,7 @@ export function createStage(canvas: HTMLCanvasElement): Stage {
     if (current) scene.remove(current.group);
     current = buildQuestionScene(question);
     scene.add(current.group);
+    places.show(question);
     isDriverView = 'driver' in question.camera;
     controls.enabled = !isDriverView;
     if (!('driver' in question.camera)) {

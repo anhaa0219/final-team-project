@@ -19,7 +19,7 @@ export const truckOvertake: Question = {
   arrows: [
     {
       path: [[1.5, 47], { q: [1.5, 43], to: [-1.5, 39] }, [-1.5, 28]],
-      color: '#111111',
+      color: '#2563eb',
       phase: 'situation',
     },
     {

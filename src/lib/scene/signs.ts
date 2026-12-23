@@ -84,20 +84,42 @@ function plateMesh(type: SignType, y: number) {
   return [plate, back];
 }
 
-// Шон дээрх тэмдэг; below — доор нь нэмэлт хавтан эсвэл хоёр дахь тэмдэг
-export function makeSign({ type, x, z, face, below, label }: SignDef) {
-  const group = new THREE.Group();
-  const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.6, 6), material('#59606b'));
-  pole.position.y = 1.3;
+const OVER_Y = 5; // эгнээн дээрх тэмдгийн өндөр
+const ROADSIDE = 7.1;
+
+// Тэмдгийн тулгуур: замын захын шон, эсвэл (over) эгнээ хүртэл сунгасан хөндөлтэй өндөр шон
+function makePost(over: boolean, reach: number) {
+  const steel = material('#59606b');
+  const height = over ? OVER_Y + 1 : 2.6;
+  const radius = over ? 0.1 : 0.05;
+  const pole = new THREE.Mesh(new THREE.CylinderGeometry(radius, radius, height, 8), steel);
+  pole.position.set(reach, height / 2, 0);
   pole.castShadow = true;
-  group.add(pole, ...plateMesh(type, 2.35));
-  if (below) group.add(...plateMesh(below, 1.5));
+  if (!over) return [pole];
+  const arm = new THREE.Mesh(new THREE.BoxGeometry(Math.abs(reach) + 0.5, 0.14, 0.14), steel);
+  arm.position.set(reach / 2, OVER_Y + 0.6, 0);
+  arm.castShadow = true;
+  return [pole, arm];
+}
+
+/**
+ * A sign on a post, with a plate or second sign `below` it. `over` hangs it above the lane at `x`
+ * from a post on the nearer roadside: such a sign is for that lane alone.
+ */
+export function makeSign({ type, x, z, face, below, label, over = false }: SignDef) {
+  const group = new THREE.Group();
+  const turn = FACE_ANGLE[face];
+  // Шон тэмдгээс хэдэн метрт: тэмдэг эргэсэн бол (face north) тал нь солигдоно
+  const reach = ((x < 0 ? -ROADSIDE : ROADSIDE) - x) * Math.cos(turn);
+  const y = over ? OVER_Y : 2.35;
+  group.add(...makePost(over, over ? reach : 0), ...plateMesh(type, y));
+  if (below) group.add(...plateMesh(below, over ? y - 0.85 : 1.5));
   if (label) {
     const tag = makeLabel(label);
-    tag.position.y = 3.3;
+    tag.position.y = y + 0.95;
     group.add(tag);
   }
   group.position.set(x, 0, z);
-  group.rotation.y = FACE_ANGLE[face];
+  group.rotation.y = turn;
   return group;
 }
