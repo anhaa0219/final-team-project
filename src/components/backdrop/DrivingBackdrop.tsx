@@ -3,18 +3,10 @@ import { PerformanceMonitor } from '@react-three/drei';
 import { Canvas } from '@react-three/fiber';
 import { useRef, useState, useSyncExternalStore, type PointerEvent, type WheelEvent } from 'react';
 import { useSceneLoad } from '@/components/loading/useSceneLoad';
+import { CAR_PAINTS } from '@/lib/carPaints';
 import { CityScene } from './CityScene';
 import { createControls, MAX_SPEED, MIN_SPEED } from './controls';
 
-export const CAR_COLORS = [
-  '#ffc400',
-  '#d63a2f',
-  '#eef1f4',
-  '#2f7dd6',
-  '#1aa38a',
-  '#7a4cc2',
-  '#16181c',
-];
 const CLICK_SLOP_PX = 5;
 const TOUCH_QUERY = '(hover: none) and (pointer: coarse)';
 
@@ -60,7 +52,7 @@ export function DrivingBackdrop() {
   const onPointerUp = () => {
     controls.current.isDragging = false;
     if (drag.current.moved < CLICK_SLOP_PX)
-      setColorIndex((index) => (index + 1) % CAR_COLORS.length);
+      setColorIndex((index) => (index + 1) % CAR_PAINTS.length);
   };
   const onWheel = (event: WheelEvent) => {
     const next = controls.current.targetSpeed - event.deltaY * 0.02;
@@ -94,7 +86,7 @@ export function DrivingBackdrop() {
         />
         <CityScene
           controlsRef={controls}
-          carColor={CAR_COLORS[colorIndex]}
+          carColor={CAR_PAINTS[colorIndex].hex}
           withEffects={withEffects}
         />
       </Canvas>
