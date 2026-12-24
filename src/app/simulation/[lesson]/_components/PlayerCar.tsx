@@ -10,7 +10,7 @@ import { stepPowertrain } from '../_lib/powertrain';
 import { advanceSession, selectGear, shiftDirection, type Session } from '../_lib/session';
 import { speedKmh } from '../_lib/vehicle';
 import { carLayout, type CameraView } from '../_lib/carLayout';
-import { useMyCar } from '@/lib/myCar';
+import { useMyCar, useMyPaint } from '@/lib/myCar';
 import { ChaseCamera } from './ChaseCamera';
 import { Cockpit } from './Cockpit';
 import { Headlamps } from './Headlamps';
@@ -31,6 +31,7 @@ type PlayerCarProps = {
 /** Runs the simulation every frame and moves the player's car, cabin sway and the sun with it. */
 export function PlayerCar({ sessionRef, input, hud, view, night = false }: PlayerCarProps) {
   const model = useMyCar();
+  const paint = useMyPaint();
   const hands = useRef<{ left: Group | null; right: Group | null }>({ left: null, right: null });
   const car = useRef<Group>(null);
   const body = useRef<Group>(null);
@@ -116,7 +117,7 @@ export function PlayerCar({ sessionRef, input, hud, view, night = false }: Playe
       <group ref={car}>
         <group ref={body}>
           <Suspense fallback={null}>
-            <RealCar sessionRef={sessionRef} handRefs={hands} model={model} />
+            <RealCar sessionRef={sessionRef} handRefs={hands} model={model} paint={paint} />
           </Suspense>
           <Cockpit handRefs={hands} view={view} layout={carLayout(model)} />
         </group>

@@ -1,12 +1,14 @@
 'use client';
 import { STREET_CARS, STREET_CAR_MODELS } from '@/components/scene/streetCars';
-import { saveMyCar, useMyCar } from '@/lib/myCar';
+import { saveMyCar, useMyCar, useMyPaint } from '@/lib/myCar';
 import { PANEL } from '@/lib/ui';
 import { CarPreview } from './CarPreview';
+import { PaintPicker } from './PaintPicker';
 
-/** "My car": pick the car to drive in every lesson; the choice stays in this browser. */
+/** "My car": pick the car to drive in every lesson and its paint; the choice stays in this browser. */
 export function CarPicker() {
   const chosen = useMyCar();
+  const paint = useMyPaint();
 
   return (
     <section className={`${PANEL} grid gap-6 p-6 md:grid-cols-[1fr_18rem] md:items-center`}>
@@ -34,9 +36,10 @@ export function CarPicker() {
             );
           })}
         </div>
+        <PaintPicker />
       </div>
-      <div className="h-44 overflow-hidden rounded-2xl bg-black/40 md:h-48">
-        <CarPreview model={chosen} />
+      <div className="h-44 overflow-hidden rounded-2xl bg-white/10 md:h-48">
+        <CarPreview model={chosen} paint={paint} />
       </div>
     </section>
   );

@@ -21,6 +21,7 @@ const GRIP_ROTATION = new Quaternion().setFromRotationMatrix(
 
 export type PreparedCar = RollingWheels & {
   model: Object3D;
+  paint: MeshStandardMaterial | null; // the body's own copy, to recolour
   steering: Object3D;
   steeringRest: Quaternion;
   column: { position: Vector3; quaternion: Quaternion };
@@ -46,18 +47,30 @@ function clearGlass(material: Material, glass: string[], copies: Map<Material, M
   return own;
 }
 
+/** The body paint; each player car gets its own copy, so traffic keeps its colours. */
+function ownPaint(material: Material, name: string, copies: Map<Material, Material>) {
+  if (material.name !== name) return material;
+  const own = copies.get(material) ?? material.clone();
+  Object.assign(own as MeshStandardMaterial, { roughness: 0.3, metalness: 0.35 });
+  copies.set(material, own);
+  return own;
+}
+
 /** Clones the loaded glTF and finds the parts the simulation moves. */
 export function prepareCar(scene: Object3D, kind: StreetCarModel): PreparedCar {
-  const { glassMaterials, rimGrip, tyreRadius } = STREET_CARS[kind];
+  const { glassMaterials, paintMaterial, rimGrip, tyreRadius } = STREET_CARS[kind];
   const model = scene.clone(true);
   model.updateMatrixWorld(true);
   const copies = new Map<Material, Material>();
+  let paint: MeshStandardMaterial | null = null;
   model.traverse((node) => {
     const mesh = node as Mesh;
     if (!mesh.isMesh || Array.isArray(mesh.material)) return;
     mesh.castShadow = true;
     mesh.receiveShadow = true;
     mesh.material = clearGlass(mesh.material, glassMaterials, copies);
+    mesh.material = ownPaint(mesh.material, paintMaterial, copies);
+    if (mesh.material.name === paintMaterial) paint = mesh.material as MeshStandardMaterial;
   });
 
   const steering = part(model, 'SteeringWheel');
@@ -75,6 +88,7 @@ export function prepareCar(scene: Object3D, kind: StreetCarModel): PreparedCar {
   );
   return {
     model,
+    paint,
     steering,
     steeringRest: steering.quaternion.clone(),
     column,
