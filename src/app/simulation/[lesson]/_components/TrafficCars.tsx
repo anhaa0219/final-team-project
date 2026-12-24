@@ -13,6 +13,7 @@ import { AmberBeacon } from './AmberBeacon';
 import { Beacons } from './Beacons';
 import { Bicycle } from './Bicycle';
 import { ConvoyHeadlights } from './ConvoyHeadlights';
+import { TrafficHeadlights } from './TrafficHeadlights';
 import { TrainCars } from './TrainCars';
 import { WorksBarrier } from './WorksBarrier';
 
@@ -32,10 +33,19 @@ function hasCornerLamps(def: TrafficDef): boolean {
   return def.kind !== 'bus' && def.kind !== 'bike' && def.kind !== 'works';
 }
 
-type TrafficCarsProps = { traffic: TrafficDef[]; sessionRef: RefObject<Session<LevelCourse>> };
+/** At night everything with an engine on the road drives with dipped headlights. */
+function hasHeadlights({ kind }: TrafficDef): boolean {
+  return kind === 'car' || kind === 'bus' || kind === 'truck';
+}
+
+type TrafficCarsProps = {
+  traffic: TrafficDef[];
+  sessionRef: RefObject<Session<LevelCourse>>;
+  night: boolean;
+};
 
 /** The level's other road users, moved every frame from the traffic simulation; lamps blink. */
-export function TrafficCars({ traffic, sessionRef }: TrafficCarsProps) {
+export function TrafficCars({ traffic, sessionRef, night }: TrafficCarsProps) {
   const buses = useMemo(
     () => traffic.map((def) => (def.kind === 'bus' ? makeCityBus('#2980b9') : null)),
     [traffic],
@@ -101,6 +111,7 @@ export function TrafficCars({ traffic, sessionRef }: TrafficCarsProps) {
           )}
           {(def.siren || def.escort) && def.kind !== 'train' && <Beacons sessionRef={sessionRef} />}
           {def.escort && !def.siren && def.kind === 'car' && <ConvoyHeadlights />}
+          {night && hasHeadlights(def) && <TrafficHeadlights halfLength={HALF_LENGTH[def.kind]} />}
           {def.beacon && def.kind !== 'works' && def.kind !== 'bike' && (
             <AmberBeacon
               sessionRef={sessionRef}
