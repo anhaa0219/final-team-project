@@ -7,8 +7,8 @@ import { bayLines } from '../../_lib/parking/bayLines';
 const PAINT_Y = 0.021; // just above the road's own markings
 
 /** White lines between the parking spaces, one instanced mesh. */
-export function BayLines({ bays, boxed = false }: { bays: Bay[]; boxed?: boolean }) {
-  const lines = useMemo(() => bayLines(bays, boxed), [bays, boxed]);
+export function BayLines({ bays }: { bays: Bay[] }) {
+  const lines = useMemo(() => bayLines(bays), [bays]);
   const mesh = useRef<InstancedMesh>(null);
 
   useLayoutEffect(() => {

@@ -1,5 +1,5 @@
-// Lays out the two places the parking levels use: a car park beside the street, and spaces along
-// the kerb.
+// Lays out the two plain places the parking levels use: a car park beside the street, and spaces
+// along the kerb. Yards, garages and covered car parks are in places.ts.
 import type { Area, Bay, ParkingLot, Spot } from './types';
 
 const BAY = { width: 2.5, length: 5 };
@@ -7,8 +7,8 @@ const KERB_BAY = { width: 2.5, length: 6.5 };
 const ROAD_EDGE_X = 3.5;
 
 // The car park: an aisle running north with a row of bays on each side.
-const LOT = { minX: 8, maxZ: -12, rowsFromZ: -20, rowsToZ: -45, aisle: 7 };
-const ENTRANCE: Area = { minX: ROAD_EDGE_X, maxX: LOT.minX, minZ: -19, maxZ: -13 };
+export const LOT = { minX: 8, maxZ: -12, rowsFromZ: -20, rowsToZ: -45, aisle: 7 };
+export const ENTRANCE: Area = { minX: ROAD_EDGE_X, maxX: LOT.minX, minZ: -19, maxZ: -13 };
 const PAST_ROWS_M = 4; // room behind the last bay
 const TREE_GAP_M = 6;
 
@@ -17,15 +17,15 @@ export type CarPark = Pick<ParkingLot, 'asphalt' | 'bays' | 'trees'> & {
   perRow: number; // bays 0 … perRow-1 are on the right, then the left row, both from the south
 };
 
-/** `angle`: how far a bay turns from the aisle, 90° = straight across it. */
-export function carPark(angle: number): CarPark {
+/** `angle`: how far a bay turns from the aisle, 90° = straight across it. `rowsToZ`: the far end. */
+export function carPark(angle: number, rowsToZ = LOT.rowsToZ): CarPark {
   const depth = BAY.length * Math.sin(angle) + BAY.width * Math.cos(angle);
   const pitch = BAY.width / Math.sin(angle);
-  const perRow = Math.floor((LOT.rowsFromZ - LOT.rowsToZ) / pitch);
+  const perRow = Math.floor((LOT.rowsFromZ - rowsToZ) / pitch);
   const leftMouth = LOT.minX + depth;
   const rightMouth = leftMouth + LOT.aisle;
   const maxX = rightMouth + depth;
-  const minZ = LOT.rowsToZ - PAST_ROWS_M;
+  const minZ = rowsToZ - PAST_ROWS_M;
   const row = (x: number, heading: number): Bay[] =>
     Array.from({ length: perRow }, (_, i) => ({
       ...BAY,
@@ -46,8 +46,12 @@ export function carPark(angle: number): CarPark {
 }
 
 /** `count` spaces in a lay-by along the right-hand kerb, the first one starting at `fromZ`. */
-export function kerbSpaces(fromZ: number, count: number): Pick<ParkingLot, 'asphalt' | 'bays'> {
-  const { width, length } = KERB_BAY;
+export function kerbSpaces(
+  fromZ: number,
+  count: number,
+  length = KERB_BAY.length,
+): Pick<ParkingLot, 'asphalt' | 'bays'> {
+  const { width } = KERB_BAY;
   return {
     asphalt: [
       {
@@ -58,7 +62,9 @@ export function kerbSpaces(fromZ: number, count: number): Pick<ParkingLot, 'asph
       },
     ],
     bays: Array.from({ length: count }, (_, i) => ({
-      ...KERB_BAY,
+      width,
+      length,
+      marking: 'box' as const,
       x: ROAD_EDGE_X + width / 2,
       z: fromZ - length * (i + 0.5),
       heading: 0,

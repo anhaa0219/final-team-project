@@ -3,8 +3,8 @@ import { useEffect, useMemo, useRef, useState, type RefObject } from 'react';
 import type { SimLevel } from '@/lib/simLevels/types';
 import type { ParkingLot } from '@/lib/simLevels/parking/types';
 import { bayLines } from '../../_lib/parking/bayLines';
-import { PARKED_PAINTS } from '../../_lib/parking/paints';
-import { checkParking, isParked } from '../../_lib/parking/parkingCheck';
+import { PARKED_PAINTS, PASSER_PAINTS } from '../../_lib/parking/paints';
+import { checkTask, isParked } from '../../_lib/parking/parkingCheck';
 import { isStopped, parkedPoses } from '../../_lib/parking/parkingCourse';
 import { drawTopView, VIEW_M } from '../../_lib/parking/topView';
 import type { LevelCourse } from '../../_lib/levelCourse';
@@ -25,6 +25,7 @@ const PHONE_CORNER = {
 
 const TRAFFIC_PAINT = '#9fb3c8';
 const START_STATUS: ParkingStatus = {
+  taskIndex: 0,
   isInside: false,
   isStraight: false,
   isRightWay: true,
@@ -49,7 +50,7 @@ export function ParkingAssist({ sim, lot, sessionRef, isCompact }: ParkingAssist
   const [status, setStatus] = useState(START_STATUS);
   const still = useMemo(
     () => ({
-      lines: bayLines(lot.bays, lot.boxed),
+      lines: bayLines(lot.bays),
       parked: parkedPoses(lot).map((pose, i) => ({
         ...pose,
         paint: PARKED_PAINTS[i % PARKED_PAINTS.length],
@@ -70,8 +71,10 @@ export function ParkingAssist({ sim, lot, sessionRef, isCompact }: ParkingAssist
       const height = Math.round(ctx.canvas.clientHeight * ratio);
       if (ctx.canvas.width !== width) ctx.canvas.width = width;
       if (ctx.canvas.height !== height) ctx.canvas.height = height;
-      const check = checkParking(car, lot.bays[lot.target], lot.noseOut);
-      const moving = course.world.agents
+      const { taskIndex, passers } = course.parking ?? { taskIndex: 0, passers: [] };
+      const task = lot.tasks[taskIndex];
+      const check = checkTask(car, task);
+      const traffic = course.world.agents
         .filter((agent) => agent.active && !agent.done)
         .map(({ x, z, heading }) => ({ x, z, heading, paint: TRAFFIC_PAINT }));
       drawTopView(
@@ -79,7 +82,14 @@ export function ParkingAssist({ sim, lot, sessionRef, isCompact }: ParkingAssist
         {
           lot,
           ...still,
-          moving,
+          moving: [
+            ...traffic,
+            ...passers.flatMap(({ isActive, def, x, z, heading }) =>
+              isActive && def.kind === 'car' ? { x, z, heading, paint: PASSER_PAINTS[0] } : [],
+            ),
+          ],
+          people: passers.filter(({ isActive, def }) => isActive && def.kind === 'person'),
+          task,
           player: car,
           wheelAngle: car.wheelAngle,
           isReversing: selector === 'R',
@@ -89,6 +99,7 @@ export function ParkingAssist({ sim, lot, sessionRef, isCompact }: ParkingAssist
       );
       const next: ParkingStatus = {
         ...check,
+        taskIndex,
         isStopped: isStopped(car),
         secondsLeft: Math.max(0, Math.ceil((sim.timeLimitS ?? 0) - time)),
       };
@@ -114,7 +125,7 @@ export function ParkingAssist({ sim, lot, sessionRef, isCompact }: ParkingAssist
         role="img"
         aria-label="Машиныг дээрээс харсан зураг"
       />
-      <ParkingChecklist status={status} noseOut={lot.noseOut} isCompact={isCompact} />
+      <ParkingChecklist status={status} tasks={lot.tasks} isCompact={isCompact} />
     </div>
   );
 }
