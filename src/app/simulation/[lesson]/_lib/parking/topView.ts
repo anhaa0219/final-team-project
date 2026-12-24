@@ -1,9 +1,10 @@
 // Draws the parking display: the car from above, as a 360° camera shows it. The car stays in the
 // middle facing up and everything else turns around it. Canvas only, no React.
-import type { ParkingLot, Pose, Spot } from '@/lib/simLevels/parking/types';
+import type { ParkingLot, ParkingTask, Pose, Spot } from '@/lib/simLevels/parking/types';
 import { LANE_WIDTH } from '../map/geometry';
 import type { PaintedLine } from './bayLines';
-import { CAR_SIZE } from './parkingCheck';
+import { BANNED_PAINTS, SOLID_PAINTS } from './paints';
+import { CAR_SIZE, taskBays } from './parkingCheck';
 
 export type CarShape = Pose & { paint: string };
 export type TopViewScene = {
@@ -11,6 +12,8 @@ export type TopViewScene = {
   lines: PaintedLine[];
   parked: CarShape[];
   moving: CarShape[]; // traffic near the car park
+  people: Spot[];
+  task: ParkingTask;
   player: Pose;
   wheelAngle: number; // radians, right positive
   isReversing: boolean;
@@ -29,6 +32,7 @@ const COLORS = {
   player: '#ffc400',
   glass: '#12161c',
   path: '#ffd84d',
+  person: '#ff7a1a',
 };
 
 /** Draws the whole picture into `ctx`, `scale` canvas pixels to the metre. */
@@ -44,6 +48,7 @@ export function drawTopView(ctx: CanvasRenderingContext2D, scene: TopViewScene, 
   ctx.translate(-scene.player.x, -scene.player.z);
   drawGround(ctx, scene);
   for (const car of [...scene.parked, ...scene.moving]) drawCar(ctx, car);
+  for (const { x, z } of scene.people) drawPerson(ctx, x, z);
   at(ctx, scene.player, () => drawPath(ctx, scene));
   drawCar(ctx, { ...scene.player, paint: scene.isParked ? COLORS.target : COLORS.player });
 }
@@ -57,26 +62,53 @@ function at(ctx: CanvasRenderingContext2D, { x, z, heading }: Pose, draw: () => 
   ctx.restore();
 }
 
-function drawGround(ctx: CanvasRenderingContext2D, { lot, lines, isParked }: TopViewScene) {
+function drawGround(ctx: CanvasRenderingContext2D, scene: TopViewScene) {
+  const { lot, lines } = scene;
   ctx.fillStyle = COLORS.asphalt;
   ctx.fillRect(-LANE_WIDTH, -STREET_HALF_LENGTH_M, LANE_WIDTH * 2, STREET_HALF_LENGTH_M * 2);
   for (const { minX, maxX, minZ, maxZ } of lot.asphalt)
     ctx.fillRect(minX, minZ, maxX - minX, maxZ - minZ);
+  for (const { bay, look } of lot.banned ?? []) {
+    const { width, length } = lot.bays[bay];
+    ctx.fillStyle = BANNED_PAINTS[look];
+    at(ctx, lot.bays[bay], () => ctx.fillRect(-width / 2, -length / 2, width, length));
+  }
   ctx.fillStyle = COLORS.line;
   for (let z = -STREET_HALF_LENGTH_M; z < STREET_HALF_LENGTH_M; z += 4)
     ctx.fillRect(-0.07, z, 0.14, 2);
   for (const line of lines)
     at(ctx, line, () => ctx.fillRect(-line.width / 2, -line.length / 2, line.width, line.length));
-  const bay = lot.bays[lot.target];
-  at(ctx, bay, () => {
-    ctx.globalAlpha = isParked ? 0.6 : 0.32;
-    ctx.fillStyle = COLORS.target;
-    ctx.fillRect(-bay.width / 2, -bay.length / 2, bay.width, bay.length);
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = COLORS.target;
-    ctx.lineWidth = 0.16;
-    ctx.strokeRect(-bay.width / 2, -bay.length / 2, bay.width, bay.length);
-  });
+  drawTargets(ctx, scene);
+  for (const { minX, maxX, minZ, maxZ, kind, paint } of lot.solids ?? []) {
+    ctx.fillStyle = paint ?? SOLID_PAINTS[kind];
+    ctx.fillRect(minX, minZ, maxX - minX, maxZ - minZ);
+  }
+}
+
+/** The green places the task may end in; a space the driver has to find shows once it is found. */
+function drawTargets(ctx: CanvasRenderingContext2D, { task, isParked }: TopViewScene) {
+  if (task.kind === 'park' && task.isHidden && !isParked) return;
+  for (const bay of taskBays(task)) {
+    at(ctx, bay, () => {
+      ctx.globalAlpha = isParked ? 0.6 : 0.32;
+      ctx.fillStyle = COLORS.target;
+      ctx.fillRect(-bay.width / 2, -bay.length / 2, bay.width, bay.length);
+      ctx.globalAlpha = 1;
+      ctx.strokeStyle = COLORS.target;
+      ctx.lineWidth = 0.16;
+      ctx.strokeRect(-bay.width / 2, -bay.length / 2, bay.width, bay.length);
+    });
+  }
+}
+
+function drawPerson(ctx: CanvasRenderingContext2D, x: number, z: number) {
+  ctx.beginPath();
+  ctx.arc(x, z, 0.38, 0, Math.PI * 2);
+  ctx.fillStyle = COLORS.person;
+  ctx.fill();
+  ctx.strokeStyle = '#ffffff';
+  ctx.lineWidth = 0.1;
+  ctx.stroke();
 }
 
 function drawCar(ctx: CanvasRenderingContext2D, car: CarShape) {

@@ -4,14 +4,15 @@ import type { Course } from './course';
 import { pointAlong } from './map/route';
 import { limitAt } from './map/surface';
 import { judgeStep, START_RULES } from './judge';
-import { parkingCourse } from './parking/parkingCourse';
+import { parkingCourse, type ParkingState } from './parking/parkingCourse';
 import { HALF_LENGTH } from './traffic/driver';
 import { lightFor } from './traffic/lights';
 import { createWorld, stepWorld, type World } from './traffic/world';
 
 const START_ALONG_M = 4; // the car starts fully on the first tile
 
-export type LevelCourse = Course & { world: World };
+/** `parking`: only on parking levels, where the course is `parkingCourse`. */
+export type LevelCourse = Course & { world: World; parking?: ParkingState };
 
 export function levelCourse(level: SimLevel): LevelCourse {
   if (level.parking) return parkingCourse(level, level.parking);

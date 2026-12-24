@@ -4,8 +4,9 @@ import { useFrame } from '@react-three/fiber';
 import { useRef, type RefObject } from 'react';
 import { DoubleSide, type Group, type MeshBasicMaterial } from 'three';
 import { signImageUrl } from '@/lib/scene/signImages';
-import type { Bay, ParkingLot } from '@/lib/simLevels/parking/types';
-import { checkParking } from '../../_lib/parking/parkingCheck';
+import type { Bay, ParkingTask } from '@/lib/simLevels/parking/types';
+import type { LevelCourse } from '../../_lib/levelCourse';
+import { checkTask } from '../../_lib/parking/parkingCheck';
 import type { Session } from '../../_lib/session';
 
 const GREEN = '#22ff66';
@@ -24,15 +25,22 @@ function cornerStripes({ width, length }: Bay) {
   );
 }
 
-type TargetBayProps = { lot: ParkingLot; sessionRef: RefObject<Session> };
+type TargetBayProps = {
+  bay: Bay;
+  task: ParkingTask;
+  hasSign: boolean;
+  index: number; // of the task: its marks show only while it is the one to do
+  sessionRef: RefObject<Session<LevelCourse>>;
+};
 
 /**
  * The free space to park in: a breathing green floor with bright corners, arrows running the way
  * the car goes in, and the real P sign floating above. The sign leaves when the car is near, the arrows
- * once it is between the lines.
+ * once it is between the lines. A hidden space lights up only once it is found.
  */
-export function TargetBay({ lot, sessionRef }: TargetBayProps) {
-  const bay = lot.bays[lot.target];
+export function TargetBay({ bay, task, hasSign, index, sessionRef }: TargetBayProps) {
+  const isHidden = task.kind === 'park' && task.isHidden === true;
+  const whole = useRef<Group>(null);
   const picture = useTexture(signImageUrl('parking') ?? '');
   const floor = useRef<MeshBasicMaterial>(null);
   const arrows = useRef<(MeshBasicMaterial | null)[]>([]);
@@ -41,7 +49,11 @@ export function TargetBay({ lot, sessionRef }: TargetBayProps) {
 
   useFrame(({ clock, camera }) => {
     const time = clock.elapsedTime;
-    const { isInside } = checkParking(sessionRef.current.car, bay, lot.noseOut);
+    const { car, course } = sessionRef.current;
+    const isCurrent = course.parking?.taskIndex === index;
+    const { isInside } = checkTask(car, task);
+    if (whole.current) whole.current.visible = isCurrent && (!isHidden || isInside);
+    if (!isCurrent) return;
     if (guide.current) guide.current.visible = !isInside;
     if (floor.current) floor.current.opacity = isInside ? 0.5 : 0.24 + Math.sin(time * 2.6) * 0.08;
     arrows.current.forEach((arrow, i) => {
@@ -56,7 +68,7 @@ export function TargetBay({ lot, sessionRef }: TargetBayProps) {
   });
 
   return (
-    <group position={[bay.x, 0.024, bay.z]} rotation={[0, -bay.heading, 0]}>
+    <group ref={whole} position={[bay.x, 0.024, bay.z]} rotation={[0, -bay.heading, 0]}>
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <planeGeometry args={[bay.width, bay.length]} />
         <meshBasicMaterial
@@ -92,12 +104,14 @@ export function TargetBay({ lot, sessionRef }: TargetBayProps) {
             />
           </mesh>
         ))}
-        <group ref={sign} position={[0, SIGN.y, 0]}>
-          <mesh>
-            <planeGeometry args={[SIGN.size, SIGN.size]} />
-            <meshBasicMaterial map={picture} transparent side={DoubleSide} toneMapped={false} />
-          </mesh>
-        </group>
+        {hasSign && (
+          <group ref={sign} position={[0, SIGN.y, 0]}>
+            <mesh>
+              <planeGeometry args={[SIGN.size, SIGN.size]} />
+              <meshBasicMaterial map={picture} transparent side={DoubleSide} toneMapped={false} />
+            </mesh>
+          </group>
+        )}
       </group>
     </group>
   );
