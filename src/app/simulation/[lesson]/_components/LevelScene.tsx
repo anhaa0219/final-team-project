@@ -95,7 +95,7 @@ export function LevelScene({ map, sim, seed, sessionRef, input, hud, view }: Lev
         <LevelCity map={map} seed={seed} />
       </Suspense>
       <Suspense fallback={null}>
-        <TrafficCars traffic={sim.traffic ?? []} sessionRef={sessionRef} />
+        <TrafficCars traffic={sim.traffic ?? []} sessionRef={sessionRef} night={night} />
       </Suspense>
       <Walkers count={sim.walkers?.length ?? 0} sessionRef={sessionRef} />
     </>
